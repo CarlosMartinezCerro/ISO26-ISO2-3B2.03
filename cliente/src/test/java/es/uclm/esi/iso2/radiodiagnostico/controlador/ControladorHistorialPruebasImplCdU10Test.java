@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -37,57 +38,66 @@ class ControladorHistorialPruebasImplCdU10Test {
     private static final List<PruebaHistorica> TABLA_ANTERIOR = List.of(REALIZADA);
 
     private final VistaFalsa vista = new VistaFalsa();
+    @Nested
+    @DisplayName("KC y KK · Pairwise")
+    class Pairwise {
 
-    @ParameterizedTest(name = "{0} · {1} {2} → {3}")
-    @CsvSource({
-        "KC-PW-01, V1, C1, TABLA",
-        "KC-PW-02, V1, C2, VACIA_MSG",
-        "KC-PW-03, V1, C3, VACIA_ERR",
-        "KC-PW-04, V1, C4, SIN_CONEXION",
-        "KC-PW-06, V2, C1, TABLA",
-        "KC-PW-07, V2, C2, VACIA_MSG",
-        "KC-PW-08, V2, C3, VACIA_ERR",
-        "KC-PW-09, V2, C4, SIN_CONEXION",
-        "KC-PW-11, V3, C1, DNI_VACIO", "KC-PW-12, V3, C2, DNI_VACIO", "KC-PW-13, V3, C3, DNI_VACIO",
-        "KC-PW-14, V3, C4, DNI_VACIO", "KC-PW-15, V3, C5, DNI_VACIO",
-        "KC-PW-16, V4, C1, DNI_VACIO", "KC-PW-17, V4, C2, DNI_VACIO", "KC-PW-18, V4, C3, DNI_VACIO",
-        "KC-PW-19, V4, C4, DNI_VACIO", "KC-PW-20, V4, C5, DNI_VACIO",
-        "KC-PW-21, V5, C1, DNI_VACIO", "KC-PW-22, V5, C2, DNI_VACIO", "KC-PW-23, V5, C3, DNI_VACIO",
-        "KC-PW-24, V5, C4, DNI_VACIO", "KC-PW-25, V5, C5, DNI_VACIO"
-    })
-    @DisplayName("KC · pairwise del DNI de la vista y la respuesta del cliente")
-    void pairwise(String id, String v, String c, String salida) {
-        ClienteFalso cliente = new ClienteFalso(c);
-        vista.dni = dni(v);
+        @ParameterizedTest(name = "{0} · {1} {2} → {3}")
+        @CsvSource({
+            "KC-PW-01, V1, C1, TABLA",
+            "KC-PW-02, V1, C2, VACIA_MSG",
+            "KC-PW-03, V1, C3, VACIA_ERR",
+            "KC-PW-04, V1, C4, SIN_CONEXION",
+            "KC-PW-06, V2, C1, TABLA",
+            "KC-PW-07, V2, C2, VACIA_MSG",
+            "KC-PW-08, V2, C3, VACIA_ERR",
+            "KC-PW-09, V2, C4, SIN_CONEXION",
+            "KC-PW-11, V3, C1, DNI_VACIO", "KC-PW-12, V3, C2, DNI_VACIO", "KC-PW-13, V3, C3, DNI_VACIO",
+            "KC-PW-14, V3, C4, DNI_VACIO", "KC-PW-15, V3, C5, DNI_VACIO",
+            "KC-PW-16, V4, C1, DNI_VACIO", "KC-PW-17, V4, C2, DNI_VACIO", "KC-PW-18, V4, C3, DNI_VACIO",
+            "KC-PW-19, V4, C4, DNI_VACIO", "KC-PW-20, V4, C5, DNI_VACIO",
+            "KC-PW-21, V5, C1, DNI_VACIO", "KC-PW-22, V5, C2, DNI_VACIO", "KC-PW-23, V5, C3, DNI_VACIO",
+            "KC-PW-24, V5, C4, DNI_VACIO", "KC-PW-25, V5, C5, DNI_VACIO"
+        })
+        @DisplayName("KC · pairwise del DNI de la vista y la respuesta del cliente")
+        void pairwise(String id, String v, String c, String salida) {
+            ClienteFalso cliente = new ClienteFalso(c);
+            vista.dni = dni(v);
 
-        new ControladorHistorialPruebasImpl(vista, cliente).consultarPruebasHistoricas();
+            new ControladorHistorialPruebasImpl(vista, cliente).consultarPruebasHistoricas();
 
-        comprobarSalida(salida, cliente);
+            comprobarSalida(salida, cliente);
+        }
+
+        @Test
+        @DisplayName("KK-PW-01 a 04 · La vista y el cliente son obligatorios")
+        void constructor() {
+            ClienteFalso cliente = new ClienteFalso("C1");
+            vista.dni = "12345678Z";
+            new ControladorHistorialPruebasImpl(vista, cliente).consultarPruebasHistoricas();
+            assertEquals(DOS, vista.pruebas);
+
+            assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebasImpl(null, cliente));
+            assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebasImpl(vista, null));
+            assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebasImpl(null, null));
+        }
     }
 
-    @ParameterizedTest(name = "{0} ⚠ PF-4 · {1} C5")
-    @CsvSource({"KC-PW-05, V1", "KC-PW-10, V2"})
-    @DisplayName("KC ⚠ PF-4 · Una respuesta vacía del cliente se trata como sin conexión")
-    void posibleFalloRespuestaNula(String id, String v) {
-        ClienteFalso cliente = new ClienteFalso("C5");
-        vista.dni = dni(v);
+    @Nested
+    @DisplayName("KC y KK · Posibles fallos")
+    class PosiblesFallos {
 
-        new ControladorHistorialPruebasImpl(vista, cliente).consultarPruebasHistoricas();
+        @ParameterizedTest(name = "{0} ⚠ PF-4 · {1} C5")
+        @CsvSource({"KC-PW-05, V1", "KC-PW-10, V2"})
+        @DisplayName("KC ⚠ PF-4 · Una respuesta vacía del cliente se trata como sin conexión")
+        void posibleFalloRespuestaNula(String id, String v) {
+            ClienteFalso cliente = new ClienteFalso("C5");
+            vista.dni = dni(v);
 
-        comprobarSalida("SIN_CONEXION", cliente);
-    }
+            new ControladorHistorialPruebasImpl(vista, cliente).consultarPruebasHistoricas();
 
-    @Test
-    @DisplayName("KK-PW-01 a 04 · La vista y el cliente son obligatorios")
-    void constructor() {
-        ClienteFalso cliente = new ClienteFalso("C1");
-        vista.dni = "12345678Z";
-        new ControladorHistorialPruebasImpl(vista, cliente).consultarPruebasHistoricas();
-        assertEquals(DOS, vista.pruebas);
-
-        assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebasImpl(null, cliente));
-        assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebasImpl(vista, null));
-        assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebasImpl(null, null));
+            comprobarSalida("SIN_CONEXION", cliente);
+        }
     }
 
     /** Oráculo de las salidas del apartado 4.4. */

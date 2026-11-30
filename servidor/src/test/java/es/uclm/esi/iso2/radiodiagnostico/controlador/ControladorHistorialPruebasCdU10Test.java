@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,58 +35,72 @@ class ControladorHistorialPruebasCdU10Test {
 
     private static final PruebaHistorica PRUEBA = new PruebaHistorica("IMG-001", "12345678Z", "TAC",
             "REALIZADA", "INF-10", "PACS-1", LocalDateTime.of(2026, 5, 10, 10, 0));
+    @Nested
+    @DisplayName("CS y CC · Each use")
+    class EachUse {
 
-    @ParameterizedTest(name = "{0} · {1} {2}")
-    @CsvSource(delimiter = '|', value = {
-        "CS-PW-01 | J1 | S1 | true  | " + SIN_PRUEBAS + "     | 0",
-        "CS-PW-03 | J1 | S3 | true  | " + DOS + "             | 2",
-        "CS-PW-04 | J1 | S4 | false | " + DNI_OBLIGATORIO + " | 0",
-        "CS-PW-07 | J2 | S1 | true  | " + SIN_PRUEBAS + "     | 0",
-        "CS-PW-09 | J2 | S3 | true  | " + DOS + "             | 2",
-        "CS-PW-10 | J2 | S4 | false | " + DNI_OBLIGATORIO + " | 0",
-        "CS-PW-15 | J3 | S3 | true  | " + DOS + "             | 2",
-        "CS-PW-16 | J3 | S4 | false | " + DNI_OBLIGATORIO + " | 0"
-    })
-    @DisplayName("CS · pairwise de DNI y respuesta del servicio")
-    void pairwise(String id, String j, String s, boolean correcto, String mensaje, int numero) {
-        comprobar(j, s, correcto, mensaje, numero);
+        @Test
+        @DisplayName("CC-EU-01 y 02 · El servicio es obligatorio")
+        void constructor() {
+            assertTrue(new ControladorHistorialPruebas(servicio("S2"))
+                    .consultarPruebasHistoricas("12345678Z").correcto());
+            assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebas(null));
+        }
     }
 
-    @ParameterizedTest(name = "{0} ⚠ PF-1 · {1} S2")
-    @CsvSource({"CS-PW-02, J1", "CS-PW-08, J2", "CS-PW-14, J3"})
-    @DisplayName("CS ⚠ PF-1 · Con una sola prueba el mensaje va en singular")
-    void posibleFalloSingular(String id, String j) {
-        comprobar(j, "S2", true, UNA, 1);
+    @Nested
+    @DisplayName("CS y CC · Pairwise")
+    class Pairwise {
+
+        @ParameterizedTest(name = "{0} · {1} {2}")
+        @CsvSource(delimiter = '|', value = {
+            "CS-PW-01 | J1 | S1 | true  | " + SIN_PRUEBAS + "     | 0",
+            "CS-PW-03 | J1 | S3 | true  | " + DOS + "             | 2",
+            "CS-PW-04 | J1 | S4 | false | " + DNI_OBLIGATORIO + " | 0",
+            "CS-PW-07 | J2 | S1 | true  | " + SIN_PRUEBAS + "     | 0",
+            "CS-PW-09 | J2 | S3 | true  | " + DOS + "             | 2",
+            "CS-PW-10 | J2 | S4 | false | " + DNI_OBLIGATORIO + " | 0",
+            "CS-PW-15 | J3 | S3 | true  | " + DOS + "             | 2",
+            "CS-PW-16 | J3 | S4 | false | " + DNI_OBLIGATORIO + " | 0"
+        })
+        @DisplayName("CS · pairwise de DNI y respuesta del servicio")
+        void pairwise(String id, String j, String s, boolean correcto, String mensaje, int numero) {
+            comprobar(j, s, correcto, mensaje, numero);
+        }
+
+        @ParameterizedTest(name = "{0} · {1} S6")
+        @CsvSource({"CS-PW-06, J1", "CS-PW-12, J2", "CS-PW-18, J3"})
+        @DisplayName("CS · un fallo no previsto del servicio no se oculta")
+        void falloNoPrevistoSePropaga(String id, String j) {
+            ControladorHistorialPruebas controlador = new ControladorHistorialPruebas(servicio("S6"));
+
+            assertThrows(NullPointerException.class, () -> controlador.consultarPruebasHistoricas(dni(j)));
+        }
     }
 
-    @ParameterizedTest(name = "{0} ⚠ PF-2 · {1} S5")
-    @CsvSource({"CS-PW-05, J1", "CS-PW-11, J2", "CS-PW-17, J3"})
-    @DisplayName("CS ⚠ PF-2 · Si falla la base de datos responde con un error sin detalles internos")
-    void posibleFalloBaseDeDatos(String id, String j) {
-        comprobar(j, "S5", false, ERROR_INTERNO, 0);
-    }
+    @Nested
+    @DisplayName("CS y CC · Posibles fallos")
+    class PosiblesFallos {
 
-    @Test
-    @DisplayName("CS-PW-13 ⚠ PF-3 · DNI null y sin pruebas: responde sin el DNI")
-    void posibleFalloDniNuloSinPruebas() {
-        comprobar("J3", "S1", true, "El paciente no tiene pruebas históricas registradas.", 0);
-    }
+        @ParameterizedTest(name = "{0} ⚠ PF-1 · {1} S2")
+        @CsvSource({"CS-PW-02, J1", "CS-PW-08, J2", "CS-PW-14, J3"})
+        @DisplayName("CS ⚠ PF-1 · Con una sola prueba el mensaje va en singular")
+        void posibleFalloSingular(String id, String j) {
+            comprobar(j, "S2", true, UNA, 1);
+        }
 
-    @ParameterizedTest(name = "{0} · {1} S6")
-    @CsvSource({"CS-PW-06, J1", "CS-PW-12, J2", "CS-PW-18, J3"})
-    @DisplayName("CS · un fallo no previsto del servicio no se oculta")
-    void falloNoPrevistoSePropaga(String id, String j) {
-        ControladorHistorialPruebas controlador = new ControladorHistorialPruebas(servicio("S6"));
+        @ParameterizedTest(name = "{0} ⚠ PF-2 · {1} S5")
+        @CsvSource({"CS-PW-05, J1", "CS-PW-11, J2", "CS-PW-17, J3"})
+        @DisplayName("CS ⚠ PF-2 · Si falla la base de datos responde con un error sin detalles internos")
+        void posibleFalloBaseDeDatos(String id, String j) {
+            comprobar(j, "S5", false, ERROR_INTERNO, 0);
+        }
 
-        assertThrows(NullPointerException.class, () -> controlador.consultarPruebasHistoricas(dni(j)));
-    }
-
-    @Test
-    @DisplayName("CC-EU-01 y 02 · El servicio es obligatorio")
-    void constructor() {
-        assertTrue(new ControladorHistorialPruebas(servicio("S2"))
-                .consultarPruebasHistoricas("12345678Z").correcto());
-        assertThrows(NullPointerException.class, () -> new ControladorHistorialPruebas(null));
+        @Test
+        @DisplayName("CS-PW-13 ⚠ PF-3 · DNI null y sin pruebas: responde sin el DNI")
+        void posibleFalloDniNuloSinPruebas() {
+            comprobar("J3", "S1", true, "El paciente no tiene pruebas históricas registradas.", 0);
+        }
     }
 
     private static void comprobar(String j, String s, boolean correcto, String mensaje, int numero) {

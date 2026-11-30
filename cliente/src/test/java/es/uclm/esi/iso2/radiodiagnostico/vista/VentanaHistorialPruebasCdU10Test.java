@@ -17,6 +17,7 @@ import javafx.scene.control.TextField;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -45,121 +46,119 @@ class VentanaHistorialPruebasCdU10Test {
     void crearVentana() throws Exception {
         ventana = enHiloFx(VentanaHistorialPruebas::new);
     }
+    @Nested
+    @DisplayName("VD, VP, VL, VE, VF y VB · Each use")
+    class EachUse {
 
-    // ---------------------------------------------------------------- VD
-    @ParameterizedTest(name = "{0} · [{1}] → [{2}]")
-    @CsvSource({
-        "VD-EU-01, '12345678Z',    '12345678Z'",
-        "VD-EU-02, '  12345678Z ', '12345678Z'",
-        "VD-EU-03, '',             ''",
-        "VD-EU-04, '  ',           ''"
-    })
-    @DisplayName("VD · Lee el DNI sin los espacios de los extremos")
-    void obtenerDni(String id, String escrito, String esperado) throws Exception {
-        String texto = escrito == null ? "" : escrito;
-        String dni = enHiloFx(() -> {
-            campoDni().setText(texto);
-            return ventana.obtenerDniPaciente();
-        });
+        @ParameterizedTest(name = "{0} · [{1}] → [{2}]")
+        @CsvSource({
+            "VD-EU-01, '12345678Z',    '12345678Z'",
+            "VD-EU-02, '  12345678Z ', '12345678Z'",
+            "VD-EU-03, '',             ''",
+            "VD-EU-04, '  ',           ''"
+        })
+        @DisplayName("VD · Lee el DNI sin los espacios de los extremos")
+        void obtenerDni(String id, String escrito, String esperado) throws Exception {
+            String texto = escrito == null ? "" : escrito;
+            String dni = enHiloFx(() -> {
+                campoDni().setText(texto);
+                return ventana.obtenerDniPaciente();
+            });
 
-        assertEquals(esperado == null ? "" : esperado, dni);
-    }
+            assertEquals(esperado == null ? "" : esperado, dni);
+        }
 
-    // ---------------------------------------------------------------- VP
-    @Test
-    @DisplayName("VP-EU-01 · Sin pruebas vacía la tabla aunque antes tuviera datos")
-    void mostrarListaVacia() throws Exception {
-        boolean vacia = enHiloFx(() -> {
-            ventana.mostrarPruebas(List.of(REALIZADA));
-            ventana.mostrarPruebas(List.of());
-            return tabla().getItems().isEmpty();
-        });
-
-        assertTrue(vacia);
-    }
-
-    @Test
-    @DisplayName("VP-EU-02 · Con una prueba la tabla tiene una fila")
-    void mostrarUna() throws Exception {
-        List<?> filas = enHiloFx(() -> {
-            ventana.mostrarPruebas(List.of(REALIZADA));
-            return List.copyOf(tabla().getItems());
-        });
-
-        assertEquals(List.of(REALIZADA), filas);
-    }
-
-    @Test
-    @DisplayName("VP-EU-03 · Con dos pruebas respeta el orden que llega del servidor")
-    void mostrarDos() throws Exception {
-        List<?> filas = enHiloFx(() -> {
-            ventana.mostrarPruebas(List.of(REALIZADA, SOLICITADA));
-            return List.copyOf(tabla().getItems());
-        });
-
-        assertEquals(List.of(REALIZADA, SOLICITADA), filas);
-    }
-
-    // ---------------------------------------------------------------- VL
-    @ParameterizedTest(name = "{0}")
-    @CsvSource({"VL-EU-01, true", "VL-EU-02, false"})
-    @DisplayName("VL · Limpiar deja el DNI y la tabla vacíos")
-    void limpiar(String id, boolean conDatos) throws Exception {
-        boolean vacia = enHiloFx(() -> {
-            if (conDatos) {
-                campoDni().setText("12345678Z");
+        @Test
+        @DisplayName("VP-EU-01 · Sin pruebas vacía la tabla aunque antes tuviera datos")
+        void mostrarListaVacia() throws Exception {
+            boolean vacia = enHiloFx(() -> {
                 ventana.mostrarPruebas(List.of(REALIZADA));
-            }
-            ventana.limpiar();
-            return ventana.obtenerDniPaciente().isEmpty() && tabla().getItems().isEmpty();
-        });
+                ventana.mostrarPruebas(List.of());
+                return tabla().getItems().isEmpty();
+            });
 
-        assertTrue(vacia);
-    }
+            assertTrue(vacia);
+        }
 
-    // ---------------------------------------------------------------- VE
-    @ParameterizedTest(name = "{0} · [{1}] → {2}")
-    @CsvSource({
-        "VE-EU-02, '',        -",
-        "VE-EU-03, ' ',       -",
-        "VE-EU-04, A,         A",
-        "VE-EU-05, REALIZADA, Realizada",
-        "VE-EU-06, PENDIENTE, Pendiente",
-        "VE-EU-07, CITADA,    Citada"
-    })
-    @DisplayName("VE · Texto legible de los estados")
-    void textoEstado(String id, String estado, String esperado) {
-        assertEquals(esperado, VentanaHistorialPruebas.textoEstado(estado == null ? "" : estado));
-    }
+        @Test
+        @DisplayName("VP-EU-02 · Con una prueba la tabla tiene una fila")
+        void mostrarUna() throws Exception {
+            List<?> filas = enHiloFx(() -> {
+                ventana.mostrarPruebas(List.of(REALIZADA));
+                return List.copyOf(tabla().getItems());
+            });
 
-    @Test
-    @DisplayName("VE-EU-01 · Un estado ausente se muestra como guion")
-    void textoEstadoNulo() {
-        assertEquals(VentanaHistorialPruebas.SIN_DATO, VentanaHistorialPruebas.textoEstado(null));
-    }
+            assertEquals(List.of(REALIZADA), filas);
+        }
 
-    // ---------------------------------------------------------------- VF
-    @Test
-    @DisplayName("VF-EU-01 a 03 · Fecha y hora como dd/MM/yyyy HH:mm y «Pendiente» si no hay")
-    void fecha() {
-        assertEquals("Pendiente", VentanaHistorialPruebas.fecha(null));
-        assertEquals("10/05/2026 10:00", VentanaHistorialPruebas.fecha(LocalDateTime.of(2026, 5, 10, 10, 0)));
-        assertEquals("01/01/2027 00:00", VentanaHistorialPruebas.fecha(LocalDateTime.of(2027, 1, 1, 0, 0)));
-    }
+        @Test
+        @DisplayName("VP-EU-03 · Con dos pruebas respeta el orden que llega del servidor")
+        void mostrarDos() throws Exception {
+            List<?> filas = enHiloFx(() -> {
+                ventana.mostrarPruebas(List.of(REALIZADA, SOLICITADA));
+                return List.copyOf(tabla().getItems());
+            });
 
-    // ---------------------------------------------------------------- VB
-    @Test
-    @DisplayName("VB-EU-01 · Al pulsar «Consultar historial» se ejecuta la acción una vez")
-    void botonConsultar() throws Exception {
-        AtomicInteger pulsaciones = new AtomicInteger();
+            assertEquals(List.of(REALIZADA, SOLICITADA), filas);
+        }
 
-        enHiloFx(() -> {
-            ventana.alPulsarBuscar(pulsaciones::incrementAndGet);
-            ((Button) ventana.lookup("#botonConsultarHistorial")).fire();
-            return null;
-        });
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"VL-EU-01, true", "VL-EU-02, false"})
+        @DisplayName("VL · Limpiar deja el DNI y la tabla vacíos")
+        void limpiar(String id, boolean conDatos) throws Exception {
+            boolean vacia = enHiloFx(() -> {
+                if (conDatos) {
+                    campoDni().setText("12345678Z");
+                    ventana.mostrarPruebas(List.of(REALIZADA));
+                }
+                ventana.limpiar();
+                return ventana.obtenerDniPaciente().isEmpty() && tabla().getItems().isEmpty();
+            });
 
-        assertEquals(1, pulsaciones.get());
+            assertTrue(vacia);
+        }
+
+        @ParameterizedTest(name = "{0} · [{1}] → {2}")
+        @CsvSource({
+            "VE-EU-02, '',        -",
+            "VE-EU-03, ' ',       -",
+            "VE-EU-04, A,         A",
+            "VE-EU-05, REALIZADA, Realizada",
+            "VE-EU-06, PENDIENTE, Pendiente",
+            "VE-EU-07, CITADA,    Citada"
+        })
+        @DisplayName("VE · Texto legible de los estados")
+        void textoEstado(String id, String estado, String esperado) {
+            assertEquals(esperado, VentanaHistorialPruebas.textoEstado(estado == null ? "" : estado));
+        }
+
+        @Test
+        @DisplayName("VE-EU-01 · Un estado ausente se muestra como guion")
+        void textoEstadoNulo() {
+            assertEquals(VentanaHistorialPruebas.SIN_DATO, VentanaHistorialPruebas.textoEstado(null));
+        }
+
+        @Test
+        @DisplayName("VF-EU-01 a 03 · Fecha y hora como dd/MM/yyyy HH:mm y «Pendiente» si no hay")
+        void fecha() {
+            assertEquals("Pendiente", VentanaHistorialPruebas.fecha(null));
+            assertEquals("10/05/2026 10:00", VentanaHistorialPruebas.fecha(LocalDateTime.of(2026, 5, 10, 10, 0)));
+            assertEquals("01/01/2027 00:00", VentanaHistorialPruebas.fecha(LocalDateTime.of(2027, 1, 1, 0, 0)));
+        }
+
+        @Test
+        @DisplayName("VB-EU-01 · Al pulsar «Consultar historial» se ejecuta la acción una vez")
+        void botonConsultar() throws Exception {
+            AtomicInteger pulsaciones = new AtomicInteger();
+
+            enHiloFx(() -> {
+                ventana.alPulsarBuscar(pulsaciones::incrementAndGet);
+                ((Button) ventana.lookup("#botonConsultarHistorial")).fire();
+                return null;
+            });
+
+            assertEquals(1, pulsaciones.get());
+        }
     }
 
     // ---------------------------------------------------------------- Auxiliares

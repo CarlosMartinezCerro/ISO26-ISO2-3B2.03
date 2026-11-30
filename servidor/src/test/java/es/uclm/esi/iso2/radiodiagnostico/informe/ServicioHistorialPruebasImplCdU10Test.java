@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -47,22 +48,43 @@ class ServicioHistorialPruebasImplCdU10Test {
     private static final SolicitudPrueba SOL_OTRO = new SolicitudPrueba("SOL-900", OTRO_PACIENTE,
             "TAC", PrioridadSolicitud.PREFERENTE, EstadoSolicitud.PENDIENTE);
 
-    // ---------------------------------------------------------------- SH · each use y pairwise
+    @Nested
+    @DisplayName("SH y SC · Each use")
+    class EachUse {
 
-    @ParameterizedTest(name = "{0} · {1}")
-    @CsvFileSource(resources = "/cdu10/sh-eachuse.csv", numLinesToSkip = 1, encoding = "UTF-8")
-    @DisplayName("SH · each use (apartado 6.1)")
-    void eachUse(String id, String objetivo, String dni, String imagenes, String solicitudes,
-                 String repositorio, String resultado, String numero, String ids, String estados) {
-        comprobar(dni, imagenes, solicitudes, repositorio, resultado, numero, ids, estados);
+        @ParameterizedTest(name = "{0} · {1}")
+        @CsvFileSource(resources = "/cdu10/sh-eachuse.csv", numLinesToSkip = 1, encoding = "UTF-8")
+        @DisplayName("SH · each use (apartado 6.1)")
+        void eachUse(String id, String objetivo, String dni, String imagenes, String solicitudes,
+                     String repositorio, String resultado, String numero, String ids, String estados) {
+            comprobar(dni, imagenes, solicitudes, repositorio, resultado, numero, ids, estados);
+        }
     }
 
-    @ParameterizedTest(name = "{0} · {1} {2} {3} {4} → {5}")
-    @CsvFileSource(resources = "/cdu10/sh-pairwise.csv", numLinesToSkip = 1, encoding = "UTF-8")
-    @DisplayName("SH · pairwise generado con PICT (apartado 7.1)")
-    void pairwise(String id, String dni, String imagenes, String solicitudes, String repositorio,
-                  String resultado, String numero, String ids, String estados) {
-        comprobar(dni, imagenes, solicitudes, repositorio, resultado, numero, ids, estados);
+    @Nested
+    @DisplayName("SH y SC · Pairwise")
+    class Pairwise {
+
+        @ParameterizedTest(name = "{0} · {1} {2} {3} {4} → {5}")
+        @CsvFileSource(resources = "/cdu10/sh-pairwise.csv", numLinesToSkip = 1, encoding = "UTF-8")
+        @DisplayName("SH · pairwise generado con PICT (apartado 7.1)")
+        void pairwise(String id, String dni, String imagenes, String solicitudes, String repositorio,
+                      String resultado, String numero, String ids, String estados) {
+            comprobar(dni, imagenes, solicitudes, repositorio, resultado, numero, ids, estados);
+        }
+
+        @Test
+        @DisplayName("SC-PW-01 a 04 · Los dos repositorios son obligatorios")
+        void constructor() {
+            ImagenRepositorio imagenes = new ImagenRepositorioEnMemoria();
+            SolicitudRepositorio solicitudes = new SolicitudRepositorioEnMemoria();
+
+            assertEquals(List.of(), new ServicioHistorialPruebasImpl(imagenes, solicitudes)
+                    .consultarPruebasHistoricas(PACIENTE));
+            assertThrows(NullPointerException.class, () -> new ServicioHistorialPruebasImpl(null, solicitudes));
+            assertThrows(NullPointerException.class, () -> new ServicioHistorialPruebasImpl(imagenes, null));
+            assertThrows(NullPointerException.class, () -> new ServicioHistorialPruebasImpl(null, null));
+        }
     }
 
     /** Prepara el escenario con los códigos del apartado 4.1 y aplica el oráculo del caso. */
@@ -118,21 +140,6 @@ class ServicioHistorialPruebasImplCdU10Test {
             assertEquals("-", p.referenciaPacs());
             assertNull(p.fecha());
         }
-    }
-
-    // ---------------------------------------------------------------- SC · constructor (7.4)
-
-    @Test
-    @DisplayName("SC-PW-01 a 04 · Los dos repositorios son obligatorios")
-    void constructor() {
-        ImagenRepositorio imagenes = new ImagenRepositorioEnMemoria();
-        SolicitudRepositorio solicitudes = new SolicitudRepositorioEnMemoria();
-
-        assertEquals(List.of(), new ServicioHistorialPruebasImpl(imagenes, solicitudes)
-                .consultarPruebasHistoricas(PACIENTE));
-        assertThrows(NullPointerException.class, () -> new ServicioHistorialPruebasImpl(null, solicitudes));
-        assertThrows(NullPointerException.class, () -> new ServicioHistorialPruebasImpl(imagenes, null));
-        assertThrows(NullPointerException.class, () -> new ServicioHistorialPruebasImpl(null, null));
     }
 
     // ---------------------------------------------------------------- Auxiliares

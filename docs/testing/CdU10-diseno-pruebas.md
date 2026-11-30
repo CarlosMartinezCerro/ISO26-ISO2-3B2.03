@@ -439,6 +439,7 @@ Encontrados leyendo el código antes de ejecutarlo.
 
 ## Anexo B. Implementación (fase 2)
 
+- Los casos van agrupados con `@Nested` por técnica (Each use, Pairwise, Conjetura de errores y Posibles fallos), igual que el CdU22, y cada test lleva en `@DisplayName` el identificador del caso.
 - Clases nuevas terminadas en `CdU10Test`: `ServicioHistorialPruebasImplCdU10Test` y `ControladorHistorialPruebasCdU10Test` (servidor); `ControladorHistorialPruebasImplCdU10Test`, `ClienteHistorialPruebasHttpCdU10Test` y `VentanaHistorialPruebasCdU10Test` (cliente). Además, la prueba de integración `RutasHistorialPruebasTest`.
 - Los casos de SH se leen de `servidor/src/test/resources/cdu10/sh-eachuse.csv` y `sh-pairwise.csv`. Los ⚠ van en métodos aparte (`posibleFallo...`).
 - El cliente HTTP falso es una copia del `HttpClientFalso` del CdU13 (con el arreglo del CdU11 para `GET`), porque el original es privado de su paquete.
