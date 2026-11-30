@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -38,27 +39,93 @@ class ServicioConsultaSeguimientoImplCdU11Test {
     private static final String OTRO_PACIENTE = "87654321X";
     private static final String MEDICO = "00000001R";
 
-    // ---------------------------------------------------------------- SS · each use y pairwise
+    @Nested
+    @DisplayName("SS, SD y SC · Each use")
+    class EachUse {
 
-    @ParameterizedTest(name = "{0} · {1}")
-    @CsvFileSource(resources = "/cdu11/ss-eachuse.csv", numLinesToSkip = 1, encoding = "UTF-8")
-    @DisplayName("SS · each use (apartado 6.1)")
-    void eachUse(String id, String objetivo, String dni, String hoy, String repositorio,
-                 String citadas, String cada, String unidad, String resultado, String numero,
-                 String estado, String proxima, String fin, String citadasEsperadas,
-                 String periodicidad) {
-        comprobar(dni, hoy, repositorio, citadas, cada, unidad, resultado, numero, estado,
-                proxima, fin, citadasEsperadas, periodicidad);
+        @ParameterizedTest(name = "{0} · {1}")
+        @CsvFileSource(resources = "/cdu11/ss-eachuse.csv", numLinesToSkip = 1, encoding = "UTF-8")
+        @DisplayName("SS · each use (apartado 6.1)")
+        void eachUse(String id, String objetivo, String dni, String hoy, String repositorio,
+                     String citadas, String cada, String unidad, String resultado, String numero,
+                     String estado, String proxima, String fin, String citadasEsperadas,
+                     String periodicidad) {
+            comprobar(dni, hoy, repositorio, citadas, cada, unidad, resultado, numero, estado,
+                    proxima, fin, citadasEsperadas, periodicidad);
+        }
     }
 
-    @ParameterizedTest(name = "{0} · {1} {2} {3} {4} {5} {6} → {7}")
-    @CsvFileSource(resources = "/cdu11/ss-pairwise.csv", numLinesToSkip = 1, encoding = "UTF-8")
-    @DisplayName("SS · pairwise generado con PICT (apartado 7.1)")
-    void pairwise(String id, String dni, String hoy, String repositorio, String citadas,
-                  String cada, String unidad, String resultado, String numero, String estado,
-                  String proxima, String fin, String citadasEsperadas, String periodicidad) {
-        comprobar(dni, hoy, repositorio, citadas, cada, unidad, resultado, numero, estado,
-                proxima, fin, citadasEsperadas, periodicidad);
+    @Nested
+    @DisplayName("SS, SD y SC · Pairwise")
+    class Pairwise {
+
+        @ParameterizedTest(name = "{0} · {1} {2} {3} {4} {5} {6} → {7}")
+        @CsvFileSource(resources = "/cdu11/ss-pairwise.csv", numLinesToSkip = 1, encoding = "UTF-8")
+        @DisplayName("SS · pairwise generado con PICT (apartado 7.1)")
+        void pairwise(String id, String dni, String hoy, String repositorio, String citadas,
+                      String cada, String unidad, String resultado, String numero, String estado,
+                      String proxima, String fin, String citadasEsperadas, String periodicidad) {
+            comprobar(dni, hoy, repositorio, citadas, cada, unidad, resultado, numero, estado,
+                    proxima, fin, citadasEsperadas, periodicidad);
+        }
+
+        @ParameterizedTest(name = "{0} · cada {1} {2} → {3}")
+        @CsvSource({
+            "SD-PW-01, 1,  DIAS,    Cada día",
+            "SD-PW-02, 1,  SEMANAS, Cada semana",
+            "SD-PW-03, 1,  MESES,   Cada mes",
+            "SD-PW-04, 2,  DIAS,    Cada 2 días",
+            "SD-PW-05, 2,  SEMANAS, Cada 2 semanas",
+            "SD-PW-06, 2,  MESES,   Cada 2 meses",
+            "SD-PW-07, 12, DIAS,    Cada 12 días",
+            "SD-PW-08, 12, SEMANAS, Cada 12 semanas",
+            "SD-PW-09, 12, MESES,   Cada 12 meses"
+        })
+        @DisplayName("SD · describir la periodicidad (singular, plural y las tres unidades)")
+        void describir(String id, int cada, UnidadPeriodicidad unidad, String esperado) {
+            assertEquals(esperado,
+                    ServicioConsultaSeguimientoImpl.describir(new PeriodicidadSeguimiento(cada, unidad)));
+        }
+
+        @Test
+        @DisplayName("SC-PW-01 · Con servicio y reloj se crea y usa los dos")
+        void constructorCorrecto() {
+            Escenario e = new Escenario("R2", "C1", "P1", "U1");
+
+            List<SeguimientoPeriodico> lista = new ServicioConsultaSeguimientoImpl(e.solicitudes,
+                    reloj(INICIO)).consultarSeguimientos(PACIENTE);
+
+            assertEquals(INICIO, lista.get(0).proximaFecha());
+        }
+
+        @Test
+        @DisplayName("SC-PW-02 a 04 y SC-EU-05 · El servicio del CdU13 y el reloj son obligatorios")
+        void constructorConNulos() {
+            ServicioSolicitudSeguimiento servicio = new Escenario("R1", "C1", "P1", "U1").solicitudes;
+            Clock reloj = reloj(INICIO);
+
+            assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(null, reloj));
+            assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(servicio, null));
+            assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(null, null));
+            assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("SS, SD y SC · Decisiones")
+    class Decisiones {
+
+        @Test
+        @DisplayName("SS-DC · La rama false de d2 sin repeticiones futuras deja la próxima fecha vacía")
+        void sinRepeticionesFuturasNoHayProxima() {
+            Escenario e = new Escenario("R2", "C1", "P1", "U1");
+
+            SeguimientoPeriodico s = new ServicioConsultaSeguimientoImpl(e.solicitudes,
+                    reloj(e.hoy("K6"))).consultarSeguimientos(PACIENTE).get(0);
+
+            assertNull(s.proximaFecha());
+            assertEquals(SeguimientoPeriodico.FINALIZADO, s.estado());
+        }
     }
 
     /** Prepara el escenario con los códigos del apartado 4.1 y aplica el oráculo del caso. */
@@ -100,63 +167,6 @@ class ServicioConsultaSeguimientoImplCdU11Test {
         }
         // PC1: la consulta no modifica el repositorio.
         assertEquals(antes, e.contenidoDelPaciente(), "PC1");
-    }
-
-    // ---------------------------------------------------------------- SD · describir (7.3)
-
-    @ParameterizedTest(name = "{0} · cada {1} {2} → {3}")
-    @CsvSource({
-        "SD-PW-01, 1,  DIAS,    Cada día",
-        "SD-PW-02, 1,  SEMANAS, Cada semana",
-        "SD-PW-03, 1,  MESES,   Cada mes",
-        "SD-PW-04, 2,  DIAS,    Cada 2 días",
-        "SD-PW-05, 2,  SEMANAS, Cada 2 semanas",
-        "SD-PW-06, 2,  MESES,   Cada 2 meses",
-        "SD-PW-07, 12, DIAS,    Cada 12 días",
-        "SD-PW-08, 12, SEMANAS, Cada 12 semanas",
-        "SD-PW-09, 12, MESES,   Cada 12 meses"
-    })
-    @DisplayName("SD · describir la periodicidad (singular, plural y las tres unidades)")
-    void describir(String id, int cada, UnidadPeriodicidad unidad, String esperado) {
-        assertEquals(esperado,
-                ServicioConsultaSeguimientoImpl.describir(new PeriodicidadSeguimiento(cada, unidad)));
-    }
-
-    // ---------------------------------------------------------------- SC · constructores (7.7)
-
-    @Test
-    @DisplayName("SC-PW-01 · Con servicio y reloj se crea y usa los dos")
-    void constructorCorrecto() {
-        Escenario e = new Escenario("R2", "C1", "P1", "U1");
-
-        List<SeguimientoPeriodico> lista = new ServicioConsultaSeguimientoImpl(e.solicitudes,
-                reloj(INICIO)).consultarSeguimientos(PACIENTE);
-
-        assertEquals(INICIO, lista.get(0).proximaFecha());
-    }
-
-    @Test
-    @DisplayName("SC-PW-02 a 04 y SC-EU-05 · El servicio del CdU13 y el reloj son obligatorios")
-    void constructorConNulos() {
-        ServicioSolicitudSeguimiento servicio = new Escenario("R1", "C1", "P1", "U1").solicitudes;
-        Clock reloj = reloj(INICIO);
-
-        assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(null, reloj));
-        assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(servicio, null));
-        assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(null, null));
-        assertThrows(NullPointerException.class, () -> new ServicioConsultaSeguimientoImpl(null));
-    }
-
-    @Test
-    @DisplayName("SS-DC · La rama false de d2 sin repeticiones futuras deja la próxima fecha vacía")
-    void sinRepeticionesFuturasNoHayProxima() {
-        Escenario e = new Escenario("R2", "C1", "P1", "U1");
-
-        SeguimientoPeriodico s = new ServicioConsultaSeguimientoImpl(e.solicitudes,
-                reloj(e.hoy("K6"))).consultarSeguimientos(PACIENTE).get(0);
-
-        assertNull(s.proximaFecha());
-        assertEquals(SeguimientoPeriodico.FINALIZADO, s.estado());
     }
 
     // ---------------------------------------------------------------- Auxiliares

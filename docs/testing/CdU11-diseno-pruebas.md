@@ -621,14 +621,14 @@ Encontrados leyendo el código antes de ejecutarlo.
 
 ## Anexo B. Implementación (fase 2)
 
-- Los casos están en clases nuevas terminadas en `CdU11Test`. Los tests anteriores del CU11 se mantienen; los casos que ya cubrían están repetidos en las clases nuevas con el oráculo completo (postcondiciones incluidas).
+- Los casos están en clases nuevas terminadas en `CdU11Test`, agrupados con `@Nested` por técnica (Each use, Pairwise, Decisiones y Posibles fallos), igual que el CdU22. Cada test lleva en `@DisplayName` el identificador del caso. Los tests anteriores del CU11 se mantienen; los casos que ya cubrían están repetidos en las clases nuevas con el oráculo completo (postcondiciones incluidas).
 - Los casos de SS se leen de `servidor/src/test/resources/cdu11/ss-eachuse.csv` y `ss-pairwise.csv`, generados a partir de las tablas de los apartados 6.1 y 7.1. Los ⚠ van en métodos aparte (`posibleFallo...`).
 - Clases: `ServicioConsultaSeguimientoImplCdU11Test` y `ControladorConsultaSeguimientosCdU11Test` (servidor); `ControladorConsultarSeguimientosImplCdU11Test`, `ClienteSeguimientosHttpConsultaCdU11Test` y `VentanaConsultarSeguimientosCdU11Test` (cliente). El cliente HTTP falso es el `HttpClientFalso` del CdU13; se le ha añadido que acepte peticiones sin cuerpo, como un `GET`.
 - `VentanaConsultarSeguimientosCdU11Test` se omite donde no hay pantalla, como en GitHub Actions.
 
 ## Anexo C. Resultados de la ejecución
 
-Las ejecuciones se hicieron con `mvn verify`. El test de la ventana se omite donde no hay pantalla, así que se ejecuta en el equipo de desarrollo.
+Las ejecuciones se hicieron con `mvn verify`. El test de la ventana se omite donde no hay pantalla, así que se ejecuta en el equipo de desarrollo. Resultado final del proyecto con el CdU11 integrado: servidor 963 tests y cliente 817, sin fallos; BUILD SUCCESS y reglas de cobertura de JaCoCo cumplidas.
 
 ### C.1 Primera ejecución (código sin corregir)
 
@@ -638,7 +638,7 @@ Las ejecuciones se hicieron con `mvn verify`. El test de la ventana se omite don
 | `ControladorConsultaSeguimientosCdU11Test` (CS, CC) | 19 | 18 | 1 | CS-PW-13 (PF-3): `NullPointerException` al montar el mensaje |
 | `ClienteSeguimientosHttpConsultaCdU11Test` (HC) | 37 | 33 | 4 | HC-PW-09, 21 y 33 (PF-1): devuelve null; HC-PF-01 (PF-2): `IllegalArgumentException: invalid URI scheme` |
 | `ControladorConsultarSeguimientosImplCdU11Test` (KC, KK) | 26 | 24 | 2 | KC-PW-05 y 10 (PF-4): `NullPointerException` en `resultado.correcto()` |
-| `VentanaConsultarSeguimientosCdU11Test` (vista) | 20 | *(confirmar)* | *(confirmar)* | — |
+| `VentanaConsultarSeguimientosCdU11Test` (vista) | 20 | 20 | 0 | — |
 
 Los fallos son exactamente los cuatro previstos en el anexo A; no ha aparecido ninguno nuevo. SS no ha fallado: la regla de orden, el recorte de fin de mes y los límites de fecha se comportan como se esperaba.
 
@@ -659,8 +659,8 @@ Los fallos son exactamente los cuatro previstos en el anexo A; no ha aparecido n
 | `ControladorConsultaSeguimientosCdU11Test` | 19 | 19 | 0 |
 | `ClienteSeguimientosHttpConsultaCdU11Test` | 37 | 37 | 0 |
 | `ControladorConsultarSeguimientosImplCdU11Test` | 26 | 26 | 0 |
-| `VentanaConsultarSeguimientosCdU11Test` | 20 | *(confirmar)* | *(confirmar)* |
-| **Total CdU11 (diseño)** | **170** | *(150 + ventana)* | **0** |
+| `VentanaConsultarSeguimientosCdU11Test` | 20 | 20 | 0 |
+| **Total CdU11 (diseño)** | **170** | **170** | **0** |
 
 ### C.4 Regresión detectada en el CdU13 y corregida
 

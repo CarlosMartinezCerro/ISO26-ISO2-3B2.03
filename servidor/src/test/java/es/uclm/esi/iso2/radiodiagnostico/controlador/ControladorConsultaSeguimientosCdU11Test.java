@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -35,62 +36,76 @@ class ControladorConsultaSeguimientosCdU11Test {
             "12345678Z", "00000001R", "TAC", "Indicación ficticia", PrioridadSolicitud.URGENTE,
             "Cada 2 semanas", LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 28), 3, 0,
             LocalDate.of(2027, 1, 31), SeguimientoPeriodico.EN_CURSO, List.of());
+    @Nested
+    @DisplayName("CS y CC · Each use")
+    class EachUse {
 
-    @ParameterizedTest(name = "{0} · {1} {2}")
-    @CsvSource(delimiter = '|', value = {
-        "CS-PW-01 | J1 | S1 | true  | " + SIN_SEGUIMIENTOS + " | 0",
-        "CS-PW-02 | J1 | S2 | true  | " + UNO + "              | 1",
-        "CS-PW-03 | J1 | S3 | true  | " + DOS + "              | 2",
-        "CS-PW-04 | J1 | S4 | false | " + DNI_OBLIGATORIO + "  | 0",
-        "CS-PW-05 | J1 | S5 | false | ERROR_INTERNO            | 0",
-        "CS-PW-07 | J2 | S1 | true  | " + SIN_SEGUIMIENTOS + " | 0",
-        "CS-PW-08 | J2 | S2 | true  | " + UNO + "              | 1",
-        "CS-PW-09 | J2 | S3 | true  | " + DOS + "              | 2",
-        "CS-PW-10 | J2 | S4 | false | " + DNI_OBLIGATORIO + "  | 0",
-        "CS-PW-11 | J2 | S5 | false | ERROR_INTERNO            | 0",
-        "CS-PW-14 | J3 | S2 | true  | " + UNO + "              | 1",
-        "CS-PW-15 | J3 | S3 | true  | " + DOS + "              | 2",
-        "CS-PW-16 | J3 | S4 | false | " + DNI_OBLIGATORIO + "  | 0",
-        "CS-PW-17 | J3 | S5 | false | ERROR_INTERNO            | 0"
-    })
-    @DisplayName("CS · pairwise de DNI y respuesta del servicio")
-    void pairwise(String id, String j, String s, boolean correcto, String mensaje, int numero) {
-        ResultadoConsultaSeguimientos resultado =
-                new ControladorConsultaSeguimientos(servicio(s)).consultarSeguimientos(dni(j));
-
-        assertEquals(correcto, resultado.correcto());
-        assertEquals("ERROR_INTERNO".equals(mensaje)
-                ? ControladorConsultaSeguimientos.ERROR_INTERNO : mensaje, resultado.mensaje());
-        assertEquals(numero, resultado.seguimientos().size());
-        assertFalse(resultado.mensaje().contains("detalle interno"), "no muestra detalles internos");
+        @Test
+        @DisplayName("CC-EU-01 y 02 · El servicio es obligatorio")
+        void constructor() {
+            assertTrue(new ControladorConsultaSeguimientos(servicio("S2"))
+                    .consultarSeguimientos("12345678Z").correcto());
+            assertThrows(NullPointerException.class, () -> new ControladorConsultaSeguimientos(null));
+        }
     }
 
-    @ParameterizedTest(name = "{0} · {1} S6")
-    @CsvSource({"CS-PW-06, J1", "CS-PW-12, J2", "CS-PW-18, J3"})
-    @DisplayName("CS · un fallo no previsto del servicio no se oculta")
-    void falloNoPrevistoSePropaga(String id, String j) {
-        ControladorConsultaSeguimientos controlador = new ControladorConsultaSeguimientos(servicio("S6"));
+    @Nested
+    @DisplayName("CS y CC · Pairwise")
+    class Pairwise {
 
-        assertThrows(NullPointerException.class, () -> controlador.consultarSeguimientos(dni(j)));
+        @ParameterizedTest(name = "{0} · {1} {2}")
+        @CsvSource(delimiter = '|', value = {
+            "CS-PW-01 | J1 | S1 | true  | " + SIN_SEGUIMIENTOS + " | 0",
+            "CS-PW-02 | J1 | S2 | true  | " + UNO + "              | 1",
+            "CS-PW-03 | J1 | S3 | true  | " + DOS + "              | 2",
+            "CS-PW-04 | J1 | S4 | false | " + DNI_OBLIGATORIO + "  | 0",
+            "CS-PW-05 | J1 | S5 | false | ERROR_INTERNO            | 0",
+            "CS-PW-07 | J2 | S1 | true  | " + SIN_SEGUIMIENTOS + " | 0",
+            "CS-PW-08 | J2 | S2 | true  | " + UNO + "              | 1",
+            "CS-PW-09 | J2 | S3 | true  | " + DOS + "              | 2",
+            "CS-PW-10 | J2 | S4 | false | " + DNI_OBLIGATORIO + "  | 0",
+            "CS-PW-11 | J2 | S5 | false | ERROR_INTERNO            | 0",
+            "CS-PW-14 | J3 | S2 | true  | " + UNO + "              | 1",
+            "CS-PW-15 | J3 | S3 | true  | " + DOS + "              | 2",
+            "CS-PW-16 | J3 | S4 | false | " + DNI_OBLIGATORIO + "  | 0",
+            "CS-PW-17 | J3 | S5 | false | ERROR_INTERNO            | 0"
+        })
+        @DisplayName("CS · pairwise de DNI y respuesta del servicio")
+        void pairwise(String id, String j, String s, boolean correcto, String mensaje, int numero) {
+            ResultadoConsultaSeguimientos resultado =
+                    new ControladorConsultaSeguimientos(servicio(s)).consultarSeguimientos(dni(j));
+
+            assertEquals(correcto, resultado.correcto());
+            assertEquals("ERROR_INTERNO".equals(mensaje)
+                    ? ControladorConsultaSeguimientos.ERROR_INTERNO : mensaje, resultado.mensaje());
+            assertEquals(numero, resultado.seguimientos().size());
+            assertFalse(resultado.mensaje().contains("detalle interno"), "no muestra detalles internos");
+        }
+
+        @ParameterizedTest(name = "{0} · {1} S6")
+        @CsvSource({"CS-PW-06, J1", "CS-PW-12, J2", "CS-PW-18, J3"})
+        @DisplayName("CS · un fallo no previsto del servicio no se oculta")
+        void falloNoPrevistoSePropaga(String id, String j) {
+            ControladorConsultaSeguimientos controlador = new ControladorConsultaSeguimientos(servicio("S6"));
+
+            assertThrows(NullPointerException.class, () -> controlador.consultarSeguimientos(dni(j)));
+        }
     }
 
-    @Test
-    @DisplayName("CS-PW-13 ⚠ PF-3 · DNI null y sin seguimientos: responde sin el DNI")
-    void posibleFalloDniNuloSinSeguimientos() {
-        ResultadoConsultaSeguimientos resultado =
-                new ControladorConsultaSeguimientos(servicio("S1")).consultarSeguimientos(null);
+    @Nested
+    @DisplayName("CS y CC · Posibles fallos")
+    class PosiblesFallos {
 
-        assertTrue(resultado.correcto());
-        assertEquals("El paciente no tiene pruebas de seguimiento periódicas.", resultado.mensaje());
-        assertTrue(resultado.seguimientos().isEmpty());
-    }
+        @Test
+        @DisplayName("CS-PW-13 ⚠ PF-3 · DNI null y sin seguimientos: responde sin el DNI")
+        void posibleFalloDniNuloSinSeguimientos() {
+            ResultadoConsultaSeguimientos resultado =
+                    new ControladorConsultaSeguimientos(servicio("S1")).consultarSeguimientos(null);
 
-    @Test
-    @DisplayName("CC-EU-01 y 02 · El servicio es obligatorio")
-    void constructor() {
-        assertTrue(new ControladorConsultaSeguimientos(servicio("S2"))
-                .consultarSeguimientos("12345678Z").correcto());
-        assertThrows(NullPointerException.class, () -> new ControladorConsultaSeguimientos(null));
+            assertTrue(resultado.correcto());
+            assertEquals("El paciente no tiene pruebas de seguimiento periódicas.", resultado.mensaje());
+            assertTrue(resultado.seguimientos().isEmpty());
+        }
     }
 
     private static String dni(String j) {
