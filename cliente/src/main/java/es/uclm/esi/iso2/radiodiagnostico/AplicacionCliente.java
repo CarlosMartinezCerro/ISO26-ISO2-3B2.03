@@ -3,6 +3,8 @@ package es.uclm.esi.iso2.radiodiagnostico;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
@@ -20,6 +22,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearInformeImpl
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteConsultaImagenesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteHistorialPruebasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteImagenesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteInformesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientesHttp;
@@ -32,6 +35,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarCitas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearInforme;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
 import javafx.application.Application;
@@ -79,7 +83,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU25 · Asignar cita solicitada",
                         () -> abrirAsignarCita(url)),
                 botonMenu("CU12 · Solicitar prueba diagnóstica",
-                        () -> abrirSolicitarPrueba(url)));
+                        () -> abrirSolicitarPrueba(url)),
+                botonMenu("CdU10 · Consultar pruebas históricas",
+                        () -> abrirHistorialPruebas(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -188,6 +194,14 @@ public class AplicacionCliente extends Application {
         vista.alPulsarConfirmar(controlador::confirmarCita);
 
         abrir(VentanaConfirmarCita.TITULO, vista);
+    }
+
+    private static void abrirHistorialPruebas(String url) {
+        VentanaHistorialPruebas vista = new VentanaHistorialPruebas();
+        ControladorHistorialPruebas controlador =
+                new ControladorHistorialPruebasImpl(vista, new ClienteHistorialPruebasHttp(url));
+        vista.alPulsarBuscar(controlador::consultarPruebasHistoricas);
+        abrir(VentanaHistorialPruebas.TITULO, vista);
     }
 
     private static void abrirSolicitarPrueba(String url) {
