@@ -1,0 +1,7 @@
+solicitudes	catalogo	medicos	reloj
+S1	C1	M1	R1
+S1	C2	M2	R2
+S2	C1	M2	R1
+S2	C2	M1	R2
+S1	C1	M1	R2
+S1	C2	M1	R1

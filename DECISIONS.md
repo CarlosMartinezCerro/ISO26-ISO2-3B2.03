@@ -117,11 +117,25 @@ Fecha: 18/11 · It. 0 · Acta:5   · Issue:
 - Se utilizarán las dependencias y configuraciones necesarias para conectar Java con MySQL.
 - El cliente no accederá directamente a la base de datos.
 
- 
+---
+
+## D-011 · Arreglo versionado
+Fecha: 30/11 · It. 2 · Acta:7   · Issue: #88
+
+**Contexto:** Hasta este punto hemos tenido errores al seguir el Semantic Versioning por lo que se corregirá
+
+**Decisión:** Se ignoran las verisones anteriores y se toman las nuevas versiones como punto inicial para realizar un correcto versionado a partir de ahora
+
+**Motivo:** Inconsistencias en el versionado
+
+**Consecuencias:**
+- El componente del servidor estará en la v0.12.0 porque se han implementado 12 funcionalidades.
+- El componente del cliente estará en la v0.12.0 porque se han implementado 12 funcionalidades.
+- El sistema en la primera release tendra la versión v0.1.0.
 
 ---
 
-## D-011 · Reutilización del bloque prueba del CdU13 en el CdU11
+## D-012 · Reutilización del bloque prueba del CdU13 en el CdU11
 Fecha: 22/11 · It. 2 · Acta: 21/11 · Issue: #64 (#62, #63)
 
 **Contexto:** el CdU11 (consultar prueba de seguimiento periódica) consulta las mismas pruebas de seguimiento que crea el CdU13 (solicitar prueba de seguimiento periódica). Además valida el DNI igual que el CdU10 (consultar historial de pruebas).
