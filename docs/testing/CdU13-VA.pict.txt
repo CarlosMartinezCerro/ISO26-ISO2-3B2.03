@@ -1,0 +1,21 @@
+# CdU13, unidad VA: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU13-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU13-VA.pict.txt
+# Comprobar:  pict CdU13-VA.pict.txt /e:CdU13-VA.semilla.txt
+#             La semilla son los 182 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+fechaInicio: W1, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14, W15, W16, W17, W18, W19, W20
+cada: Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9
+fechaLimite: Z1, Z2, Z3, Z4, Z5, Z6, Z7
+repeticiones: R1, R2, R3, R4, R5, R6
+dniPaciente: D1, D2, D3, D4
+dniMedico: M1, M2, M3, M4
+indicacion: I1, I2, I3, I4
+justificacion: J1, J2, J3, J4
+prioridad: P1, P2, P3
+unidad: U1, U2, U3
+tipoPrueba: T1, T2
+opcionFin: O1, O2
