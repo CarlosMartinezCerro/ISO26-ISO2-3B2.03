@@ -28,8 +28,7 @@ public class ClienteSeguimientosHttp implements ClienteSeguimientos, ClienteCons
     private final HttpClient http;
     private final ObjectMapper json = new ObjectMapper()
             .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteSeguimientosHttp(String urlServidor) {
@@ -86,8 +85,10 @@ public class ClienteSeguimientosHttp implements ClienteSeguimientos, ClienteCons
                 throw new ErrorComunicacionException(
                         "El servidor respondió con el código " + respuesta.statusCode(), null);
             }
-            ResultadoConsultaSeguimientos resultado =
-                    json.readValue(respuesta.body(), ResultadoConsultaSeguimientos.class);
+            // Solo la consulta ignora campos que no conoce; solicitar (CdU13) sigue siendo estricto.
+            ResultadoConsultaSeguimientos resultado = json.readerFor(ResultadoConsultaSeguimientos.class)
+                    .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .readValue(respuesta.body());
             if (resultado == null) {
                 // PF-1: un cuerpo "null" no es una respuesta válida (igual que en solicitar).
                 throw new ErrorComunicacionException("El servidor ha enviado una respuesta vacía", null);

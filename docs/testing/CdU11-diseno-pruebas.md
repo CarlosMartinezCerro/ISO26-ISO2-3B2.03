@@ -662,6 +662,10 @@ Los fallos son exactamente los cuatro previstos en el anexo A; no ha aparecido n
 | `VentanaConsultarSeguimientosCdU11Test` | 20 | *(confirmar)* | *(confirmar)* |
 | **Total CdU11 (diseño)** | **170** | *(150 + ventana)* | **0** |
 
-Regresión: los tests anteriores del CU11 (`ServicioConsultaSeguimientoImplTest`, `ControladorConsultaSeguimientosTest`, `ClienteSeguimientosHttpConsultaTest`, `ControladorConsultarSeguimientosImplTest`, `RutasConsultaSeguimientosTest` y `VentanaConsultarSeguimientosTest`) y los del CdU13 siguen pasando.
+### C.4 Regresión detectada en el CdU13 y corregida
+
+Al ejecutar `mvn verify` con todo el proyecto fallaron tres casos del CdU13 (`ClienteSeguimientosHttpCdU13Test`: CH-PW-06, CH-PW-15 y CH-PW-24, respuesta H6 `{"otro":1}`). Causa: para el CdU11 se había desactivado `FAIL_ON_UNKNOWN_PROPERTIES` en el `ObjectMapper` compartido de `ClienteSeguimientosHttp`, y eso hacía que `solicitar` aceptara respuestas con campos desconocidos. Corrección: el `ObjectMapper` vuelve a ser estricto, como en `develop`, y solo la consulta del CdU11 ignora los campos desconocidos (`readerFor(...).without(FAIL_ON_UNKNOWN_PROPERTIES)`). Después, los casos del CdU13 y del CdU11 pasan.
+
+Regresión: los tests anteriores del CU11 (`ServicioConsultaSeguimientoImplTest`, `ControladorConsultaSeguimientosTest`, `ClienteSeguimientosHttpConsultaTest`, `ControladorConsultarSeguimientosImplTest`, `RutasConsultaSeguimientosTest` y `VentanaConsultarSeguimientosTest`) y los del CdU13 pasan tras la corrección de C.4.
 
 Cobertura JaCoCo del CdU11: *(pegar aquí el porcentaje de `target/site/jacoco/index.html` tras `mvn verify`)*.
