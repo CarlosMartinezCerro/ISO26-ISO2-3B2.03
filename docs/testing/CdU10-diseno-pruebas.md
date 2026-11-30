@@ -456,7 +456,7 @@ Encontrados leyendo el código antes de ejecutarlo.
 | `ControladorHistorialPruebasCdU10Test` (CS, CC) | 19 | 12 | 7 | CS-PW-02, 08, 14 (PF-1): «Se han encontrado 1 pruebas históricas.»; CS-PW-05, 11, 17 (PF-2): `IllegalStateException: detalle interno`; CS-PW-13 (PF-3): `NullPointerException` |
 | `ClienteHistorialPruebasHttpCdU10Test` (HC, HK) | 38 | 38 | 0 | — |
 | `ControladorHistorialPruebasImplCdU10Test` (KC, KK) | 26 | 24 | 2 | KC-PW-05 y 10 (PF-4): `NullPointerException` en `resultado.correcto()` |
-| `VentanaHistorialPruebasCdU10Test` (vista) | 18 | *(confirmar)* | *(confirmar)* | — |
+| `VentanaHistorialPruebasCdU10Test` (vista) | 18 | 18 | 0 | — |
 
 Los fallos son exactamente los cuatro previstos en el anexo A.
 
@@ -477,9 +477,9 @@ Los fallos son exactamente los cuatro previstos en el anexo A.
 | `ControladorHistorialPruebasCdU10Test` | 19 | 19 | 0 |
 | `ClienteHistorialPruebasHttpCdU10Test` | 38 | 38 | 0 |
 | `ControladorHistorialPruebasImplCdU10Test` | 26 | 26 | 0 |
-| `VentanaHistorialPruebasCdU10Test` | 18 | *(confirmar)* | *(confirmar)* |
-| **Total CdU10 (diseño)** | **142** | *(124 + ventana)* | **0** |
+| `VentanaHistorialPruebasCdU10Test` | 18 | 18 | 0 |
+| **Total CdU10 (diseño)** | **142** | **142** | **0** |
 
-Regresión: `ServicioHistorialPruebasImplTest`, `ControladorHistorialPruebasImplTest` y `RutasHistorialPruebasTest` *(confirmar con `mvn verify`)*.
+Regresión: `ServicioHistorialPruebasImplTest` (3/3), `ControladorHistorialPruebasImplTest` (3/3) y la prueba de integración `RutasHistorialPruebasTest` (5/5) pasan. `mvn verify` del proyecto completo: BUILD SUCCESS, sin fallos, y reglas de cobertura de JaCoCo cumplidas.
 
 Cobertura JaCoCo del CdU10: *(pegar aquí el porcentaje tras `mvn verify` desde una carpeta sin «º»)*.
