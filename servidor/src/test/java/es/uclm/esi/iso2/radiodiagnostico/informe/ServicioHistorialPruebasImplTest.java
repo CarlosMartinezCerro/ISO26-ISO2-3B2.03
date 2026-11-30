@@ -12,8 +12,10 @@ import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+@DisplayName("CdU10 · Servicio de historial de pruebas")
 class ServicioHistorialPruebasImplTest {
 
     private ImagenRepositorio imagenes;
@@ -28,6 +30,7 @@ class ServicioHistorialPruebasImplTest {
     }
 
     @Test
+    @DisplayName("Devuelve las imágenes y solicitudes del paciente ordenadas por fecha")
     void devuelveImagenesYSolicitudesDelPacienteOrdenadas() {
         imagenes.guardar(new Imagen("IMG-001", "INF-10", "12345678A", "MED-1",
                 "TAC", "torax.dcm", new byte[] {1, 2}, LocalDateTime.of(2026, 5, 10, 10, 0), "PACS-1"));
@@ -46,11 +49,13 @@ class ServicioHistorialPruebasImplTest {
     }
 
     @Test
+    @DisplayName("Rechaza un DNI en blanco")
     void lanzaExcepcionSiDniEsVacio() {
         assertThrows(DniPacienteInvalidoException.class, () -> servicio.consultarPruebasHistoricas("   "));
     }
 
     @Test
+    @DisplayName("Devuelve una lista vacía si el paciente no tiene pruebas")
     void devuelveListaVaciaSiPacienteNoTienePruebas() {
         assertTrue(servicio.consultarPruebasHistoricas("00000000T").isEmpty());
     }
