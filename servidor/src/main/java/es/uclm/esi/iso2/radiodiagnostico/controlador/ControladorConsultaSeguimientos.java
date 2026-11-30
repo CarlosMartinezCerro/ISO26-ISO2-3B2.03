@@ -28,7 +28,8 @@ public class ControladorConsultaSeguimientos {
         try {
             List<SeguimientoPeriodico> seguimientos = servicio.consultarSeguimientos(dniPaciente);
             String mensaje = seguimientos.isEmpty()
-                    ? "El paciente " + dniPaciente.trim()
+                    // PF-3 (SUP-2): sin DNI no se pone en el mensaje.
+                    ? (dniPaciente == null ? "El paciente" : "El paciente " + dniPaciente.trim())
                             + " no tiene pruebas de seguimiento periódicas."
                     : seguimientos.size() == 1
                             ? "Se ha encontrado 1 prueba de seguimiento periódica."

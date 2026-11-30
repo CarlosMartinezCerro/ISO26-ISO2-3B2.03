@@ -35,6 +35,10 @@ public class ControladorConsultarSeguimientosImpl implements ControladorConsulta
         }
         try {
             ResultadoConsultaSeguimientos resultado = cliente.consultarSeguimientos(dni.trim());
+            if (resultado == null) {
+                // PF-4 (SUP-3): sin respuesta la consulta no se ha hecho; igual que sin conexión.
+                throw new ErrorComunicacionException("El servidor no ha enviado ninguna respuesta", null);
+            }
             if (resultado.correcto()) {
                 vista.mostrarSeguimientos(resultado.seguimientos());
                 if (resultado.seguimientos().isEmpty()) {

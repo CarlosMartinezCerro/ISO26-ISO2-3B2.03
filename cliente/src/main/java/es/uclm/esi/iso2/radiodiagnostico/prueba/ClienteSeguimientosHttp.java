@@ -70,22 +70,30 @@ public class ClienteSeguimientosHttp implements ClienteSeguimientos, ClienteCons
     @Override
     public ResultadoConsultaSeguimientos consultarSeguimientos(String dniPaciente) {
         String dni = dniPaciente == null ? "" : dniPaciente;
-        URI uri = URI.create(urlSeguimientos + "?dniPaciente="
-                + URLEncoder.encode(dni, StandardCharsets.UTF_8));
-        HttpRequest peticion = HttpRequest.newBuilder(uri)
-                .timeout(TIEMPO_MAXIMO)
-                .header("Accept", "application/json")
-                .GET()
-                .build();
         try {
+            // PF-2: la petición se crea dentro del try para que una URL no válida
+            // (IllegalArgumentException) también sea un error de comunicación.
+            URI uri = URI.create(urlSeguimientos + "?dniPaciente="
+                    + URLEncoder.encode(dni, StandardCharsets.UTF_8));
+            HttpRequest peticion = HttpRequest.newBuilder(uri)
+                    .timeout(TIEMPO_MAXIMO)
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
             // 200: consulta hecha; 400: el servidor la rechaza con un mensaje para el usuario.
             if (respuesta.statusCode() != 200 && respuesta.statusCode() != 400) {
                 throw new ErrorComunicacionException(
                         "El servidor respondió con el código " + respuesta.statusCode(), null);
             }
-            return json.readValue(respuesta.body(), ResultadoConsultaSeguimientos.class);
-        } catch (IOException e) {
+            ResultadoConsultaSeguimientos resultado =
+                    json.readValue(respuesta.body(), ResultadoConsultaSeguimientos.class);
+            if (resultado == null) {
+                // PF-1: un cuerpo "null" no es una respuesta válida (igual que en solicitar).
+                throw new ErrorComunicacionException("El servidor ha enviado una respuesta vacía", null);
+            }
+            return resultado;
+        } catch (IOException | IllegalArgumentException e) {
             throw new ErrorComunicacionException(
                     "No se han podido consultar las pruebas de seguimiento.", e);
         } catch (InterruptedException e) {
