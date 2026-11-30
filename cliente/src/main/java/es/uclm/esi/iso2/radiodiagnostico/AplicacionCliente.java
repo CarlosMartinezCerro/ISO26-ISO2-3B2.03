@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
@@ -17,6 +18,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarImagenI
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearImagen;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearImagenImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCita;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteConsultaImagenesHttp;
@@ -32,6 +35,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarCitas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearInforme;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaReprogramarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
 import javafx.application.Application;
@@ -78,6 +82,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirConfirmarCita(url)),
                 botonMenu("CdU25 · Asignar cita solicitada",
                         () -> abrirAsignarCita(url)),
+                botonMenu("CdU26 · Reprogramar cita",
+                        () -> abrirReprogramarCita(url)),
                 botonMenu("CU12 · Solicitar prueba diagnóstica",
                         () -> abrirSolicitarPrueba(url)));
 
@@ -131,6 +137,15 @@ public class AplicacionCliente extends Application {
         vista.alPulsarRecargar(controlador::cargarSolicitudes);
         abrir(VentanaAsignarCita.TITULO, vista);
         controlador.cargarSolicitudes();
+    }
+
+    private static void abrirReprogramarCita(String url) {
+        VentanaReprogramarCita vista = new VentanaReprogramarCita();
+        ControladorReprogramarCita controlador =
+                new ControladorReprogramarCitaImpl(vista, new ClienteReprogramacionCitasHttp(url));
+        vista.alPulsarBuscar(controlador::buscarCitas);
+        vista.alPulsarReprogramar(controlador::reprogramarCita);
+        abrir(VentanaReprogramarCita.TITULO, vista);
     }
 
     private static void abrirCrearInforme(String url) {

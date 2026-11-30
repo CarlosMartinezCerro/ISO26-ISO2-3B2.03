@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +51,13 @@ class RutasCitasErrorTest {
             @Override
             public boolean existeCitaEn(
                     String sala, LocalDateTime fechaHora) {
+                return false;
+            }
+
+            @Override
+            public boolean existeSolapamiento(
+                    String sala, LocalDateTime inicio,
+                    Duration duracion, String idCitaExcluida) {
                 return false;
             }
 

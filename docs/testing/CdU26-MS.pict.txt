@@ -1,0 +1,12 @@
+# CdU26, unidad MS (CitaRepositorioEnMemoria.existeSolapamiento): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.5 de CdU26-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU26-MS.pict.txt
+# Comprobar:  pict CdU26-MS.pict.txt /e:CdU26-MS.semilla.txt
+#             La semilla son los 22 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+otraCita: P1, P2, P3, P4, P5, P6, P7
+idExcluida: X1, X2, X3
+duracion: D1, D2, D3
