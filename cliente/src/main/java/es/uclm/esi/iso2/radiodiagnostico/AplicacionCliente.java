@@ -16,6 +16,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarSeguimientos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarSeguimientosImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarImagen;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarImagenImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearImagen;
@@ -35,6 +37,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfirmarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarCitas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarInforme;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarSeguimientos;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearInforme;
@@ -89,6 +92,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirAsignarCita(url)),
                 botonMenu("CU12 · Solicitar prueba diagnóstica",
                         () -> abrirSolicitarPrueba(url)),
+                botonMenu("CdU11 · Consultar pruebas de seguimiento",
+                        () -> abrirConsultarSeguimientos(url)),
                 botonMenu("CdU10 · Consultar pruebas históricas",
                         () -> abrirHistorialPruebas(url)));
 
@@ -230,6 +235,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarSolicitar(controlador::solicitar);
         controlador.cargarPruebas();
         abrir(VentanaSolicitarPrueba.TITULO, vista);
+    }
+
+    private static void abrirConsultarSeguimientos(String url) {
+        VentanaConsultarSeguimientos vista = new VentanaConsultarSeguimientos();
+
+        ControladorConsultarSeguimientos controlador =
+                new ControladorConsultarSeguimientosImpl(
+                        vista,
+                        new ClienteSeguimientosHttp(url));
+
+        vista.alPulsarConsultar(controlador::consultarSeguimientos);
+
+        abrir(VentanaConsultarSeguimientos.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {
