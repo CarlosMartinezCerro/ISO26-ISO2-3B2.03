@@ -615,15 +615,15 @@ A cambia la decisión entre MC-01 y MC-03; B, entre MC-02 y MC-03.
 
 ## 10. Anexo A · Posibles fallos
 
-| Id | Unidad | Descripción | Casos |
-|---|---|---|---|
-| PF-3 | SI | Se acepta un fichero llamado solo `.png`, sin nombre. | SI-EU-21 y los PW con F8 |
-| PF-4 | SI | No se valida el formato del DNI del paciente, a diferencia del CdU22. | SI-EU-09 y los PW con P2 |
-| PF-5 | SI | El id sale de `contar() + 1`: dos altas a la vez pueden generar el mismo id (y en MySQL la segunda fallaría por clave duplicada). | Duda 3 (no se puede provocar en una prueba unitaria) |
-| PF-6 | SI | Si el PACS devuelve null, la imagen se guarda sin referencia en vez de tratarse como PACS no disponible. | SI-EU-32 y los PW con A3 |
-| PF-7 | MI | `guardar(null)` añade un null a la lista y rompe después las búsquedas. | MI-PW-05 y 06 |
-| PF-8 | CA, CH | Si el servidor responde `null`, `crearImagen` devuelve null y el controlador del cliente lanza `NullPointerException`. Es el PF-5 del CdU22. | CA-PW-04, CH-PW-05, 13 y 21 |
-| PF-9 | CU | Con una URL sin esquema, el envío lanza `IllegalArgumentException`, que no se convierte en `ErrorComunicacionException`. Es el PF-7 del CdU22. | CU-PF-01 |
+| Id | Unidad | Descripción | Casos | Estado |
+|---|---|---|---|---|
+| PF-3 | SI | Se acepta un fichero llamado solo `.png`, sin nombre. | SI-EU-21 y los PW con F8 | ✔ Corregido |
+| PF-4 | SI | No se valida el formato del DNI del paciente, a diferencia del CdU22. | SI-EU-09 y los PW con P2 | ✔ Corregido |
+| PF-5 | SI | El id sale de `contar() + 1`: dos altas a la vez pueden generar el mismo id (y en MySQL la segunda fallaría por clave duplicada). | Duda 3 (no se puede provocar en una prueba unitaria) | ⏸ Pendiente del equipo |
+| PF-6 | SI | Si el PACS devuelve null, la imagen se guarda sin referencia en vez de tratarse como PACS no disponible. | SI-EU-32 y los PW con A3 | ✔ Corregido |
+| PF-7 | MI | `guardar(null)` añade un null a la lista y rompe después las búsquedas. | MI-PW-05 y 06 | ✔ Corregido |
+| PF-8 | CA, CH | Si el servidor responde `null`, `crearImagen` devuelve null y el controlador del cliente lanza `NullPointerException`. Es el PF-5 del CdU22. | CA-PW-04, CH-PW-05, 13 y 21 | ✔ Corregido |
+| PF-9 | CU | Con una URL sin esquema, el envío lanza `IllegalArgumentException`, que no se convierte en `ErrorComunicacionException`. Es el PF-7 del CdU22. | CU-PF-01 | ✔ Corregido |
 
 ## 11. Dudas sobre el comportamiento esperado
 
@@ -633,3 +633,40 @@ A cambia la decisión entre MC-01 y MC-03; B, entre MC-02 y MC-03.
 4. ¿Debe comprobarse que **el informe y el paciente existen** antes de crear la imagen? La issue #30 lo pedía, pero el CdU16 se integró después.
 5. ¿Se deben **recortar los espacios** de los identificadores en el servidor? Hoy los recorta la ventana, pero otro cliente podría no hacerlo.
 6. ¿Es aceptable un nombre de fichero con **doble extensión** que termina en un formato permitido (`torax.exe.png`)?
+
+---
+
+## 12. Anexo C · Resultados de la ejecución
+
+**Fase 2 (tests sin corregir el código):** fallaban exactamente los 12 casos marcados con ⚠ (PF-3, PF-4, PF-6, PF-7, PF-8 y PF-9); el resto pasaba.
+
+**Fase 3 (correcciones):** el equipo decidió corregir todos los fallos con caso de prueba.
+
+| Id | Corrección |
+|---|---|
+| PF-3 | `ServicioImagenesImpl`: el nombre del fichero debe tener algo delante de la extensión. |
+| PF-4 | `ServicioImagenesImpl`: se valida el DNI (8 dígitos y letra de control), igual que en el CdU22. |
+| PF-6 | `ServicioImagenesImpl`: una referencia nula o vacía del PACS se trata como `PacsNoDisponibleException` y no se guarda nada. |
+| PF-7 | `ImagenRepositorioEnMemoria.guardar(null)` lanza `NullPointerException`. |
+| PF-8 | `ClienteImagenesHttp`: la respuesta `null` es `ErrorComunicacionException`; `ControladorCrearImagenImpl` muestra el error de conexión si recibe null. |
+| PF-9 | `ClienteImagenesHttp`: una URL no válida al enviar es `ErrorComunicacionException` y no se envía nada. |
+
+PF-5 (identificadores repetidos con altas simultáneas) no se puede provocar en una prueba unitaria: queda pendiente del equipo (duda 3).
+
+Al validar el DNI (PF-4) se cambiaron los datos de prueba `FICTICIO-001` por `12345678Z` (y `FICTICIO-002` por `00000000T`) en los tests que crean imágenes: `ServicioImagenesImplTest`, `ControladorImagenesTest`, `RutasImagenesTest` y, del CdU19, `ServicioImagenesConsultaTest`, `ControladorImagenesConsultaTest` y `RutasImagenesConsultaTest`.
+
+**Casos ejecutados por clase**
+
+| Módulo | Clase | Casos |
+|---|---|---|
+| servidor | `ServicioImagenesImplCdU17Test` | 107 |
+| servidor | `ImagenRepositorioEnMemoriaCdU17Test` | 6 |
+| servidor | `ImagenRepositorioMySqlCdU17Test` | 8 |
+| servidor | `SistemaPacsSimuladoCdU17Test` | 2 |
+| servidor | `ControladorImagenesCdU17Test` | 9 |
+| cliente | `ControladorCrearImagenImplCdU17Test` | 9 |
+| cliente | `ClienteImagenesHttpCdU17Test` | 33 |
+| cliente | `VentanaCrearImagenCdU17Test` | 17 |
+| | **Total** | **191** |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS en servidor y cliente (0.13.5-SNAPSHOT), 0 fallos y 0 errores.

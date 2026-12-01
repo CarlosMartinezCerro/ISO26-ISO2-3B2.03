@@ -1,0 +1,44 @@
+@startuml CdU2-secuencia
+' Diagrama de secuencia del flujo principal del CdU2 · Confirmar cita
+title CdU2 · Confirmar cita — Flujo principal
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Paciente" as Paciente
+participant "VentanaConfirmarCita" as V
+participant "ControladorConfirmarCitaImpl" as CC
+participant "ClienteConfirmacionCitasHttp" as H
+participant "RutasConfirmacionCitas" as R
+participant "ControladorConfirmacionCitas" as CS
+participant "ServicioConfirmacionCitasImpl" as S
+participant "CitaRepositorio" as RC
+
+Paciente -> V : escribe el código de la cita y su DNI\ny pulsa "Confirmar"
+V -> CC : confirmarCita()
+CC -> V : obtenerDatos()
+V --> CC : DatosConfirmacionCita
+CC -> H : confirmarCita(datos)
+H -> R : POST /citas/{idCita}/confirmacion
+R -> CS : confirmarCita(idCita, dni)
+CS -> S : confirmarCita(idCita, dni)
+S -> RC : buscarPorId(idCita)
+RC --> S : cita ASIGNADA del paciente
+S -> S : comprueba estado y fecha
+S -> RC : actualizar(cita CONFIRMADA)
+S --> CS : cita confirmada
+CS --> R : ResultadoConfirmacion(true, ...)
+R --> H : 200 {correcto: true, mensaje}
+H --> CC : ResultadoConfirmacion
+CC -> V : mostrarExito(mensaje)
+
+note right of S
+  Flujos alternativos:
+  falta el código o el DNI -> 400 con el mensaje.
+  La cita no existe o es de otro paciente ->
+  400 "No existe la cita ... para este paciente".
+  Ya confirmada o ya pasada -> 400.
+  Fallo de la base de datos -> 400 con ERROR_INTERNO.
+  Sin conexión -> la ventana muestra el error.
+end note
+@enduml

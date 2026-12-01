@@ -425,17 +425,17 @@ Oráculo con los dos parámetros inválidos: `DI(cita, DNI del paciente)` nombra
 
 ## 10. Anexo A · Posibles fallos
 
-| Id | Unidad | Descripción | Casos |
-|---|---|---|---|
-| PF-1 | CR | Si el repositorio falla (`IllegalStateException`), el controlador no lo captura y el cliente recibe un error 500. `ControladorImagenes` sí lo hace. | CR-PW-05 y 11 |
-| PF-2 | `RutasConfirmacionCitas` | Con el cuerpo `null`, `datos.dniPaciente()` lanza `NullPointerException` (error 500 en vez de 400). Está fuera de las unidades: se propone añadir el caso a `RutasConfirmacionCitasTest`. | — |
-| PF-3 | SC | Se puede confirmar una cita cuya fecha ya ha pasado. | SC-EU-14 y los PW con H2 |
-| PF-8 | CA, CH | Respuesta `null` del servidor: `NullPointerException` en el controlador del cliente. | CA-PW-04, CH-PW-05 y 21 |
-| PF-9 | SC | El código de la cita no se recorta (el DNI sí): `␣CITA-SOL-001␣` no se encuentra. | SC-EU-05 y los PW con I3 |
-| PF-10 | SC | Si la cita guardada no tiene DNI, `equalsIgnoreCase` lanza `NullPointerException`. | SC-EU-17 y los PW con R4 |
-| PF-11 | YB | Un estado desconocido en la base de datos lanza `IllegalArgumentException` en vez de `IllegalStateException`. Pasará en cuanto el CdU4 añada `CANCELADA` si el enum no se actualiza a la vez. | YB-PW-05 y 10 |
-| PF-12 | CU | Con una URL que no es URI o sin esquema, el envío lanza `IllegalArgumentException` y no `ErrorComunicacionException`. | CU-PF-01 y 02 |
-| PF-13 | MA | `actualizar(null)` solo falla si la lista tiene alguna cita. | MA-PW-05 |
+| Id | Unidad | Descripción | Casos | Estado |
+|---|---|---|---|---|
+| PF-1 | CR | Si el repositorio falla (`IllegalStateException`), el controlador no lo captura y el cliente recibe un error 500. `ControladorImagenes` sí lo hace. | CR-PW-05 y 11 | ✔ Corregido |
+| PF-2 | `RutasConfirmacionCitas` | Con el cuerpo `null`, `datos.dniPaciente()` lanza `NullPointerException` (error 500 en vez de 400). Está fuera de las unidades: se propone añadir el caso a `RutasConfirmacionCitasTest`. | — | ⏸ Pendiente del equipo |
+| PF-3 | SC | Se puede confirmar una cita cuya fecha ya ha pasado. | SC-EU-14 y los PW con H2 | ✔ Corregido |
+| PF-8 | CA, CH | Respuesta `null` del servidor: `NullPointerException` en el controlador del cliente. | CA-PW-04, CH-PW-05 y 21 | ✔ Corregido |
+| PF-9 | SC | El código de la cita no se recorta (el DNI sí): `␣CITA-SOL-001␣` no se encuentra. | SC-EU-05 y los PW con I3 | ✔ Corregido |
+| PF-10 | SC | Si la cita guardada no tiene DNI, `equalsIgnoreCase` lanza `NullPointerException`. | SC-EU-17 y los PW con R4 | ✔ Corregido |
+| PF-11 | YB | Un estado desconocido en la base de datos lanza `IllegalArgumentException` en vez de `IllegalStateException`. Pasará en cuanto el CdU4 añada `CANCELADA` si el enum no se actualiza a la vez. | YB-PW-05 y 10 | ✔ Corregido |
+| PF-12 | CU | Con una URL que no es URI o sin esquema, el envío lanza `IllegalArgumentException` y no `ErrorComunicacionException`. | CU-PF-01 y 02 | ✔ Corregido |
+| PF-13 | MA | `actualizar(null)` solo falla si la lista tiene alguna cita. | MA-PW-05 | ✔ Corregido |
 
 ## 11. Dudas sobre el comportamiento esperado
 
@@ -445,3 +445,41 @@ Oráculo con los dos parámetros inválidos: `DI(cita, DNI del paciente)` nombra
 4. ¿Qué debe pasar al **actualizar una cita que no existe** (memoria y MySQL con 0 filas)? Hoy no se avisa.
 5. ¿Es válida la ruta con un **código vacío** (`/citas//confirmacion`)? El cliente nunca lo envía porque la ventana lo impide, pero `ruta` lo acepta.
 6. El mensaje de éxito muestra la fecha en formato ISO (`2099-01-01T09:30`). ¿Se cambia a `01/01/2099 09:30`?
+
+---
+
+## 12. Anexo C · Resultados de la ejecución
+
+**Fase 2 (tests sin corregir el código):** fallaban exactamente los 16 casos marcados con ⚠ (PF-1, PF-3, PF-8 a PF-13); el resto pasaba.
+
+**Fase 3 (correcciones):** el equipo decidió corregir todos los fallos con caso de prueba.
+
+| Id | Corrección |
+|---|---|
+| PF-1 | `ControladorConfirmacionCitas` captura `IllegalStateException` y devuelve `ERROR_INTERNO`, sin el detalle. |
+| PF-3 | `ServicioConfirmacionCitasImpl` recibe un `Clock` (nuevo constructor) y no confirma citas pasadas (duda 2 resuelta). |
+| PF-8 | `ClienteConfirmacionCitasHttp`: la respuesta `null` es `ErrorComunicacionException`; `ControladorConfirmarCitaImpl` muestra el error de conexión si recibe null. |
+| PF-9 | `ServicioConfirmacionCitasImpl` recorta el código de la cita. |
+| PF-10 | La comparación del DNI admite una cita guardada sin DNI (se trata como no encontrada). |
+| PF-11 | `CitaRepositorioMySql`: un estado desconocido es `IllegalStateException`. |
+| PF-12 | `ClienteConfirmacionCitasHttp`: una URL no válida al enviar es `ErrorComunicacionException` y no se envía nada. |
+| PF-13 | `CitaRepositorioEnMemoria.actualizar(null)` lanza `NullPointerException`. |
+
+PF-2 (cuerpo `null` en `RutasConfirmacionCitas`) está fuera de las unidades probadas: queda pendiente del equipo.
+
+Como ya no se confirman citas pasadas, las fechas de noviembre de 2026 de `ServicioConfirmacionCitasImplTest`, `ControladorConfirmacionCitasTest` y `RutasConfirmacionCitasTest` se cambiaron a 2099.
+
+**Casos ejecutados por clase**
+
+| Módulo | Clase | Casos |
+|---|---|---|
+| servidor | `ServicioConfirmacionCitasImplCdU2Test` | 57 |
+| servidor | `CitaRepositorioEnMemoriaCdU2Test` | 12 |
+| servidor | `CitaRepositorioMySqlCdU2Test` | 14 |
+| servidor | `ControladorConfirmacionCitasCdU2Test` | 10 |
+| cliente | `ControladorConfirmarCitaImplCdU2Test` | 9 |
+| cliente | `ClienteConfirmacionCitasHttpCdU2Test` | 37 |
+| cliente | `VentanaConfirmarCitaCdU2Test` | 14 |
+| | **Total** | **153** |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS en servidor y cliente (0.13.5-SNAPSHOT), 0 fallos y 0 errores.

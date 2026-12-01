@@ -1,0 +1,89 @@
+@startuml CdU17-diseno
+' Modelo de diseño del CdU17 · Crear imagen
+title CdU17 · Crear imagen — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaCrearImagen {
+      +obtenerDatos() : DatosImagen
+      +mostrarExito(String)
+      +mostrarError(String)
+      +limpiar()
+    }
+    class VentanaCrearImagen {
+      -ficheroSeleccionado : Path
+      +alPulsarCrear(Runnable)
+      ~seleccionarFichero(Path)
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorCrearImagen {
+      +crearImagen()
+    }
+    class ControladorCrearImagenImpl
+  }
+  package "informe" as cinf {
+    interface ClienteImagenes {
+      +crearImagen(DatosImagen) : ResultadoCreacionImagen
+    }
+    class ClienteImagenesHttp {
+      -urlImagenes : URI
+    }
+    class "DatosImagen" as DIc <<record>>
+    class "ResultadoCreacionImagen" as RCc <<record>>
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasImagenes {
+      +registrar(Javalin)
+    }
+    class ControladorImagenes {
+      +crearImagen(DatosImagen) : ResultadoCreacionImagen
+    }
+  }
+  package "informe" as sinf {
+    interface ServicioImagenes {
+      +crearImagen(DatosImagen) : Imagen
+    }
+    class ServicioImagenesImpl {
+      -reloj : Clock
+      -validar(DatosImagen)
+      -dniValido(String) : boolean
+    }
+    interface SistemaPacs {
+      +archivar(Imagen) : String
+    }
+    class SistemaPacsSimulado
+    interface ImagenRepositorio {
+      +guardar(Imagen)
+      +contar() : int
+    }
+    class ImagenRepositorioEnMemoria
+    class ImagenRepositorioMySql
+    class "Imagen" as Img <<record>>
+  }
+}
+
+VentanaCrearImagen ..|> VistaCrearImagen
+ControladorCrearImagenImpl ..|> ControladorCrearImagen
+ControladorCrearImagenImpl --> VistaCrearImagen
+ControladorCrearImagenImpl --> ClienteImagenes
+ClienteImagenesHttp ..|> ClienteImagenes
+ClienteImagenesHttp ..> RutasImagenes : HTTP + JSON (D-009)
+RutasImagenes --> ControladorImagenes
+ControladorImagenes --> ServicioImagenes
+ServicioImagenesImpl ..|> ServicioImagenes
+ServicioImagenesImpl --> SistemaPacs
+ServicioImagenesImpl --> ImagenRepositorio
+SistemaPacsSimulado ..|> SistemaPacs
+ImagenRepositorioEnMemoria ..|> ImagenRepositorio
+ImagenRepositorioMySql ..|> ImagenRepositorio
+ImagenRepositorio ..> Img
+@enduml

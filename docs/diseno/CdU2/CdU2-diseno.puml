@@ -1,0 +1,85 @@
+@startuml CdU2-diseno
+' Modelo de diseño del CdU2 · Confirmar cita
+title CdU2 · Confirmar cita — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaConfirmarCita {
+      +obtenerDatos() : DatosConfirmacionCita
+      +mostrarExito(String)
+      +mostrarError(String)
+    }
+    class VentanaConfirmarCita {
+      +alPulsarConfirmar(Runnable)
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorConfirmarCita {
+      +confirmarCita()
+    }
+    class ControladorConfirmarCitaImpl
+  }
+  package "cita" as ccita {
+    interface ClienteConfirmacionCitas {
+      +confirmarCita(DatosConfirmacionCita) : ResultadoConfirmacion
+    }
+    class ClienteConfirmacionCitasHttp {
+      -urlServidor : String
+      ~{static} ruta(String) : String
+    }
+    class "DatosConfirmacionCita" as DCc <<record>>
+    class "ResultadoConfirmacion" as RCc <<record>>
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasConfirmacionCitas {
+      +registrar(Javalin)
+    }
+    class ControladorConfirmacionCitas {
+      +confirmarCita(String, String) : ResultadoConfirmacion
+    }
+  }
+  package "cita" as scita {
+    interface ServicioConfirmacionCitas {
+      +confirmarCita(String, String) : Cita
+    }
+    class ServicioConfirmacionCitasImpl {
+      -reloj : Clock
+      -obligatorio(String, String)
+    }
+    interface CitaRepositorio {
+      +buscarPorId(String) : Optional<Cita>
+      +actualizar(Cita)
+    }
+    class CitaRepositorioEnMemoria
+    class CitaRepositorioMySql
+    class "Cita" as Cita <<record>>
+    enum EstadoCita {
+      ASIGNADA
+      CONFIRMADA
+    }
+  }
+}
+
+VentanaConfirmarCita ..|> VistaConfirmarCita
+ControladorConfirmarCitaImpl ..|> ControladorConfirmarCita
+ControladorConfirmarCitaImpl --> VistaConfirmarCita
+ControladorConfirmarCitaImpl --> ClienteConfirmacionCitas
+ClienteConfirmacionCitasHttp ..|> ClienteConfirmacionCitas
+ClienteConfirmacionCitasHttp ..> RutasConfirmacionCitas : HTTP + JSON (D-009)
+RutasConfirmacionCitas --> ControladorConfirmacionCitas
+ControladorConfirmacionCitas --> ServicioConfirmacionCitas
+ServicioConfirmacionCitasImpl ..|> ServicioConfirmacionCitas
+ServicioConfirmacionCitasImpl --> CitaRepositorio
+CitaRepositorioEnMemoria ..|> CitaRepositorio
+CitaRepositorioMySql ..|> CitaRepositorio
+CitaRepositorio ..> Cita
+Cita --> EstadoCita
+@enduml

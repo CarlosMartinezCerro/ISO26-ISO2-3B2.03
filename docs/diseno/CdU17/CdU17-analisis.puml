@@ -1,0 +1,27 @@
+@startuml CdU17-analisis
+' Modelo de análisis del CdU17 · Crear imagen (clases de interfaz, control y entidad)
+title CdU17 · Crear imagen — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Médico" as Medico
+actor "RIS/PACS" as Pacs
+
+boundary "VentanaCrearImagen" as Ventana
+control "ControladorCrearImagen" as CtrlCliente
+control "ControladorImagenes" as CtrlServidor
+control "ServicioImagenes" as Servicio
+entity "Imagen" as Imagen
+entity "ImagenRepositorio" as Repo
+boundary "SistemaPacs" as SPacs
+
+Medico -- Ventana : informe, paciente, médico,\ntipo de prueba y fichero
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : POST /imagenes
+CtrlServidor -- Servicio
+Servicio -- SPacs : archiva la imagen
+SPacs -- Pacs
+Servicio -- Repo : cuenta y guarda
+Repo -- Imagen
+@enduml
