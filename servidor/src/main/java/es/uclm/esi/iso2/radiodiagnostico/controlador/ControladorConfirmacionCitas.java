@@ -15,6 +15,10 @@ import java.util.Objects;
  */
 public class ControladorConfirmacionCitas {
 
+    /** Mensaje para fallos internos (PF-1): no se muestra el detalle al cliente. */
+    static final String ERROR_INTERNO =
+            "No se ha podido confirmar la cita. Inténtelo de nuevo más tarde.";
+
     private final ServicioConfirmacionCitas servicio;
 
     public ControladorConfirmacionCitas(ServicioConfirmacionCitas servicio) {
@@ -29,6 +33,8 @@ public class ControladorConfirmacionCitas {
         } catch (DatosConfirmacionInvalidosException | CitaNoEncontradaException
                  | CitaNoConfirmableException e) {
             return new ResultadoConfirmacion(false, e.getMessage());
+        } catch (IllegalStateException e) {
+            return new ResultadoConfirmacion(false, ERROR_INTERNO);
         }
     }
 }

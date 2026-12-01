@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico.cita;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public class CitaRepositorioEnMemoria implements CitaRepositorio {
@@ -36,6 +37,7 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
 
     @Override
     public void actualizar(Cita cita) {
+        Objects.requireNonNull(cita, "cita");
         citas.replaceAll(actual -> actual.id().equals(cita.id()) ? cita : actual);
     }
 
