@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
@@ -19,6 +20,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
@@ -30,6 +32,7 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioHistorialPruebasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioImagenesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInforme;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInformeImpl;
@@ -86,13 +89,15 @@ public final class Servidor {
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
+        // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
+        ImagenRepositorio imagenes = repositorioImagenes();
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(repositorioPacientes()))),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
-                                repositorioImagenes(),
+                                imagenes,
                                 new SistemaPacsSimulado()))),
 
                 new RutasInforme(new ControladorInforme(
@@ -110,7 +115,10 @@ public final class Servidor {
                         new ServicioConfirmacionCitasImpl(citas))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
-                        new ServicioSolicitudesImpl(solicitudes)))
+                        new ServicioSolicitudesImpl(solicitudes))),
+
+                new RutasHistorialPruebas(new ControladorHistorialPruebas(
+                        new ServicioHistorialPruebasImpl(imagenes, solicitudes)))
         ).start(puerto());
     }
 

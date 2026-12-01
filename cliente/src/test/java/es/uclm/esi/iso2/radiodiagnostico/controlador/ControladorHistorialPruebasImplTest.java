@@ -9,11 +9,14 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ResultadoHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VistaHistorialPruebas;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+@DisplayName("CdU10 · Controlador del cliente")
 class ControladorHistorialPruebasImplTest {
 
     @Test
+    @DisplayName("Muestra las pruebas cuando la consulta es correcta")
     void muestraPruebasCuandoConsultaEsCorrecta() {
         VistaFalsa vista = new VistaFalsa("12345678A");
         List<PruebaHistorica> lista = List.of(
@@ -29,6 +32,7 @@ class ControladorHistorialPruebasImplTest {
     }
 
     @Test
+    @DisplayName("Con el DNI vacío avisa sin llamar al servidor")
     void muestraErrorCuandoDniEstaVacio() {
         VistaFalsa vista = new VistaFalsa(" ");
         ControladorHistorialPruebasImpl controlador = new ControladorHistorialPruebasImpl(
@@ -40,6 +44,7 @@ class ControladorHistorialPruebasImplTest {
     }
 
     @Test
+    @DisplayName("Sin conexión muestra el aviso de error de conexión")
     void muestraErrorDeConexionSiFallaElCliente() {
         VistaFalsa vista = new VistaFalsa("12345678A");
         ControladorHistorialPruebasImpl controlador = new ControladorHistorialPruebasImpl(
