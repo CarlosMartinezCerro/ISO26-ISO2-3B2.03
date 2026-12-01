@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -21,12 +22,24 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.util.StringConverter;
 
 /** Vista de escritorio (JavaFX, D-008) del CdU25. No contiene lógica: todo lo decide el controlador. */
 public class VentanaAsignarCita extends BorderPane implements VistaAsignarCita {
 
-    /** Admite la hora con uno o dos dígitos: "9:30" y "09:30". */
-    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("H:mm");
+    /**
+     * Admite la hora con uno o dos dígitos: "9:30" y "09:30". Es estricto (PF-8): sin STRICT,
+     * "24:00" se leía como las 00:00 del mismo día.
+     */
+    private static final DateTimeFormatter FORMATO_HORA =
+            DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT);
+
+    /**
+     * Formato de la fecha (dd/mm/aaaa, con o sin ceros a la izquierda). Es estricto (PF-7): con el
+     * formato por defecto del DatePicker, "31/02/2027" se leía como el 28/02/2027.
+     */
+    static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     public static final String TITULO = "Radiodiagnóstico - CdU25: Asignar cita solicitada";
 
@@ -54,6 +67,18 @@ public class VentanaAsignarCita extends BorderPane implements VistaAsignarCita {
         tablaSolicitudes.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tablaSolicitudes.setPrefHeight(260);
 
+        campoFecha.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(LocalDate fecha) {
+                return fecha == null ? "" : FORMATO_FECHA.format(fecha);
+            }
+
+            @Override
+            public LocalDate fromString(String texto) {
+                return texto == null || texto.isBlank() ? null : LocalDate.parse(texto.trim(), FORMATO_FECHA);
+            }
+        });
+        campoFecha.setPromptText("dd/mm/aaaa");
         campoHora.setPromptText("09:30");
         campoHora.setPrefColumnCount(5);
         campoSala.setPromptText("SALA-RX-1");

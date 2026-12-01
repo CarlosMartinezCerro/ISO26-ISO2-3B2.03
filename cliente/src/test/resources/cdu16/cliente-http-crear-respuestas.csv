@@ -1,0 +1,4 @@
+caseId,estado,correcto,mensaje
+HC-R01,201,true,Creado
+HC-R02,400,false,Datos_invalidos
+HC-R03,503,false,Historial_no_disponible

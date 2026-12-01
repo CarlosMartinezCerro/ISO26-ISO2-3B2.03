@@ -1,0 +1,10 @@
+# CdU25, unidad VD (VentanaAsignarCita.obtenerDatos): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.7 de CdU25-diseno-pruebas.md.
+# 
+# Generar:    pict CdU25-VD.pict.txt
+# Comprobar:  pict CdU25-VD.pict.txt /e:CdU25-VD.semilla.txt
+
+T: T1, T2
+W: W1, W2, W3, W4, W5, W6, W7, W8
+H: H1, H2, H3, H4, H5, H6, H7, H8, H9, H10
+X: X1, X2, X3

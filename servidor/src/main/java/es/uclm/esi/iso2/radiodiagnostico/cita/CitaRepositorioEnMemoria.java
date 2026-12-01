@@ -40,6 +40,7 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
 
     @Override
     public void actualizar(Cita cita) {
+        Objects.requireNonNull(cita, "cita");
         citas.replaceAll(actual -> actual.id().equals(cita.id()) ? cita : actual);
     }
 

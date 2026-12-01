@@ -277,7 +277,16 @@ public class CitaRepositorioMySql implements CitaRepositorio {
                 resultado.getString("tipo_prueba"),
                 resultado.getTimestamp("fecha_hora").toLocalDateTime(),
                 resultado.getString("sala"),
-                EstadoCita.valueOf(resultado.getString("estado")));
+                convertirEstado(resultado.getString("estado")));
+    }
+
+    /** Un estado que no conoce el enum es un dato corrupto de la base de datos (PF-11). */
+    private static EstadoCita convertirEstado(String estado) {
+        try {
+            return EstadoCita.valueOf(estado);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalStateException("Estado de cita desconocido en la base de datos: " + estado, e);
+        }
     }
 
     private static DataSource dataSourceDesdeEntorno() {
