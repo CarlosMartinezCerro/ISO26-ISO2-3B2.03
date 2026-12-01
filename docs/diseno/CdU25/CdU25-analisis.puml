@@ -1,0 +1,27 @@
+@startuml CdU25-analisis
+' Modelo de análisis del CdU25 · Asignar cita solicitada (clases de interfaz, control y entidad)
+title CdU25 · Asignar cita solicitada — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Personal\nadministrativo" as Admin
+
+boundary "VentanaAsignarCita" as Ventana
+control "ControladorAsignarCita" as CtrlCliente
+control "ControladorCitas" as CtrlServidor
+control "ServicioCitas" as Servicio
+entity "SolicitudPrueba" as Solicitud
+entity "Cita" as Cita
+entity "SolicitudRepositorio" as RepoSol
+entity "CitaRepositorio" as RepoCita
+
+Admin -- Ventana : elige solicitud,\nfecha, hora y sala
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : GET /solicitudes/pendientes\nPOST /citas
+CtrlServidor -- Servicio
+Servicio -- RepoSol : busca y marca\ncomo CITADA
+Servicio -- RepoCita : comprueba hueco\ny guarda
+RepoSol -- Solicitud
+RepoCita -- Cita
+@enduml

@@ -9,6 +9,7 @@ import java.util.Objects;
 
 public class ControladorAsignarCitaImpl implements ControladorAsignarCita {
 
+    static final String MENSAJE_SIN_DATOS = "Seleccione una solicitud e indique fecha, hora y sala.";
     static final String MENSAJE_SIN_CONEXION =
             "No se ha podido conectar con el servidor. Inténtelo de nuevo más tarde.";
 
@@ -33,12 +34,15 @@ public class ControladorAsignarCitaImpl implements ControladorAsignarCita {
     public void asignarCita() {
         DatosAsignacionCita datos = vista.obtenerDatos();
         if (datos == null) {
-            vista.mostrarError("Seleccione una solicitud e indique fecha, hora y sala.");
+            vista.mostrarError(MENSAJE_SIN_DATOS);
             return;
         }
         try {
             ResultadoAsignacion resultado = cliente.asignarCita(datos);
-            if (resultado.correcto()) {
+            if (resultado == null) {
+                // PF-5: sin respuesta no se sabe si la cita se ha asignado.
+                vista.mostrarError(MENSAJE_SIN_CONEXION);
+            } else if (resultado.correcto()) {
                 vista.mostrarExito(resultado.mensaje());
                 cargarSolicitudes();
             } else {

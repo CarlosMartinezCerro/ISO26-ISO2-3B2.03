@@ -1,0 +1,2 @@
+201,"{""correcto"":true,""mensaje"":""Registrada"",""idSolicitud"":""SOL-1"",""estado"":""PENDIENTE""}",true
+400,"{""correcto"":false,""mensaje"":""Datos inválidos""}",false
