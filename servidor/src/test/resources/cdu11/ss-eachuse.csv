@@ -1,0 +1,15 @@
+id,objetivo,dni,hoy,repositorio,citadas,cada,unidad,resultado,numero,estado,proxima,fin,citadasEsperadas,periodicidad
+SS-EU-01,Primera repetición mañana: aún no ha empezado,D1,K1,R2,C1,P1,U1,OK,1,EN_CURSO,2027-01-31,2027-02-02,0,Cada día
+SS-EU-02,DNI con espacios y minúscula; la primera repetición es hoy,D2,K2,R3,C2,P2,U2,OK,2,EN_CURSO,2027-01-31,2027-02-28,1,Cada 2 semanas
+SS-EU-03,Entre repeticiones; todas citadas,D1,K3,R2,C3,P3,U3,OK,1,EN_CURSO,2028-01-31,2029-01-31,3,Cada 12 meses
+SS-EU-04,Inicio 31/01 cada mes: 28/02 y 31/03; víspera de la última,D1,K4,R2,C1,P1,U3,OK,1,EN_CURSO,2027-03-31,2027-03-31,0,Cada mes
+SS-EU-05,La última repetición es hoy,D1,K5,R3,C2,P2,U1,OK,2,EN_CURSO,2027-02-04,2027-02-04,1,Cada 2 días
+SS-EU-06,El día después de la última: finalizado,D1,K6,R2,C3,P3,U2,OK,1,FINALIZADO,,2027-07-18,3,Cada 12 semanas
+SS-EU-07,Finalizado con otro seguimiento finalizado antes,D2,K6,R3,C1,P1,U3,OK,2,FINALIZADO,,2027-03-31,0,Cada mes
+SS-EU-08,El paciente no tiene seguimientos (A2),D1,K2,R1,C1,P1,U1,OK,0,,,,,
+SS-EU-09,NIE sin seguimientos: no se valida el formato (SUP-1),D7,K2,R2,C1,P1,U1,OK,0,,,,,
+SS-EU-10,DNI null (A1),D3,K2,R4,C1,P1,U1,DI,,,,,,
+SS-EU-11,DNI vacío (A1),D4,K2,R4,C1,P1,U1,DI,,,,,,
+SS-EU-12,DNI con un espacio (A1),D5,K2,R4,C1,P1,U1,DI,,,,,,
+SS-EU-13,DNI con un tabulador (A1),D6,K2,R4,C1,P1,U1,DI,,,,,,
+SS-EU-14,El repositorio falla al buscar,D1,K2,R4,C1,P1,U1,ISE,,,,,,
