@@ -50,7 +50,10 @@ final class HttpClientFalso extends HttpClient {
 
     private static String leerCuerpo(HttpRequest peticion) {
         StringBuilder texto = new StringBuilder();
-        peticion.bodyPublisher().orElseThrow().subscribe(new Flow.Subscriber<ByteBuffer>() {
+        if (peticion.bodyPublisher().isEmpty()) {
+            return ""; // GET (CdU11): la petición no lleva cuerpo.
+        }
+        peticion.bodyPublisher().get().subscribe(new Flow.Subscriber<ByteBuffer>() {
             @Override
             public void onSubscribe(Flow.Subscription suscripcion) {
                 suscripcion.request(Long.MAX_VALUE);

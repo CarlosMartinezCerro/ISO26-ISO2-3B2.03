@@ -24,6 +24,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudSeguimiento;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultaSeguimientos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConsultaSeguimientos;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioEnMemoria;
@@ -39,6 +41,8 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioConsultaSeguimientoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.sistemasexternos.HistorialClinicoSimulado;
@@ -76,6 +80,8 @@ public final class Servidor {
     }
 
     public static void main(String[] args) {
+        ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos();
+
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
@@ -93,12 +99,11 @@ public final class Servidor {
                         new ServicioInformeImpl(
                                 new HistorialClinicoSimulado()))),
 
-                new RutasSolicitudSeguimiento(new ControladorSolicitudSeguimiento(
-                        new ServicioSolicitudSeguimientoImpl(
-                                new SolicitudSeguimientoRepositorioEnMemoria(),
-                                new CatalogoTiposPruebaSimulado(),
-                                new RegistroMedicosSimulado()))),
-          
+                new RutasSolicitudSeguimiento(new ControladorSolicitudSeguimiento(seguimientos)),
+
+                new RutasConsultaSeguimientos(new ControladorConsultaSeguimientos(
+                        new ServicioConsultaSeguimientoImpl(seguimientos))),
+
                 new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
 
                 new RutasConfirmacionCitas(new ControladorConfirmacionCitas(
@@ -107,6 +112,17 @@ public final class Servidor {
                 new RutasSolicitudes(new ControladorSolicitudes(
                         new ServicioSolicitudesImpl(solicitudes)))
         ).start(puerto());
+    }
+
+    /**
+     * Servicio de seguimientos del CdU13. El CdU11 consulta esta misma instancia: si cada caso de
+     * uso creara la suya, las solicitudes registradas no aparecerían en la consulta.
+     */
+    private static ServicioSolicitudSeguimiento servicioSeguimientos() {
+        return new ServicioSolicitudSeguimientoImpl(
+                new SolicitudSeguimientoRepositorioEnMemoria(),
+                new CatalogoTiposPruebaSimulado(),
+                new RegistroMedicosSimulado());
     }
 
     /**
