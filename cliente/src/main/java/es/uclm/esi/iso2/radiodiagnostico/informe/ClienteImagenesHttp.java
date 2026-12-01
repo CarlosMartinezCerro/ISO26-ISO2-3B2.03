@@ -45,7 +45,15 @@ public class ClienteImagenesHttp implements ClienteImagenes {
                     .build();
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoCreacionImagen tanto si acepta (201) como si rechaza (400).
-            return json.readValue(respuesta.body(), ResultadoCreacionImagen.class);
+            ResultadoCreacionImagen resultado = json.readValue(respuesta.body(), ResultadoCreacionImagen.class);
+            if (resultado == null) {
+                // PF-8: el cuerpo "null" no es una respuesta válida del servidor.
+                throw new ErrorComunicacionException("El servidor no ha devuelto ningún resultado", null);
+            }
+            return resultado;
+        } catch (IllegalArgumentException e) {
+            // URL del servidor sin esquema o mal escrita: no se llega a enviar nada.
+            throw new ErrorComunicacionException("La dirección del servidor no es válida", e);
         } catch (IOException e) {
             throw new ErrorComunicacionException("No se pudo contactar con el servidor", e);
         } catch (InterruptedException e) {

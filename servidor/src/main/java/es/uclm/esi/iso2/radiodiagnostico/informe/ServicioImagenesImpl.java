@@ -9,6 +9,7 @@ import java.util.Objects;
 
 public class ServicioImagenesImpl implements ServicioImagenes {
 
+    private static final String LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
     static final List<String> FORMATOS_PERMITIDOS = List.of(".dcm", ".png", ".jpg", ".jpeg");
 
     private final ImagenRepositorio imagenes;
@@ -36,6 +37,9 @@ public class ServicioImagenesImpl implements ServicioImagenes {
                 LocalDateTime.now(reloj), null);
 
         String referencia = pacs.archivar(sinArchivar);
+        if (referencia == null || referencia.isBlank()) {
+            throw new PacsNoDisponibleException("El PACS no ha devuelto la referencia de la imagen.");
+        }
         Imagen imagen = new Imagen(id, datos.idInforme(), datos.dniPaciente(), datos.idMedico(),
                 datos.tipoPrueba(), datos.nombreFichero(), datos.contenido(),
                 sinArchivar.fechaCreacion(), referencia);
@@ -87,14 +91,32 @@ public class ServicioImagenesImpl implements ServicioImagenes {
         obligatorio(datos.idMedico(), "médico");
         obligatorio(datos.tipoPrueba(), "tipo de prueba");
         obligatorio(datos.nombreFichero(), "fichero");
+        if (!dniValido(datos.dniPaciente())) {
+            throw new DatosImagenInvalidosException("El DNI del paciente no es válido.");
+        }
         if (datos.contenido() == null || datos.contenido().length == 0) {
             throw new DatosImagenInvalidosException("El fichero de la imagen está vacío.");
         }
         String nombre = datos.nombreFichero().toLowerCase(Locale.ROOT);
-        if (FORMATOS_PERMITIDOS.stream().noneMatch(nombre::endsWith)) {
+        if (FORMATOS_PERMITIDOS.stream().noneMatch(formato -> tieneNombreYFormato(nombre, formato))) {
             throw new DatosImagenInvalidosException(
                     "Formato no permitido. Use uno de estos: " + String.join(", ", FORMATOS_PERMITIDOS) + ".");
         }
+    }
+
+    /** El nombre acaba en el formato y tiene algo delante (PF-3: no vale solo ".png"). */
+    private static boolean tieneNombreYFormato(String nombre, String formato) {
+        return nombre.endsWith(formato)
+                && !nombre.substring(0, nombre.length() - formato.length()).isBlank();
+    }
+
+    /** 8 dígitos y la letra de control correcta, como en el alta de paciente (CdU22). */
+    private static boolean dniValido(String dni) {
+        if (!dni.matches("\\d{8}[A-Za-z]")) {
+            return false;
+        }
+        int numero = Integer.parseInt(dni.substring(0, 8));
+        return Character.toUpperCase(dni.charAt(8)) == LETRAS_DNI.charAt(numero % 23);
     }
 
     private void obligatorio(String valor, String campo) {

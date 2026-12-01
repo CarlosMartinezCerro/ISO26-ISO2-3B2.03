@@ -5,3 +5,7 @@ id;dniMedico;dniPaciente;especialidad;motivoConsulta;antecedentes;historialEspec
 4;12345678A;87654321B;Radiologia;;;;Dolor;Control;;;false;2026-11-19;
 5;12345678A;87654321B;Radiologia;Dolor;;;Consulta actual;Diagnostico;Pruebas;Tratamiento;false;2026-11-30;Anamnesis
 6;12345678A;87654321B;Radiologia;Dolor;;;Consulta actual;Diagnostico;Pruebas;Tratamiento;false;2026-11-30;Anamnesis
+7;12345678A;87654321B;Radiologia;Dolor;;;Consulta actual;Diagnostico;Pruebas;Tratamiento;false;2026-12-01;Anamnesis
+8;12345678A;87654321B;Radiologia;;;;Dolor;Control;;;false;2026-11-19;
+9;12345678A;87654321B;Radiologia;Dolor;;;Consulta actual;Diagnostico;Pruebas;Tratamiento;false;2026-12-01;Anamnesis
+10;12345678A;87654321B;Radiologia;Dolor;;;Consulta actual;Diagnostico;Pruebas;Tratamiento;false;2026-12-01;Anamnesis

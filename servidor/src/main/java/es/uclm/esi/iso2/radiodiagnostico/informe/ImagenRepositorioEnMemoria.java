@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.radiodiagnostico.informe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public class ImagenRepositorioEnMemoria implements ImagenRepositorio {
@@ -10,7 +11,7 @@ public class ImagenRepositorioEnMemoria implements ImagenRepositorio {
 
     @Override
     public void guardar(Imagen imagen) {
-        imagenes.add(imagen);
+        imagenes.add(Objects.requireNonNull(imagen, "imagen"));
     }
 
     @Override
