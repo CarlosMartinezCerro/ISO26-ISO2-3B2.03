@@ -1,0 +1,76 @@
+package es.uclm.esi.iso2.radiodiagnostico.solicitud;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
+
+class ClienteSolicitudesHttpCdU12Test {
+    @Nested class EachUse {
+        @ParameterizedTest(name = "HS-EU-{index}")
+        @CsvFileSource(resources = "/cdu12/http-respuestas.csv", numLinesToSkip = 0)
+        void parseaRespuestasDeRegistroAceptadas(int estado, String cuerpo, boolean correcto) throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
+                ResultadoSolicitud r = new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE"));
+                assertEquals(correcto, r.correcto());
+                if (correcto) { assertEquals("SOL-1", r.idSolicitud()); assertEquals("PENDIENTE", r.estado()); }
+            }
+        }
+
+        @Test @DisplayName("HL-EU-01")
+        void cargaCatalogoDesdeElServidor() throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(200, "[\"TAC\"]")) {
+                assertEquals(java.util.List.of("TAC"), new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
+            }
+        }
+    }
+
+    @Nested class ErrorGuessing {
+        @Test @DisplayName("HS-PF-01")
+        void estado401SeInformaComoErrorDeAutenticacion() throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(401, "{}")) {
+                ErrorComunicacionException e = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+                assertTrue(e.getMessage().contains("autenticado"));
+            }
+        }
+
+        @ParameterizedTest(name = "HS-PF-02-{index}")
+        @CsvFileSource(resources = "/cdu12/http-errores.csv", numLinesToSkip = 0)
+        void errorHttpONoJsonNoProduceResultadoExitoso(int estado, String cuerpo) throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
+                assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+            }
+        }
+    }
+
+    private static class ServidorLocal implements AutoCloseable {
+        final HttpServer servidor;
+        ServidorLocal(int estado, String cuerpo) throws Exception {
+            servidor = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+            servidor.createContext("/solicitudes", exchange -> {
+                exchange.getRequestBody().readAllBytes();
+                responder(exchange, estado, cuerpo);
+            });
+            servidor.createContext("/pruebas-disponibles", exchange -> responder(exchange, estado, cuerpo));
+            servidor.start();
+        }
+        String url() { return "http://localhost:" + servidor.getAddress().getPort(); }
+        public void close() { servidor.stop(0); }
+    }
+
+    private static void responder(com.sun.net.httpserver.HttpExchange exchange, int estado, String cuerpo)
+            throws java.io.IOException {
+        byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.sendResponseHeaders(estado, bytes.length);
+        try (var salida = exchange.getResponseBody()) { salida.write(bytes); }
+    }
+}
