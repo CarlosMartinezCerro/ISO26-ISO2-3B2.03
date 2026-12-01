@@ -28,7 +28,7 @@ class ServicioImagenesImplTest {
     }
 
     private static DatosImagen datos(String idInforme, String fichero, byte[] contenido) {
-        return new DatosImagen(idInforme, "FICTICIO-001", "MED-001", "Radiografía", fichero, contenido);
+        return new DatosImagen(idInforme, "12345678Z", "MED-001", "Radiografía", fichero, contenido);
     }
 
     @Test
