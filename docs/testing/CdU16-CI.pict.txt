@@ -1,0 +1,17 @@
+# CdU16, crear informe en ServicioInformeImpl.crearInforme.
+# V = entrada valida; I = entrada invalida. Las variantes null/vacio/blanco se
+# cubren tambien mediante casos CI-E01..CI-E04 del diseno.
+# archivado: OK = archivar retorna; FALLA = historial lanza
+# HistorialClinicoNoDisponibleException.
+#
+# Generar:   pict CdU16-CI.pict.txt
+# Comprobar: pict CdU16-CI.pict.txt /e:CdU16-CI.semilla.txt
+#
+# La semilla contiene 8 filas; cubre todos los pares entre los seis factores.
+
+dniPaciente: V, I
+especialidad: V, I
+consultaActual: V, I
+diagnostico: V, I
+fecha: V, I
+archivado: OK, FALLA

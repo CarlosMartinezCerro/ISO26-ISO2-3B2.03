@@ -1,0 +1,9 @@
+caseId,dniPaciente,especialidad,consultaActual,diagnostico,fecha,alta
+CC-PW01,V,V,V,V,V,TRUE
+CC-PW02,V,V,I,V,I,FALSE
+CC-PW03,V,I,V,I,V,TRUE
+CC-PW04,V,I,I,I,I,FALSE
+CC-PW05,I,V,V,I,I,TRUE
+CC-PW06,I,V,I,I,V,FALSE
+CC-PW07,I,I,V,V,I,TRUE
+CC-PW08,I,I,I,V,V,FALSE
