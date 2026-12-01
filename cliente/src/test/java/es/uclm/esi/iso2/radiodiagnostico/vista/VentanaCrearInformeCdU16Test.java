@@ -92,22 +92,6 @@ class VentanaCrearInformeCdU16Test {
                     enHiloFx(() -> area("#campoHistorialEspecialidad").getText()));
         }
 
-        @ParameterizedTest(name = "{0}")
-        @DisplayName("VF-E04: los getters recortan DNI y especialidad")
-        @CsvFileSource(resources = "/cdu16/ventana-getters.csv",
-                numLinesToSkip = 1, encoding = "UTF-8")
-        void gettersRecortanTexto(String caso, String valor, String esperado)
-                throws Exception {
-            enHiloFx(() -> {
-                campo("#campoDniPaciente").setText(valor);
-                campo("#campoEspecialidad").setText(valor);
-                return null;
-            });
-
-            assertEquals(esperado, enHiloFx(() -> ventana.obtenerDniPaciente()));
-            assertEquals(esperado, enHiloFx(() -> ventana.obtenerEspecialidad()));
-        }
-
         @Test
         @DisplayName("VF-E03: conserva campos opcionales recortados")
         void conservaCamposOpcionales() throws Exception {

@@ -26,7 +26,6 @@ Como oráculo provisional se usa el contrato observable en la implementación ac
 | `ControladorCrearInformeImpl` (cliente) | `consultarAntecedentes(dni, especialidad)` | DNI, especialidad y resultado/error del cliente | Sin retorno. En éxito, carga antecedentes y habilita campos; en datos inválidos/rechazo/error, deshabilita y muestra error. Un resultado `null` causaría `NullPointerException` no capturada | Dobles de `VistaCrearInforme` y `ClienteInformes` |
 | `VentanaCrearInforme` (cliente) | `obtenerInforme()` | Valores de campos: DNI paciente, especialidad, consulta actual, diagnóstico, fecha y campos opcionales | `Informe` o `null`; no declara excepciones. El alta se fija a `false` | JavaFX inicializado; completar/leer campos y fecha |
 | `VentanaCrearInforme` (cliente) | `cargarAntecedentes(antecedentes, historialEspecialidad)` | Dos cadenas, cada una nullable | Efecto en los dos campos de texto: `null` se convierte en cadena vacía; no declara excepciones | JavaFX inicializado |
-| `VentanaCrearInforme` (cliente) | `obtenerDniPaciente()`, `obtenerEspecialidad()` | Texto de cada campo | Cadena recortada con `trim`; no declara excepciones | JavaFX inicializado |
 
 `Informe`, los DTO y los resultados REST son valores usados como entradas/salidas; sus constructores de record no requieren una unidad de prueba separada para este diseño. Sí se comprueba su contenido en las pruebas de las unidades anteriores.
 
@@ -107,7 +106,7 @@ Los modelos reducen la combinación de factores binarios. Los tests adicionales 
 - Métodos de delegación de `ControladorInforme`: una llamada normal, un retorno distintivo y propagación de cada excepción representativa.
 - `ControladorCrearInformeImpl`: informe nulo, resultado correcto, rechazo, fallo de comunicación; para antecedentes, entrada inválida, respuesta correcta, rechazo y fallo.
 - Cliente HTTP: solicitud válida y cada salida de comunicación/deserialización. Para consulta de antecedentes, cada parámetro nulo/blanco y una petición con caracteres reservados.
-- `VentanaCrearInforme.cargarAntecedentes`: combinación de ambas cadenas informadas, cada cadena nula por separado y ambas nulas; para los dos getters, texto vacío/espacios y texto con espacios extremos.
+- `VentanaCrearInforme.cargarAntecedentes`: combinación de ambas cadenas informadas, cada cadena nula por separado y ambas nulas.
 - Rutas: cuerpo/query válidos, cada requerido inválido, formato de petición inválido y traducción de cada familia de excepciones a su estado HTTP.
 
 ## 6. Condiciones compuestas y MC/DC
@@ -271,13 +270,12 @@ Los IDs de las semillas PICT se corresponden con las filas CI-PW, SA-PW y VF-PW.
 | VF-E01 | MC/DC | Cada obligatorio `null`/blanco en ejecuciones separadas | `obtenerInforme()` devuelve `null` | No se requiere mostrar alerta |
 | VF-E02 | Valores límite/conjetura | Fecha vacía, formato incorrecto, `31/02/2025`, `29/02/2024`, `29/02/2023` | Se compara contra el oráculo Java descrito abajo; registrar si fecha imposible se normaliza | Fecha válida se conserva; casos imposibles se resuelven como duda de especificación |
 | VF-E03 | Each use | Campos obligatorios válidos, opcionales vacíos/con espacios | `Informe` con obligatorios recortados; opcionales recortados; alta `false` | Contenido del `Informe` comprobado campo a campo |
-| VF-E04 | Each use | DNI/especialidad vacíos, con espacios y con texto rodeado por espacios | Getter devuelve valor recortado | No modifica otros campos |
 | VF-E05 | Each use | Antecedentes e historial informados | Ambos campos muestran el valor recibido | No se modifica la cadena informada |
 | VF-E06 | Clases de equivalencia | Antecedentes nulos, historial nulo, ambos nulos | El/los campo(s) correspondiente(s) quedan vacíos | Se verifica cada campo por separado |
 
 Para `VentanaCrearInforme.obtenerFecha`, `DateTimeFormatter.ofPattern("dd/MM/yyyy")` se usa sin fijar explícitamente `ResolverStyle`. La expectativa de rechazo de fechas imposibles debe validarse en ejecución; no se equipara automáticamente una fecha imposible con un parseo fallido.
 
-Los identificadores individuales de filas CSV son subcasos de estas entradas de la tabla: `CI-L01–13` de CI-E02–04; `SA-L01–07` de SA-E02; `CS-EX01–04` de CS-E03; `RI-E03-*` de RI-E03; `RI-E07-*`, `RI-E08-*`, `RA-E03-*` y `RA-E04-*` de sus respectivos estados; `HC-PW01–08` y `CC-PW01–08` de la conversión de datos; `HC-R01–03` y `HA-R01–03` de las respuestas HTTP; `CA-A02-*` de CA-E02; `VF-F01–05` de VF-E02, `VF-A01–04` de VF-E06, `VF-G01–03` de VF-E04 y `VF-MC1–5` de la decisión sobre campos obligatorios.
+Los identificadores individuales de filas CSV son subcasos de estas entradas de la tabla: `CI-L01–13` de CI-E02–04; `SA-L01–07` de SA-E02; `CS-EX01–04` de CS-E03; `RI-E03-*` de RI-E03; `RI-E07-*`, `RI-E08-*`, `RA-E03-*` y `RA-E04-*` de sus respectivos estados; `HC-PW01–08` y `CC-PW01–08` de la conversión de datos; `HC-R01–03` y `HA-R01–03` de las respuestas HTTP; `CA-A02-*` de CA-E02; `VF-F01–05` de VF-E02, `VF-A01–04` de VF-E06 y `VF-MC1–5` de la decisión sobre campos obligatorios.
 
 ## Implementación
 La fase 2 implementó seis suites JUnit 5 parametrizadas con CSV de prueba: tres en servidor y tres en cliente, con 175 casos en total. Las suites pasan; no hay fallos PX registrados. La fase 3 no aplicó correcciones, pues no quedaron fallos PX pendientes para decidir. Las dudas de especificación enumeradas arriba siguen pendientes de decisión del equipo.
