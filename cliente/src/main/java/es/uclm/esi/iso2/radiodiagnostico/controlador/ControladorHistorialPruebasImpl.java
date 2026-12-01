@@ -31,6 +31,10 @@ public class ControladorHistorialPruebasImpl implements ControladorHistorialPrue
         }
         try {
             ResultadoHistorialPruebas resultado = cliente.consultarPruebasHistoricas(dni.trim());
+            if (resultado == null) {
+                // PF-4 (SUP-5): sin respuesta la consulta no se ha hecho; igual que sin conexión.
+                throw new ErrorComunicacionException("El servidor no ha enviado ninguna respuesta", null);
+            }
             if (resultado.correcto()) {
                 vista.mostrarPruebas(resultado.pruebas());
                 if (resultado.pruebas().isEmpty()) {
