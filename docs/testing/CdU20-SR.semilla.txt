@@ -1,0 +1,8 @@
+Semilla manual reproducible para CdU20-SR, con filas orthogonales que cubren todos los pares de niveles:
+
+Existente;Permitido;Texto
+Existente;NoPermitido;Ausentes
+Ausente;Permitido;Ausentes
+Ausente;NoPermitido;Texto
+
+Las filas se mantienen en el CSV servidor/src/test/resources/cdu20/servicio-pairwise.csv.

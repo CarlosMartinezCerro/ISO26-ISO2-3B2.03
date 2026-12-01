@@ -1,0 +1,3 @@
+id;operacion;estado;respuesta;resultado
+CH-CJ-01;GET;404;ERROR_CITA;ERROR_HTTP
+CH-CJ-02;GET;200;MALFORMADO;ERROR_JSON

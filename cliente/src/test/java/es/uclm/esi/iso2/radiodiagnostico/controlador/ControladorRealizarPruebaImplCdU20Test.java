@@ -1,0 +1,158 @@
+package es.uclm.esi.iso2.radiodiagnostico.controlador;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import es.uclm.esi.iso2.radiodiagnostico.cita.CitaPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteRealizacionPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.cita.DatosRealizacionPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ErrorComunicacionException;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VistaRealizarPrueba;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
+
+@DisplayName("CdU20 · ControladorRealizarPruebaImpl")
+class ControladorRealizarPruebaImplCdU20Test {
+    private VistaFalsa vista;
+    private ClienteFalso cliente;
+    private ControladorRealizarPruebaImpl controlador;
+
+    private void preparar() {
+        vista = new VistaFalsa();
+        cliente = new ClienteFalso();
+        controlador = new ControladorRealizarPruebaImpl(vista, cliente);
+    }
+
+    @Nested
+    @DisplayName("Each use")
+    class EachUse {
+        @Test
+        @DisplayName("CC-EU-01 · muestra la cita obtenida al buscarla")
+        void buscarCitaMuestraDatos() {
+            preparar();
+            vista.id = " cita-1 ";
+
+            controlador.buscarCita();
+
+            assertEquals("cita-1", cliente.idBuscado);
+            assertEquals("12345678A", vista.cita.dniPaciente());
+        }
+
+        @Test
+        @DisplayName("CC-EU-02 · envía incidencias y comunica éxito tras respuesta correcta")
+        void registraRealizacion() {
+            preparar();
+            vista.id = "cita-1";
+            vista.incidencias = "Retraso";
+            controlador.buscarCita();
+
+            controlador.registrarRealizacion();
+
+            assertEquals("cita-1", cliente.idRegistrado);
+            assertEquals("Retraso", cliente.datos.incidencias());
+            assertTrue(vista.exito.contains("correctamente"));
+            assertFalse(vista.envioEnCurso);
+        }
+    }
+
+    @Nested
+    @DisplayName("Conjetura de errores y clases inválidas")
+    class ErrorGuessing {
+        @ParameterizedTest(name = "{0}")
+        @CsvFileSource(resources = "/cdu20/controlador-error-guessing.csv", numLinesToSkip = 1, delimiter = ';')
+        @DisplayName("CC-CJ · no registra sin una cita buscada coincidente o ante error de servidor")
+        void rechazaSecuenciasInvalidas(String id, String tokenEntrada, String resultado) {
+            preparar();
+            if (tokenEntrada.equals("ID_VACIO")) {
+                vista.id = "   ";
+                controlador.buscarCita();
+                assertEquals("Indique el identificador de la cita.", vista.error);
+                assertEquals(0, cliente.busquedas);
+                return;
+            }
+            if (!tokenEntrada.equals("SIN_BUSQUEDA")) {
+                vista.id = "cita-1";
+                controlador.buscarCita();
+            }
+            if (tokenEntrada.equals("CAMBIA_ID")) {
+                vista.id = "otra-cita";
+            }
+            if (tokenEntrada.equals("ERROR_SERVIDOR")) {
+                cliente.fallar = true;
+            }
+
+            controlador.registrarRealizacion();
+
+            if (resultado.equals("ERROR_SERVIDOR")) {
+                assertEquals("Error del servidor", vista.error);
+                assertNull(vista.exito);
+            } else {
+                assertTrue(vista.error.contains("Busque") || vista.error.contains("Vuelva a buscar"));
+                assertEquals(0, cliente.registros);
+            }
+            assertFalse(vista.envioEnCurso);
+        }
+
+        @Test
+        @DisplayName("CC-CJ-05 · ignora una llamada reentrante mientras el envío está activo")
+        void evitaEnvioDuplicado() {
+            preparar();
+            vista.id = "cita-1";
+            controlador.buscarCita();
+            cliente.accionDuranteRegistro = controlador::registrarRealizacion;
+
+            controlador.registrarRealizacion();
+
+            assertEquals(1, cliente.registros);
+        }
+    }
+
+    private static CitaPaciente cita(String estado) {
+        return new CitaPaciente("cita-1", "sol-1", "12345678A", "RM",
+                LocalDateTime.of(2026, 11, 30, 10, 0), "Sala 1", estado);
+    }
+
+    private static final class VistaFalsa implements VistaRealizarPrueba {
+        private String id;
+        private String incidencias;
+        private CitaPaciente cita;
+        private String error;
+        private String exito;
+        private boolean envioEnCurso;
+        @Override public String obtenerIdCita() { return id; }
+        @Override public String obtenerIncidencias() { return incidencias; }
+        @Override public void mostrarCita(CitaPaciente cita) { this.cita = cita; }
+        @Override public void mostrarExito(String mensaje) { exito = mensaje; }
+        @Override public void mostrarError(String mensaje) { error = mensaje; }
+        @Override public void setEnvioEnCurso(boolean enCurso) { envioEnCurso = enCurso; }
+    }
+
+    private static final class ClienteFalso implements ClienteRealizacionPrueba {
+        private boolean fallar;
+        private int busquedas;
+        private int registros;
+        private String idBuscado;
+        private String idRegistrado;
+        private DatosRealizacionPrueba datos;
+        private Runnable accionDuranteRegistro;
+        @Override public CitaPaciente buscarCita(String idCita) {
+            busquedas++;
+            idBuscado = idCita;
+            return cita("ASIGNADA");
+        }
+        @Override public CitaPaciente registrarRealizacion(String idCita, DatosRealizacionPrueba datos) {
+            registros++;
+            idRegistrado = idCita;
+            this.datos = datos;
+            if (accionDuranteRegistro != null) accionDuranteRegistro.run();
+            if (fallar) throw new ErrorComunicacionException("Error del servidor", null);
+            return cita("REALIZADA");
+        }
+    }
+}

@@ -1,0 +1,3 @@
+id;operacion;estado;respuesta;resultado
+CH-EU-01;GET;200;CITA_ASIGNADA;CITA
+CH-EU-02;POST;201;CITA_REALIZADA;CITA

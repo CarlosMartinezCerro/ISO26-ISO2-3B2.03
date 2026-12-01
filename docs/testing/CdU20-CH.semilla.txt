@@ -1,0 +1,8 @@
+Semilla manual reproducible para CdU20-CH, con cuatro filas que cubren todos los pares entre operación, clase de estado y forma del cuerpo:
+
+GET;Exito;Valido
+GET;Error;Malformado
+POST;Exito;Malformado
+POST;Error;Valido
+
+La respuesta POST de éxito malformada verifica que el cliente no la acepte como una operación confirmada. Las filas ejecutables están en cliente/src/test/resources/cdu20/cliente-http-pairwise.csv.

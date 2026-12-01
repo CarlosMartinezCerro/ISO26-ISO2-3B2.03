@@ -1,0 +1,3 @@
+Operacion: GET, POST
+Estado: Exito, Error
+Cuerpo: Valido, Malformado
