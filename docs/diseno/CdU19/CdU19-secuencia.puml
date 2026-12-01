@@ -1,0 +1,60 @@
+@startuml CdU19-secuencia
+' Diagrama de secuencia del flujo principal del CdU19 · Consultar imagen
+title CdU19 · Consultar imagen — Flujo principal
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Médico" as Medico
+participant "VentanaConsultarImagen" as V
+participant "ControladorConsultarImagenImpl" as CC
+participant "ClienteConsultaImagenesHttp" as H
+participant "RutasImagenes" as R
+participant "ControladorImagenes" as CS
+participant "ServicioImagenesImpl" as S
+participant "ImagenRepositorio" as RI
+
+Medico -> V : escribe el DNI y pulsa "Buscar imágenes"
+V -> CC : buscarImagenes()
+CC -> V : obtenerDniPaciente()
+V --> CC : dni
+CC -> H : obtenerImagenesPaciente(idMedico, dni)
+H -> R : GET /pacientes/{dni}/imagenes\n(cabecera X-Medico)
+R -> CS : imagenesPaciente(idMedico, dni)
+CS -> S : listarImagenesPaciente(idMedico, dni)
+S -> RI : buscarPorPaciente(dni)
+RI --> S : imágenes del paciente
+S --> CS : las del médico, de la más reciente\na la más antigua
+CS --> R : ResultadoListadoImagenes(true, ...)
+R --> H : 200 {correcto, mensaje, imagenes (sin contenido)}
+H --> CC : RespuestaListadoImagenes
+CC -> V : mostrarImagenes(lista, mensaje)
+
+Medico -> V : elige una imagen y pulsa "Ver imagen"
+V -> CC : verImagen()
+CC -> V : obtenerImagenSeleccionada()
+V --> CC : idImagen
+CC -> H : obtenerImagen(idMedico, idImagen)
+H -> R : GET /imagenes/{id}\n(cabecera X-Medico)
+R -> CS : consultarImagen(idMedico, idImagen)
+CS -> S : consultarImagen(idMedico, idImagen)
+S -> RI : buscarPorId(idImagen)
+RI --> S : imagen
+S -> S : ¿es del médico?
+S --> CS : imagen
+CS --> R : ResultadoConsultaImagen(true, ...)
+R --> H : 200 {correcto, mensaje, imagen (contenido en Base64)}
+H --> CC : RespuestaConsultaImagen
+CC -> V : mostrarImagen(imagen)
+V -> V : crearVistaPrevia(contenido)
+
+note right of S
+  Flujos alternativos:
+  falta el médico, el DNI o el id -> 400 con el mensaje.
+  La imagen no existe o es de otro médico -> 400.
+  Paciente sin imágenes -> 200 con la lista vacía.
+  Fallo de la base de datos -> 400 con ERROR_INTERNO.
+  Sin conexión o respuesta no válida -> la ventana
+  muestra el error de conexión.
+end note
+@enduml
