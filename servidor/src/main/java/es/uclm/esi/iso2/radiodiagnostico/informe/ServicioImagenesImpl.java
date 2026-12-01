@@ -52,8 +52,11 @@ public class ServicioImagenesImpl implements ServicioImagenes {
     public List<Imagen> listarImagenesPaciente(String idMedico, String dniPaciente) {
         obligatorio(idMedico, "médico");
         obligatorio(dniPaciente, "paciente");
-        return imagenes.buscarPorPaciente(dniPaciente).stream()
-                .filter(imagen -> imagen.idMedico().equals(idMedico))
+        // PF-1: se recortan los espacios, igual que en el resto de casos de uso.
+        String medico = idMedico.trim();
+        String dni = dniPaciente.trim();
+        return imagenes.buscarPorPaciente(dni).stream()
+                .filter(imagen -> medico.equals(imagen.idMedico()))
                 .sorted(Comparator.comparing(Imagen::fechaCreacion).reversed())
                 .toList();
     }
@@ -62,12 +65,15 @@ public class ServicioImagenesImpl implements ServicioImagenes {
     public Imagen consultarImagen(String idMedico, String idImagen) {
         obligatorio(idMedico, "médico");
         obligatorio(idImagen, "imagen");
-        Imagen imagen = imagenes.buscarPorId(idImagen)
+        // PF-1: se recortan los espacios, igual que en el resto de casos de uso.
+        String medico = idMedico.trim();
+        String id = idImagen.trim();
+        Imagen imagen = imagenes.buscarPorId(id)
                 .orElseThrow(() -> new ImagenNoEncontradaException(
-                        "No existe la imagen " + idImagen + "."));
-        if (!imagen.idMedico().equals(idMedico)) {
+                        "No existe la imagen " + id + "."));
+        if (!medico.equals(imagen.idMedico())) {
             throw new AccesoDenegadoException(
-                    "La imagen " + idImagen + " no pertenece a un paciente de este médico.");
+                    "La imagen " + id + " no pertenece a un paciente de este médico.");
         }
         return imagen;
     }
