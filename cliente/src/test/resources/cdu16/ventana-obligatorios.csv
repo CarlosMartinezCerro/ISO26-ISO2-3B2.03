@@ -1,0 +1,6 @@
+caseId,campo
+VF-MC1,dniPaciente
+VF-MC2,especialidad
+VF-MC3,consultaActual
+VF-MC4,diagnostico
+VF-MC5,fecha

@@ -1,0 +1,15 @@
+caseId,campo,valor
+RI-E03-DNI-NULL,dniPaciente,NULL
+RI-E03-DNI-EMPTY,dniPaciente,EMPTY
+RI-E03-DNI-SPACE,dniPaciente,SPACE
+RI-E03-ESP-NULL,especialidad,NULL
+RI-E03-ESP-EMPTY,especialidad,EMPTY
+RI-E03-ESP-SPACE,especialidad,SPACE
+RI-E03-CON-NULL,consultaActual,NULL
+RI-E03-CON-EMPTY,consultaActual,EMPTY
+RI-E03-CON-SPACE,consultaActual,SPACE
+RI-E03-DIA-NULL,diagnostico,NULL
+RI-E03-DIA-EMPTY,diagnostico,EMPTY
+RI-E03-DIA-SPACE,diagnostico,SPACE
+RI-E03-FECHA-NULL,fecha,NULL
+RI-E03-FECHA-FORMATO,fecha,INVALID_DATE

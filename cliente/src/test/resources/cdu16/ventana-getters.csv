@@ -1,0 +1,4 @@
+caseId,valor,esperado
+VF-G01," 87654321B ","87654321B"
+VF-G02," Radiologia ","Radiologia"
+VF-G03,"   ",""
