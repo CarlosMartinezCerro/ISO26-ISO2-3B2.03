@@ -9,11 +9,12 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.DatosInformeInvalidosException;
 import es.uclm.esi.iso2.radiodiagnostico.informe.DniPacienteInvalidoException;
 import es.uclm.esi.iso2.radiodiagnostico.informe.Informe;
 import es.uclm.esi.iso2.radiodiagnostico.informe.InformeNoEncontradoException;
-import java.nio.file.Files;
+import java.lang.reflect.Field;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class HistorialClinicoSimuladoTest {
 
@@ -77,28 +78,20 @@ class HistorialClinicoSimuladoTest {
     }
 
     @Test
-    void archivaInformeNuevoYReemplazaElMismoId() throws Exception {
-        Path fichero = fichero();
-        byte[] original = Files.readAllBytes(fichero);
-        try {
-            HistorialClinicoSimulado historial = new HistorialClinicoSimulado();
-            Informe nuevo = historial.archivar(informe("00000000T", "Cardiologia"));
-            Informe reemplazo = historial.archivar(nuevo.conAntecedentes("A", "B"));
+    void archivaInformeNuevoYReemplazaElMismoId(@TempDir Path directorioTemporal)
+            throws Exception {
+        HistorialClinicoSimulado historial = new HistorialClinicoSimulado();
+        Field fichero = HistorialClinicoSimulado.class.getDeclaredField("fichero");
+        fichero.setAccessible(true);
+        fichero.set(historial, directorioTemporal.resolve("HistorialClinicoBBDD.csv"));
+        String dniTemporal = "TMP-" + UUID.randomUUID();
 
-            assertTrue(nuevo.id() > 0);
-            assertEquals(nuevo.id(), reemplazo.id());
-            assertEquals("A", historial.getInforme(nuevo.id()).antecedentes());
-            assertEquals(1, historial.getInformes("00000000T").size());
-        } finally {
-            Files.write(fichero, original);
-        }
-    }
+        Informe nuevo = historial.archivar(informe(dniTemporal, "Cardiologia"));
+        Informe reemplazo = historial.archivar(nuevo.conAntecedentes("A", "B"));
 
-    private static Path fichero() {
-        Path desdeModulo = Paths.get("src", "main", "resources", "HistorialClinicoBBDD.csv");
-        return Files.exists(desdeModulo)
-                ? desdeModulo
-                : Paths.get("servidor", "src", "main", "resources",
-                        "HistorialClinicoBBDD.csv");
+        assertTrue(nuevo.id() > 0);
+        assertEquals(nuevo.id(), reemplazo.id());
+        assertEquals("A", historial.getInforme(nuevo.id()).antecedentes());
+        assertEquals(1, historial.getInformes(dniTemporal).size());
     }
 }
