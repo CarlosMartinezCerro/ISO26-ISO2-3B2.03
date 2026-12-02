@@ -1,0 +1,16 @@
+# CdU5, unidad SN (ServicioNotificacionesImpl.notificar): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU5-diseno-pruebas.md.
+#
+# Generar:    pict CdU5-SN.pict.txt
+# Comprobar:  pict CdU5-SN.pict.txt /e:CdU5-SN.semilla.txt
+#             La semilla son los 72 casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+D: D1, D2, D3, D4, D5, D6, D7, D8
+C: C1, C2, C3
+A: A1, A2, A3, A4, A5, A6, A7, A8, A9
+M: M1, M2, M3, M4, M5, M6, M7, M8
+T: T1, T2, T3, T4
+R: R1, R2, R3, R4
+N: N1, N2, N3
+P: P1, P2

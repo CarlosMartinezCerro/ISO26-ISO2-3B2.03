@@ -1,0 +1,62 @@
+@startuml CdU5-secuencia
+' Diagrama de secuencia del flujo principal del CdU5 · Notificar
+title CdU5 · Notificar — Flujo principal
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Personal sanitario" as U
+participant "VentanaNotificar" as V
+participant "ControladorNotificarImpl" as CC
+participant "ClienteNotificacionesHttp" as H
+participant "RutasNotificaciones" as R
+participant "ControladorNotificaciones" as CS
+participant "ServicioNotificacionesImpl" as S
+participant "PacienteRepositorio" as P
+participant "NotificacionRepositorio" as NR
+participant "PasarelaNotificaciones" as G
+
+U -> V : DNI, canal, asunto y mensaje;\npulsa "Enviar notificación"
+V -> CC : notificar()
+CC -> V : obtenerDatos()
+V --> CC : datos
+CC -> H : notificar(datos)
+H -> R : POST /notificaciones
+R -> CS : notificar(datos)
+CS -> S : notificar(datos, GENERAL)
+S -> S : validar dni, canal,\nasunto (≤100) y mensaje (≤500)
+S -> P : buscarPorDni(dni)
+P --> S : paciente
+S -> S : destino: teléfono (SMS)\no DNI (aplicación)
+S -> NR : contar()
+NR --> S : n
+S -> G : enviar(NOT-n+1)
+S -> NR : guardar(notificación)
+S --> CS : notificación
+CS --> R : ResultadoNotificacion(true, ...)
+R --> H : 201
+H --> CC : resultado
+CC -> V : mostrarExito(mensaje)
+CC -> V : limpiarMensaje()
+CC -> CC : verHistorial()
+CC -> H : historialPaciente(dni)
+H -> R : GET /pacientes/{dni}/notificaciones
+R -> CS : historialPaciente(dni)
+CS -> S : historialPaciente(dni)
+S -> NR : buscarPorPaciente(dni)
+NR --> S : de la más reciente a la más antigua
+S --> CS : lista
+CS --> R : RespuestaListadoNotificaciones
+R --> H : 200
+H --> CC : respuesta
+CC -> V : mostrarHistorial(lista, mensaje)
+
+note right of S
+  Flujos alternativos:
+  falta un dato o es demasiado largo -> 400 con el motivo.
+  El paciente no existe o no tiene teléfono para SMS -> 400.
+  Pasarela no disponible -> 400, no se guarda.
+  Fallo de la base de datos -> 400 con ERROR_INTERNO.
+  Sin conexión o respuesta no válida -> error de conexión.
+end note
+@enduml

@@ -29,6 +29,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarImagenI
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearImagen;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearImagenImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificar;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarSeguimiento;
@@ -37,6 +39,7 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteConsultaImagenesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteHistorialPruebasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteImagenesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteInformesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ClienteNotificacionesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ClienteSeguimientosHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteSolicitudesHttp;
@@ -50,6 +53,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarSeguimientos;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearInforme;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaNotificar;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaReprogramarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
@@ -112,7 +116,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU10 · Consultar pruebas históricas",
                         () -> abrirHistorialPruebas(url)),
                 botonMenu("CdU27 · Cancelar cita solicitada",
-                        () -> abrirCancelarCita(url)));
+                        () -> abrirCancelarCita(url)),
+                botonMenu("CdU5 · Notificar",
+                        () -> abrirNotificar(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -204,6 +210,20 @@ public class AplicacionCliente extends Application {
         vista.alPulsarConsultar(controlador::consultarCitas);
 
         abrir("Radiodiagnóstico - Consultar citas", vista);
+    }
+
+    private static void abrirNotificar(String url) {
+        VentanaNotificar vista = new VentanaNotificar();
+
+        ControladorNotificar controlador =
+                new ControladorNotificarImpl(
+                        vista,
+                        new ClienteNotificacionesHttp(url));
+
+        vista.alPulsarEnviar(controlador::notificar);
+        vista.alPulsarHistorial(controlador::verHistorial);
+
+        abrir(VentanaNotificar.TITULO, vista);
     }
 
     private static void abrirConsultarInforme(String url) {

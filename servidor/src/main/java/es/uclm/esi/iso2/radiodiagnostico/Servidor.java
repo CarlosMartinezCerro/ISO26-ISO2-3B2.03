@@ -21,6 +21,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueb
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
@@ -32,6 +33,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
@@ -47,6 +49,11 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioImagenesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInforme;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.SistemaPacsSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.PasarelaNotificacionesSimulada;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
@@ -93,6 +100,8 @@ public final class Servidor {
     }
 
     public static void main(String[] args) {
+        // Un único repositorio de pacientes: los que se dan de alta (CdU22) son los que se notifican (CdU5).
+        PacienteRepositorio pacientes = repositorioPacientes();
         ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos();
 
         // Un único repositorio de citas para todos los casos de uso de citas
@@ -103,7 +112,7 @@ public final class Servidor {
         ImagenRepositorio imagenes = repositorioImagenes();
         crear(
                 new RutasPacientes(new ControladorPacientes(
-                        new ServicioPacientesImpl(repositorioPacientes()))),
+                        new ServicioPacientesImpl(pacientes))),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
@@ -137,7 +146,14 @@ public final class Servidor {
                         new ServicioSolicitudesImpl(solicitudes))),
 
                 new RutasHistorialPruebas(new ControladorHistorialPruebas(
-                        new ServicioHistorialPruebasImpl(imagenes, solicitudes)))
+                        new ServicioHistorialPruebasImpl(imagenes, solicitudes))),
+
+                // CdU5: mismo repositorio de pacientes que el CdU22.
+                new RutasNotificaciones(new ControladorNotificaciones(
+                        new ServicioNotificacionesImpl(
+                                pacientes,
+                                repositorioNotificaciones(),
+                                new PasarelaNotificacionesSimulada())))
         ).start(puerto());
     }
 
@@ -265,6 +281,20 @@ public final class Servidor {
         }
 
         return new SolicitudRepositorioMySql();
+    }
+
+    /** CdU5: las notificaciones van a MySQL (D-010) si está configurado. */
+    private static NotificacionRepositorio repositorioNotificaciones() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: las notificaciones se guardarán en memoria."
+            );
+            return new NotificacionRepositorioEnMemoria();
+        }
+
+        return new NotificacionRepositorioMySql();
     }
 
     private static int puerto() {
