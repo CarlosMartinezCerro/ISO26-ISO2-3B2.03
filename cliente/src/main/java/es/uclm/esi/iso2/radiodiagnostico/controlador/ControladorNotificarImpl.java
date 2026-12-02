@@ -33,7 +33,10 @@ public class ControladorNotificarImpl implements ControladorNotificar {
         }
         try {
             ResultadoNotificacion resultado = cliente.notificar(datos);
-            if (resultado.correcto()) {
+            if (resultado == null) {
+                // PF-5: sin respuesta no se sabe qué ha pasado en el servidor.
+                vista.mostrarError(MENSAJE_SIN_CONEXION);
+            } else if (resultado.correcto()) {
                 vista.mostrarExito(resultado.mensaje());
                 vista.limpiarMensaje();
                 verHistorial();
@@ -54,7 +57,10 @@ public class ControladorNotificarImpl implements ControladorNotificar {
         }
         try {
             RespuestaListadoNotificaciones respuesta = cliente.historialPaciente(dni.trim());
-            if (respuesta.correcto()) {
+            if (respuesta == null || (respuesta.correcto() && respuesta.notificaciones() == null)) {
+                // PF-5: respuesta vacía o incompleta.
+                vista.mostrarError(MENSAJE_SIN_CONEXION);
+            } else if (respuesta.correcto()) {
                 vista.mostrarHistorial(respuesta.notificaciones(), respuesta.mensaje());
             } else {
                 vista.mostrarHistorial(List.of(), "");
