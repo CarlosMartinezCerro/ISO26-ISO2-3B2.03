@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import es.uclm.esi.iso2.radiodiagnostico.Servidor;
 import es.uclm.esi.iso2.radiodiagnostico.cita.Cita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.RealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
@@ -35,6 +36,25 @@ class RutasCitasErrorTest {
             @Override
             public Optional<Cita> buscarPorSolicitud(
                     String idSolicitud) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<Cita> buscarPorId(String id) {
+                return Optional.empty();
+            }
+
+            @Override
+            public void actualizar(Cita cita) {
+            }
+
+            @Override
+            public boolean registrarRealizacion(Cita citaRealizada, RealizacionPrueba realizacion) {
+                return false;
+            }
+
+            @Override
+            public Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita) {
                 return Optional.empty();
             }
 

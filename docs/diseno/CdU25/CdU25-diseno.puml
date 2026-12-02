@@ -1,0 +1,110 @@
+@startuml CdU25-diseno
+' Modelo de diseño del CdU25 · Asignar cita solicitada
+title CdU25 · Asignar cita solicitada — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaAsignarCita {
+      +mostrarSolicitudes(List<SolicitudPendiente>)
+      +obtenerDatos() : DatosAsignacionCita
+      +mostrarExito(String)
+      +mostrarError(String)
+    }
+    class VentanaAsignarCita {
+      -FORMATO_HORA : DateTimeFormatter
+      ~FORMATO_FECHA : DateTimeFormatter
+      +alPulsarAsignar(Runnable)
+      +alPulsarRecargar(Runnable)
+      -fechaEscrita() : LocalDate
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorAsignarCita {
+      +cargarSolicitudes()
+      +asignarCita()
+    }
+    class ControladorAsignarCitaImpl
+  }
+  package "cita" as ccita {
+    interface ClienteCitas {
+      +obtenerSolicitudesPendientes() : List<SolicitudPendiente>
+      +asignarCita(DatosAsignacionCita) : ResultadoAsignacion
+    }
+    class ClienteCitasHttp {
+      -urlServidor : String
+      -enviar(HttpRequest, Class<T>) : T
+    }
+    class "SolicitudPendiente" as SP <<record>>
+    class "DatosAsignacionCita" as DAc <<record>>
+    class "ResultadoAsignacion" as RAc <<record>>
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasCitas {
+      +registrar(Javalin)
+    }
+    class ControladorCitas {
+      +solicitudesPendientes() : List<SolicitudPrueba>
+      +asignarCita(DatosAsignacionCita) : ResultadoAsignacion
+    }
+  }
+  package "cita" as scita {
+    interface ServicioCitas {
+      +listarSolicitudesPendientes() : List<SolicitudPrueba>
+      +asignarCita(DatosAsignacionCita) : Cita
+    }
+    class ServicioCitasImpl {
+      -reloj : Clock
+      -validar(DatosAsignacionCita)
+    }
+    interface CitaRepositorio {
+      +guardar(Cita)
+      +existeCitaEn(String, LocalDateTime) : boolean
+    }
+    class CitaRepositorioEnMemoria
+    class CitaRepositorioMySql
+    class "Cita" as Cita <<record>>
+  }
+  package "solicitud" as ssol {
+    interface SolicitudRepositorio {
+      +buscarPorId(String) : Optional<SolicitudPrueba>
+      +buscarPorEstado(EstadoSolicitud) : List<SolicitudPrueba>
+      +guardar(SolicitudPrueba)
+    }
+    class SolicitudRepositorioEnMemoria
+    class SolicitudRepositorioMySql
+    class "SolicitudPrueba" as SolP <<record>>
+    enum PrioridadSolicitud {
+      URGENTE
+      PREFERENTE
+      ORDINARIO
+    }
+  }
+}
+
+VentanaAsignarCita ..|> VistaAsignarCita
+ControladorAsignarCitaImpl ..|> ControladorAsignarCita
+ControladorAsignarCitaImpl --> VistaAsignarCita
+ControladorAsignarCitaImpl --> ClienteCitas
+ClienteCitasHttp ..|> ClienteCitas
+ClienteCitasHttp ..> RutasCitas : HTTP + JSON (D-009)
+RutasCitas --> ControladorCitas
+ControladorCitas --> ServicioCitas
+ServicioCitasImpl ..|> ServicioCitas
+ServicioCitasImpl --> SolicitudRepositorio
+ServicioCitasImpl --> CitaRepositorio
+CitaRepositorioEnMemoria ..|> CitaRepositorio
+CitaRepositorioMySql ..|> CitaRepositorio
+SolicitudRepositorioEnMemoria ..|> SolicitudRepositorio
+SolicitudRepositorioMySql ..|> SolicitudRepositorio
+SolicitudRepositorio ..> SolP
+CitaRepositorio ..> Cita
+SolP --> PrioridadSolicitud
+@enduml

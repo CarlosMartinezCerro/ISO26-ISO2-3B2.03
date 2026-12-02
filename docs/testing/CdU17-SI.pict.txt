@@ -1,0 +1,29 @@
+# CdU17, unidad SI (ServicioImagenesImpl.crearImagen): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU17-diseno-pruebas.md. datos = null no entra
+# en las combinaciones (es el caso SI-EU-34). No se usa el prefijo ~ de PICT: tambien
+# cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU17-SI.pict.txt
+# Comprobar:  pict CdU17-SI.pict.txt /e:CdU17-SI.semilla.txt
+#             La semilla son los casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+#
+# informe:     I1 INF-001, I2 "I", I3 vacio, I4 un espacio, I5 null
+# paciente:    P1 12345678Z, P2 "1", P3 vacio, P4 un espacio, P5 null
+# medico:      M1 MED-001, M2 vacio, M3 un espacio, M4 null
+# tipo:        T1 Radiografia, T2 vacio, T3 un espacio, T4 null
+# fichero:     F1 torax.dcm, F2 torax.png, F3 torax.jpg, F4 torax.jpeg, F5 TORAX.PNG,
+#              F6 informe.pdf, F7 torax, F8 .png, F9 torax.png.exe, F10 torax.jpe,
+#              F11 vacio, F12 un espacio, F13 null
+# contenido:   C1 3 bytes, C2 1 byte, C3 0 bytes, C4 null, C5 3 MiB
+# repositorio: R1 contar 0, R2 contar 998, R3 contar 999, R4 falla al guardar, R5 falla al contar
+# pacs:        A1 archiva, A2 no disponible, A3 devuelve null, A4 otra excepcion
+
+fichero: F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13
+informe: I1, I2, I3, I4, I5
+paciente: P1, P2, P3, P4, P5
+contenido: C1, C2, C3, C4, C5
+repositorio: R1, R2, R3, R4, R5
+medico: M1, M2, M3, M4
+tipo: T1, T2, T3, T4
+pacs: A1, A2, A3, A4

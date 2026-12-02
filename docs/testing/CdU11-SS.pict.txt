@@ -1,0 +1,25 @@
+# CdU11, unidad SS (ServicioConsultaSeguimientoImpl.consultarSeguimientos): modelo de entrada
+# para PICT. Los codigos son los del apartado 4.1 de CdU11-diseno-pruebas.md. No se usa el
+# prefijo ~: tambien cuentan los pares con un valor invalido.
+#
+# Generar:    pict CdU11-SS.pict.txt
+# Comprobar:  pict CdU11-SS.pict.txt /e:CdU11-SS.semilla.txt
+#             La semilla son los casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+#
+# dni:          D1 12345678Z, D2 con espacios y minuscula, D3 null, D4 vacio, D5 un espacio,
+#               D6 un tabulador, D7 X1234567L (NIE, sin seguimientos)
+# repositorio:  R1 el paciente no tiene seguimientos, R2 uno, R3 dos (el del caso y otro
+#               finalizado), R4 falla al buscar
+# hoy:          K1 r1-1, K2 r1, K3 r1+1, K4 r3-1, K5 r3, K6 r3+1 (r1 primera repeticion,
+#               r3 ultima)
+# citadas:      C1 ninguna, C2 solo la primera, C3 todas
+# cada:         P1 1, P2 2, P3 12
+# unidad:       U1 DIAS, U2 SEMANAS, U3 MESES
+
+dni: D1, D2, D3, D4, D5, D6, D7
+hoy: K1, K2, K3, K4, K5, K6
+repositorio: R1, R2, R3, R4
+citadas: C1, C2, C3
+cada: P1, P2, P3
+unidad: U1, U2, U3

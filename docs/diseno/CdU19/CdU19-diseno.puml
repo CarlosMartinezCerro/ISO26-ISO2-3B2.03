@@ -1,0 +1,103 @@
+@startuml CdU19-diseno
+' Modelo de diseño del CdU19 · Consultar imagen
+title CdU19 · Consultar imagen — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaConsultarImagen {
+      +obtenerDniPaciente() : String
+      +obtenerImagenSeleccionada() : String
+      +mostrarImagenes(List<ResumenImagen>, String)
+      +mostrarImagen(ImagenConsultada)
+      +mostrarError(String)
+    }
+    class VentanaConsultarImagen {
+      +alPulsarBuscar(Runnable)
+      +alPulsarVer(Runnable)
+      ~crearVistaPrevia(byte[]) : Image
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorConsultarImagen {
+      +buscarImagenes()
+      +verImagen()
+    }
+    class ControladorConsultarImagenImpl {
+      -idMedico : String
+    }
+  }
+  package "informe" as ci {
+    interface ClienteConsultaImagenes {
+      +obtenerImagenesPaciente(String, String) : RespuestaListadoImagenes
+      +obtenerImagen(String, String) : RespuestaConsultaImagen
+    }
+    class ClienteConsultaImagenesHttp {
+      -urlServidor : String
+      -get(String, String, Class<T>) : T
+      ~segmento(String) : String
+    }
+    class "ResumenImagen" as RIc <<record>>
+    class "ImagenConsultada" as IC <<record>>
+    class "RespuestaListadoImagenes" as RLc <<record>>
+    class "RespuestaConsultaImagen" as RCc <<record>>
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasImagenes {
+      +registrar(Javalin)
+      CABECERA_MEDICO = "X-Medico"
+    }
+    class ControladorImagenes {
+      +imagenesPaciente(String, String) : ResultadoListadoImagenes
+      +consultarImagen(String, String) : ResultadoConsultaImagen
+    }
+  }
+  package "informe" as si {
+    interface ServicioImagenes {
+      +listarImagenesPaciente(String, String) : List<Imagen>
+      +consultarImagen(String, String) : Imagen
+    }
+    class ServicioImagenesImpl {
+      -obligatorio(String, String)
+    }
+    interface ImagenRepositorio {
+      +buscarPorPaciente(String) : List<Imagen>
+      +buscarPorId(String) : Optional<Imagen>
+    }
+    class ImagenRepositorioEnMemoria
+    class ImagenRepositorioMySql
+    class "Imagen" as Img <<record>>
+    class "ResumenImagen" as RIs <<record>>
+    class "RespuestaListadoImagenes" as RLs <<record>>
+    class ImagenNoEncontradaException
+    class AccesoDenegadoException
+  }
+}
+
+VentanaConsultarImagen ..|> VistaConsultarImagen
+ControladorConsultarImagenImpl ..|> ControladorConsultarImagen
+ControladorConsultarImagenImpl --> VistaConsultarImagen
+ControladorConsultarImagenImpl --> ClienteConsultaImagenes
+ClienteConsultaImagenesHttp ..|> ClienteConsultaImagenes
+ClienteConsultaImagenesHttp ..> RutasImagenes : HTTP + JSON (D-009)
+RutasImagenes --> ControladorImagenes
+RutasImagenes ..> RLs
+ControladorImagenes --> ServicioImagenes
+ServicioImagenesImpl ..|> ServicioImagenes
+ServicioImagenesImpl --> ImagenRepositorio
+ServicioImagenesImpl ..> ImagenNoEncontradaException
+ServicioImagenesImpl ..> AccesoDenegadoException
+ImagenRepositorioEnMemoria ..|> ImagenRepositorio
+ImagenRepositorioMySql ..|> ImagenRepositorio
+ImagenRepositorio ..> Img
+RLs ..> RIs
+RLc ..> RIc
+RCc ..> IC
+@enduml

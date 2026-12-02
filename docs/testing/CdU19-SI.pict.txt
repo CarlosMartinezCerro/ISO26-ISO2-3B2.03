@@ -1,0 +1,11 @@
+# CdU19, unidad SI (ServicioImagenesImpl.consultarImagen): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.2 de CdU19-diseno-pruebas.md.
+#
+# Generar:    pict CdU19-SI.pict.txt
+# Comprobar:  pict CdU19-SI.pict.txt /e:CdU19-SI.semilla.txt
+#             La semilla son los 64 casos del apartado 7.2. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+G: G1, G2, G3, G4, G5, G6, G7, G8
+M: M1, M2, M3, M4, M5, M6, M7, M8
+R: R1, R2

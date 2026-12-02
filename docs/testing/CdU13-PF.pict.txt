@@ -1,0 +1,13 @@
+# CdU13, unidad PF: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU13-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU13-PF.pict.txt
+# Comprobar:  pict CdU13-PF.pict.txt /e:CdU13-PF.semilla.txt
+#             La semilla son los 21 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+inicio: A1, A2, A3, A4, A5
+indice: O1, O2, O3, O4
+unidad: U1, U2, U3, U4
+cada: N1, N2, N3
