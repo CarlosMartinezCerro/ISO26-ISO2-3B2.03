@@ -21,7 +21,7 @@ class ControladorConfirmacionCitasTest {
     void crearControlador() {
         CitaRepositorioEnMemoria citas = new CitaRepositorioEnMemoria();
         citas.guardar(new Cita("CITA-SOL-001", "SOL-001", "FICTICIO-001", "Radiografía",
-                LocalDateTime.of(2026, 11, 18, 9, 30), "SALA-RX-1", EstadoCita.ASIGNADA));
+                LocalDateTime.of(2099, 11, 18, 9, 30), "SALA-RX-1", EstadoCita.ASIGNADA));
         controlador = new ControladorConfirmacionCitas(new ServicioConfirmacionCitasImpl(citas));
     }
 

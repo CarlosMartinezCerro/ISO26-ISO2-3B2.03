@@ -1,0 +1,13 @@
+# CdU26, unidad VA (VentanaReprogramarCita.obtenerDatos): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.10 de CdU26-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU26-VA.pict.txt
+# Comprobar:  pict CdU26-VA.pict.txt /e:CdU26-VA.semilla.txt
+#             La semilla son los 81 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+fecha: W1, W2, W3, W4, W5, W6, W7, W8, W9
+hora: H1, H2, H3, H4, H5, H6, H7, H8, H9
+motivo: M1, M2, M3, M4
+seleccion: S1, S2

@@ -1,0 +1,5 @@
+dniPaciente	especialidad	respuestaHistorial
+V	V	OK
+V	I	FALLA
+I	V	FALLA
+I	I	OK

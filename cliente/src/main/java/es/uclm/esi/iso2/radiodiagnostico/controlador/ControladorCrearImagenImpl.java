@@ -31,7 +31,10 @@ public class ControladorCrearImagenImpl implements ControladorCrearImagen {
         }
         try {
             ResultadoCreacionImagen resultado = cliente.crearImagen(datos);
-            if (resultado.correcto()) {
+            if (resultado == null) {
+                // PF-8: sin resultado no se sabe qué ha pasado; se trata como un fallo de conexión.
+                vista.mostrarError(MENSAJE_SIN_CONEXION);
+            } else if (resultado.correcto()) {
                 vista.mostrarExito(resultado.mensaje());
                 vista.limpiar();
             } else {

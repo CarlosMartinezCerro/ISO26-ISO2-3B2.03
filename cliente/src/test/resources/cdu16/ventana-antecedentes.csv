@@ -1,0 +1,5 @@
+caseId,antecedentes,historial
+VF-A01,Antecedentes,Historial
+VF-A02,NULL,Historial
+VF-A03,Antecedentes,NULL
+VF-A04,NULL,NULL

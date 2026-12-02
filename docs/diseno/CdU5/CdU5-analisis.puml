@@ -1,0 +1,27 @@
+@startuml CdU5-analisis
+' Modelo de análisis del CdU5 · Notificar (clases de interfaz, control y entidad)
+title CdU5 · Notificar — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Personal sanitario" as Usuario
+actor "Pasarela de\nnotificaciones" as Pasarela
+
+boundary "VentanaNotificar" as Ventana
+control "ControladorNotificar" as CtrlCliente
+control "ControladorNotificaciones" as CtrlServidor
+control "ServicioNotificaciones" as Servicio
+entity "Paciente" as Paciente
+entity "Notificacion" as Notificacion
+entity "NotificacionRepositorio" as Repo
+
+Usuario -- Ventana : DNI, canal,\nasunto y mensaje
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : POST /notificaciones\nGET /pacientes/{dni}/notificaciones
+CtrlServidor -- Servicio
+Servicio -- Paciente : busca el paciente\ny su teléfono
+Servicio -- Repo : guarda y consulta\nel historial
+Repo -- Notificacion
+Servicio -- Pasarela : entrega por SMS\no en la aplicación
+@enduml

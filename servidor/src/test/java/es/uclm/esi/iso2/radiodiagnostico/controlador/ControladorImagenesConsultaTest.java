@@ -28,15 +28,15 @@ class ControladorImagenesConsultaTest {
     void crearControlador() {
         controlador = new ControladorImagenes(
                 new ServicioImagenesImpl(new ImagenRepositorioEnMemoria(), new SistemaPacsSimulado()));
-        controlador.crearImagen(new DatosImagen("INF-001", "FICTICIO-001", "MED-001",
+        controlador.crearImagen(new DatosImagen("INF-001", "12345678Z", "MED-001",
                 "TAC", "craneo.dcm", new byte[] {1}));
-        controlador.crearImagen(new DatosImagen("INF-002", "FICTICIO-001", "MED-002",
+        controlador.crearImagen(new DatosImagen("INF-002", "12345678Z", "MED-002",
                 "TAC", "abdomen.dcm", new byte[] {1}));
     }
 
     @Test
     void listadoCorrectoIndicaCuantasHay() {
-        ResultadoListadoImagenes resultado = controlador.imagenesPaciente("MED-001", "FICTICIO-001");
+        ResultadoListadoImagenes resultado = controlador.imagenesPaciente("MED-001", "12345678Z");
 
         assertTrue(resultado.correcto());
         assertEquals(1, resultado.imagenes().size());
@@ -88,7 +88,7 @@ class ControladorImagenesConsultaTest {
 
     @Test
     void siFallaLaBaseDeDatosElListadoDevuelveUnMensaje() {
-        ResultadoListadoImagenes resultado = controladorSinBaseDeDatos().imagenesPaciente("MED-001", "FICTICIO-001");
+        ResultadoListadoImagenes resultado = controladorSinBaseDeDatos().imagenesPaciente("MED-001", "12345678Z");
 
         assertFalse(resultado.correcto());
         assertEquals(ControladorImagenes.ERROR_INTERNO, resultado.mensaje());
@@ -105,7 +105,7 @@ class ControladorImagenesConsultaTest {
     @Test
     void siFallaLaBaseDeDatosCrearImagenDevuelveUnMensaje() {
         ResultadoCreacionImagen resultado = controladorSinBaseDeDatos().crearImagen(new DatosImagen(
-                "INF-001", "FICTICIO-001", "MED-001", "TAC", "craneo.dcm", new byte[] {1}));
+                "INF-001", "12345678Z", "MED-001", "TAC", "craneo.dcm", new byte[] {1}));
 
         assertFalse(resultado.correcto());
         assertEquals(ControladorImagenes.ERROR_INTERNO, resultado.mensaje());

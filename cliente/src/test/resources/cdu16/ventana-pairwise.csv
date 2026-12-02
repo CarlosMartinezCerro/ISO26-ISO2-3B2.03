@@ -1,0 +1,9 @@
+caseId,dniPaciente,especialidad,consultaActual,diagnostico,fecha
+VF-PW01,V,V,V,V,V
+VF-PW02,V,V,I,V,I
+VF-PW03,V,I,V,I,V
+VF-PW04,V,I,I,I,I
+VF-PW05,I,V,V,I,I
+VF-PW06,I,V,I,I,V
+VF-PW07,I,I,V,V,I
+VF-PW08,I,I,I,V,V

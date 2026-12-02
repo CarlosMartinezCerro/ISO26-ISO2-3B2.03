@@ -135,7 +135,7 @@ Fecha: 30/11 · It. 2 · Acta:7   · Issue: #88
 
 ---
 
-## D-012 · Reutilización del bloque prueba del CdU13 en el CdU11
+## D-015 · Reutilización del bloque prueba del CdU13 en el CdU11
 Fecha: 22/11 · It. 2 · Acta: 21/11 · Issue: #64 (#62, #63)
 
 **Contexto:** el CdU11 (consultar prueba de seguimiento periódica) consulta las mismas pruebas de seguimiento que crea el CdU13 (solicitar prueba de seguimiento periódica). Además valida el DNI igual que el CdU10 (consultar historial de pruebas).
@@ -152,3 +152,28 @@ Fecha: 22/11 · It. 2 · Acta: 21/11 · Issue: #64 (#62, #63)
 **Consecuencias:**
 - La rama del CdU11 parte de la del CdU13 y debe integrarse en `develop` después de ella.
 - Si el CdU13 cambia `SolicitudSeguimiento` o `ServicioSolicitudSeguimiento`, hay que revisar `ServicioConsultaSeguimientoImpl`.
+
+
+
+---
+
+## D-016 · Cancelar una cita: estados y motivo
+Fecha: 02/12 · It. 3 · Acta: [COMPLETAR] · Issue: #110 (#111, #112)
+
+**Contexto:** el CdU27 cancela citas asignadas por el CdU25. El enunciado no dice qué pasa con la solicitud de la prueba, pero pide informes operativos de cancelaciones (RF-23).
+
+**Decisión:**
+- La cita no se borra: pasa a `CANCELADA`, y su solicitud también.
+- Solo se cancelan citas `ASIGNADA` o `CONFIRMADA` que no hayan pasado (una `REALIZADA` del CdU20 no se puede cancelar).
+- El motivo es obligatorio (máximo 200 caracteres) y se guarda en un registro de cancelaciones con la fecha.
+- Una cita cancelada deja libre la sala a esa hora (`existeCitaEn` no la cuenta).
+- Todo o nada: si falla guardar la solicitud o el registro, la cita vuelve a su estado.
+
+**Alternativas:** borrar la cita (descartada: se pierden los datos para los informes); volver la solicitud a `PENDIENTE` para citarla otra vez (descartada de momento: obliga a cambiar el CdU25 y `schema.sql`, porque el id de la cita y `id_solicitud` son únicos; para cambiar la fecha ya está el CdU26).
+
+**Motivo:** conservar el historial para los informes y no romper el CdU25.
+
+**Consecuencias:**
+- `EstadoCita` y `EstadoSolicitud` tienen el valor `CANCELADA`.
+- El registro de cancelaciones está en memoria; cuando se haga el informe de cancelaciones habrá que pasarlo a MySQL.
+- Queda pendiente decidir si el límite de 200 caracteres cuenta los emojis como uno (PX-1).

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import es.uclm.esi.iso2.radiodiagnostico.Servidor;
 import es.uclm.esi.iso2.radiodiagnostico.cita.Cita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.RealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
@@ -15,6 +16,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -48,8 +50,25 @@ class RutasCitasErrorTest {
             }
 
             @Override
+            public boolean registrarRealizacion(Cita citaRealizada, RealizacionPrueba realizacion) {
+                return false;
+            }
+
+            @Override
+            public Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita) {
+                return Optional.empty();
+            }
+
+            @Override
             public boolean existeCitaEn(
                     String sala, LocalDateTime fechaHora) {
+                return false;
+            }
+
+            @Override
+            public boolean existeSolapamiento(
+                    String sala, LocalDateTime inicio,
+                    Duration duracion, String idCitaExcluida) {
                 return false;
             }
 

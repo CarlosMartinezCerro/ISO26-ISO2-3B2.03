@@ -1,0 +1,15 @@
+# CdU27, unidad HN (ClienteCancelacionCitasHttp.cancelarCita): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.6 de CdU27-diseno-pruebas.md.
+#
+# Generar:    pict CdU27-HN.pict.txt
+# Comprobar:  pict CdU27-HN.pict.txt /e:CdU27-HN.semilla.txt
+#
+# datos:      Q1 CITA-SOL-001 y motivo, Q2 codigo "CITA/1 A" (barra y espacio), Q3 motivo null,
+#             Q4 datos null, Q5 codigo null
+# respuesta:  H1 200 correcto, H2 400 rechazo, H3 cuerpo "null", H4 cuerpo HTML,
+#             H5 IOException, H6 InterruptedException
+# url:        U1 http://localhost:7070/, U2 localhost:7070 (sin esquema)
+
+datos: Q1, Q2, Q3, Q4, Q5
+respuesta: H1, H2, H3, H4, H5, H6
+url: U1, U2

@@ -1,0 +1,5 @@
+caseId,dniPaciente,especialidad,respuestaHistorial,esperado
+SA-PW01,V,V,OK,OK
+SA-PW02,V,I,FALLA,DATOS
+SA-PW03,I,V,FALLA,DNI
+SA-PW04,I,I,OK,DNI
