@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -262,7 +263,16 @@ class ServicioCambioCitasImplCdU3Test {
             return cita != null && cita.id().equals(id) ? Optional.of(cita) : Optional.empty();
         }
         @Override public void actualizar(Cita cita) { throw new UnsupportedOperationException(); }
+        @Override public boolean registrarRealizacion(Cita citaRealizada, RealizacionPrueba realizacion) {
+            throw new UnsupportedOperationException();
+        }
+        @Override public Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita) {
+            throw new UnsupportedOperationException();
+        }
         @Override public boolean existeCitaEn(String sala, LocalDateTime fechaHora) {
+            throw new UnsupportedOperationException();
+        }
+        @Override public boolean existeSolapamiento(String sala, LocalDateTime inicio, Duration duracion, String idCitaExcluida) {
             throw new UnsupportedOperationException();
         }
         @Override public List<Cita> buscarPorDniPaciente(String dniPaciente) {
