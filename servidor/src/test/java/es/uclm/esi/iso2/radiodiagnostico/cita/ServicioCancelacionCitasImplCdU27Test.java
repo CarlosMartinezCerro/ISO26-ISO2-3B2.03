@@ -102,12 +102,13 @@ class ServicioCancelacionCitasImplCdU27Test {
                 "SN-DC-04, E3, T4, NO_CANCELABLE",  // d4: V
                 "SN-DC-05, E1, T1, NO_CANCELABLE",  // d5 fecha anterior a ahora: V
                 "SN-DC-06, E1, T2, OK",             // d5: F en el límite (la cita es ahora)
+                "SN-DC-07, E4, T4, NO_CANCELABLE",  // d4b estado no es ASIGNADA ni CONFIRMADA (CdU20): V
         })
-        @DisplayName("SN · decisiones d4 y d5 (apartado 8)")
+        @DisplayName("SN · decisiones d4, d4b y d5 (apartado 8)")
         void estadoYFecha(String id, String estado, String fecha, String resultado) {
             boolean ok = resultado.equals("OK");
             new Caso("I1", "M1", estado, fecha, "S1", "G1").comprobar(id, resultado,
-                    ok ? "CANCELADA" : (estado.equals("E3") ? "CANCELADA" : "ASIGNADA"),
+                    ok ? "CANCELADA" : Caso.estado(estado).name(),
                     ok ? "CANCELADA" : "CITADA", ok ? 1 : 0, ok ? "MA" : "-");
         }
     }
@@ -250,6 +251,7 @@ class ServicioCancelacionCitasImplCdU27Test {
                 case "E1" -> EstadoCita.ASIGNADA;
                 case "E2" -> EstadoCita.CONFIRMADA;
                 case "E3" -> EstadoCita.CANCELADA;
+                case "E4" -> EstadoCita.REALIZADA;
                 default -> throw new IllegalArgumentException(e);
             };
         }

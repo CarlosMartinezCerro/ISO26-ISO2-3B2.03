@@ -13,8 +13,10 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
@@ -24,6 +26,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
@@ -122,6 +125,8 @@ public final class Servidor {
                 new RutasCancelacionCitas(new ControladorCancelacionCitas(
                         new ServicioCancelacionCitasImpl(citas, solicitudes,
                                 new CancelacionRepositorioEnMemoria()))),
+                new RutasRealizacionPrueba(new ControladorRealizacionPrueba(
+                        new ServicioRealizacionPruebaImpl(citas))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
                         new ServicioSolicitudesImpl(solicitudes))),

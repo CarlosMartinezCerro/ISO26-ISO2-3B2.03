@@ -2,13 +2,16 @@ package es.uclm.esi.iso2.radiodiagnostico.cita;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 public class CitaRepositorioEnMemoria implements CitaRepositorio {
 
     private final List<Cita> citas = new ArrayList<>();
+    private final Map<String, RealizacionPrueba> realizaciones = new HashMap<>();
 
     @Override
     public void guardar(Cita cita) {
@@ -41,6 +44,37 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
     public void actualizar(Cita cita) {
         Objects.requireNonNull(cita, "cita");
         citas.replaceAll(actual -> actual.id().equals(cita.id()) ? cita : actual);
+    }
+
+    @Override
+    public synchronized boolean registrarRealizacion(Cita citaRealizada, RealizacionPrueba realizacion) {
+        Objects.requireNonNull(citaRealizada, "La cita es obligatoria");
+        Objects.requireNonNull(realizacion, "La realización es obligatoria");
+        if (!citaRealizada.id().equals(realizacion.idCita())) {
+            throw new IllegalArgumentException("La realización y la cita deben tener el mismo identificador.");
+        }
+
+        Optional<Cita> encontrada = buscarPorId(citaRealizada.id());
+        if (encontrada.isEmpty() || !permiteRealizacion(encontrada.get().estado())
+                || realizaciones.containsKey(realizacion.idCita())) {
+            return false;
+        }
+
+        Cita anterior = encontrada.get();
+        Cita actualizada = new Cita(anterior.id(), anterior.idSolicitud(), anterior.dniPaciente(),
+                anterior.tipoPrueba(), anterior.fechaHora(), anterior.sala(), EstadoCita.REALIZADA);
+        citas.replaceAll(actual -> actual.id().equals(actualizada.id()) ? actualizada : actual);
+        realizaciones.put(realizacion.idCita(), realizacion);
+        return true;
+    }
+
+    @Override
+    public Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita) {
+        return Optional.ofNullable(realizaciones.get(idCita));
+    }
+
+    private static boolean permiteRealizacion(EstadoCita estado) {
+        return estado == EstadoCita.ASIGNADA || estado == EstadoCita.CONFIRMADA;
     }
 
     @Override

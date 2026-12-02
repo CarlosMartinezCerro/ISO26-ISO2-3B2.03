@@ -16,6 +16,14 @@ public interface CitaRepositorio {
     /** Sustituye la cita con el mismo id por la versión recibida. */
     void actualizar(Cita cita);
 
+    /**
+     * Registra la realización y cambia la cita a REALIZADA en una única operación persistente.
+     * Devuelve false si la cita ya no existe o su estado ya no permite realizarla.
+     */
+    boolean registrarRealizacion(Cita citaRealizada, RealizacionPrueba realizacion);
+
+    Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita);
+
     /** Indica si la sala está ocupada a esa hora. Las citas canceladas (CdU27) no la ocupan. */
     boolean existeCitaEn(String sala, LocalDateTime fechaHora);
 

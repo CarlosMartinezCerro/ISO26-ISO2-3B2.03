@@ -45,6 +45,12 @@ public class ServicioCancelacionCitasImpl implements ServicioCancelacionCitas {
         if (cita.estado() == EstadoCita.CANCELADA) {
             throw new CitaNoCancelableException("La cita " + id + " ya está cancelada.");
         }
+        // Solo se cancelan las citas pendientes de realizar (lista blanca): una REALIZADA (CdU20),
+        // o cualquier estado que añadan otros casos de uso, no se puede cancelar.
+        if (cita.estado() != EstadoCita.ASIGNADA && cita.estado() != EstadoCita.CONFIRMADA) {
+            throw new CitaNoCancelableException("La cita " + id
+                    + " no se puede cancelar porque está " + cita.estado() + ".");
+        }
         LocalDateTime ahora = LocalDateTime.now(reloj);
         if (cita.fechaHora().isBefore(ahora)) {
             throw new CitaNoCancelableException("La cita " + id

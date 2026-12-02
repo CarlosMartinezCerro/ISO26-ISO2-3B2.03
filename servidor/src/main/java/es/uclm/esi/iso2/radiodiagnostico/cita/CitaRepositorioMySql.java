@@ -50,6 +50,22 @@ public class CitaRepositorioMySql implements CitaRepositorio {
             WHERE id = ?
             """;
 
+    private static final String REGISTRAR_REALIZACION = """
+            UPDATE cita SET estado = ?
+            WHERE id = ? AND estado IN (?, ?)
+            """;
+
+    private static final String INSERTAR_REALIZACION = """
+            INSERT INTO realizacion_prueba (id_cita, incidencias)
+            VALUES (?, ?)
+            """;
+
+    private static final String BUSCAR_REALIZACION_POR_CITA = """
+            SELECT id_cita, incidencias
+            FROM realizacion_prueba
+            WHERE id_cita = ?
+            """;
+
     private static final String EXISTE_CITA = """
             SELECT COUNT(*)
             FROM cita
@@ -169,6 +185,69 @@ public class CitaRepositorioMySql implements CitaRepositorio {
 
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo actualizar la cita.", e);
+        }
+    }
+
+    @Override
+    public boolean registrarRealizacion(Cita citaRealizada, RealizacionPrueba realizacion) {
+        Objects.requireNonNull(citaRealizada, "La cita es obligatoria");
+        Objects.requireNonNull(realizacion, "La realización es obligatoria");
+        if (!citaRealizada.id().equals(realizacion.idCita())
+                || citaRealizada.estado() != EstadoCita.REALIZADA) {
+            throw new IllegalArgumentException("Los datos de realización no corresponden a la cita.");
+        }
+
+        try (var connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                int actualizadas;
+                try (PreparedStatement statement = connection.prepareStatement(REGISTRAR_REALIZACION)) {
+                    statement.setString(1, EstadoCita.REALIZADA.name());
+                    statement.setString(2, citaRealizada.id());
+                    statement.setString(3, EstadoCita.ASIGNADA.name());
+                    statement.setString(4, EstadoCita.CONFIRMADA.name());
+                    actualizadas = statement.executeUpdate();
+                }
+
+                if (actualizadas != 1) {
+                    connection.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement statement = connection.prepareStatement(INSERTAR_REALIZACION)) {
+                    statement.setString(1, realizacion.idCita());
+                    statement.setString(2, realizacion.incidencias());
+                    statement.executeUpdate();
+                }
+                connection.commit();
+                return true;
+            } catch (SQLException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException errorRollback) {
+                    e.addSuppressed(errorRollback);
+                }
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo registrar la realización de la prueba.", e);
+        }
+    }
+
+    @Override
+    public Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita) {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(BUSCAR_REALIZACION_POR_CITA)) {
+            statement.setString(1, idCita);
+            try (ResultSet resultado = statement.executeQuery()) {
+                if (!resultado.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new RealizacionPrueba(
+                        resultado.getString("id_cita"), resultado.getString("incidencias")));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo buscar la realización de la prueba.", e);
         }
     }
 

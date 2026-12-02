@@ -31,6 +31,7 @@ cancelarCita(codigo, motivo)
     d3: si longitud(motivo) > 200 -> DatosCancelacionInvalidosException
     cita <- citas.buscarPorId(id); si no existe -> CitaNoEncontradaException
     d4: si cita.estado == CANCELADA -> CitaNoCancelableException
+    (d4b, añadida al integrar el CdU20; ver C.5): si cita.estado no es ASIGNADA ni CONFIRMADA -> CitaNoCancelableException
     ahora <- reloj
     d5: si cita.fecha es anterior a ahora -> CitaNoCancelableException
     citas.actualizar(cita con estado CANCELADA)
@@ -152,6 +153,7 @@ Técnicas: clases de equivalencia (CE), valores límite (VL, variante pesada: l�
 | E | E1 | `ASIGNADA` | válida | CE |
 | E | E2 | `CONFIRMADA` | válida | CE |
 | E | E3 | `CANCELADA` | no válida | CE |
+| E | E4 | `REALIZADA` (CdU20) | no válida | CE |
 | T | T1 | ahora − 1 min | no válida (ya ha pasado) | VL |
 | T | T2 | ahora | válida (límite: todavía no ha pasado) | VL |
 | T | T3 | ahora + 1 min | válida | VL |
@@ -420,6 +422,7 @@ Los modelos están en `docs/testing/CdU27-SN.pict.txt` y `CdU27-HN.pict.txt`, y 
 | SN d3 motivo > 200 | SN-EU-14, SN-DC-02 | SN-EU-04, SN-DC-01 |
 | SN la cita existe | SN-EU-01 | SN-EU-09 |
 | SN d4 cita ya cancelada | SN-EU-15, SN-DC-04 | SN-DC-03 |
+| SN d4b estado distinto de ASIGNADA y CONFIRMADA | SN-DC-07 | SN-DC-03 |
 | SN d5 la cita ya ha pasado | SN-EU-16, SN-DC-05 | SN-DC-06 (límite) |
 | SN d6 existe la solicitud | SN-EU-01 | SN-EU-02 |
 | SN falla guardar la solicitud | SN-EU-17 | SN-EU-01 |
@@ -456,12 +459,12 @@ VD-EU-03 (A = V), VD-EU-05 (A = F, B = V) y VD-EU-01 (A = F, B = F).
 
 | Unidad | Each use | Pairwise | Decisiones / MC/DC / VL | Constructores | Posibles fallos | Total |
 |---|---|---|---|---|---|---|
-| SN y SC | 18 | 63 | 11 | 5 | 1 (`@Disabled`) | 98 |
+| SN y SC | 18 | 63 | 12 | 5 | 1 (`@Disabled`) | 99 |
 | CN y CC | 6 | - | 1 | 1 | - | 8 |
 | HN y HK | 9 | 30 | - | 3 | - | 42 |
 | KN y KK | - | 9 | - | 2 | - | 11 |
 | VD, VL y VB | 8 | - | - | - | - | 8 |
-| **Total** | | | | | | **167** |
+| **Total** | | | | | | **168** |
 
 ### Qué cobertura se alcanza
 
@@ -519,7 +522,7 @@ Todas las decisiones del apartado 8 toman los dos valores y las condiciones comp
 
 | Clase | Ejecutados | Fallan |
 |---|---|---|
-| `ServicioCancelacionCitasImplCdU27Test` | 97 (+1 omitido, PX-1) | 0 |
+| `ServicioCancelacionCitasImplCdU27Test` | 98 (+1 omitido, PX-1) | 0 |
 | `ControladorCancelacionCitasCdU27Test` | 8 | 0 |
 | `ClienteCancelacionCitasHttpCdU27Test` | 42 | 0 |
 | `ControladorCancelarCitaImplCdU27Test` | 11 | 0 |
@@ -530,3 +533,12 @@ Todas las decisiones del apartado 8 toman los dos valores y las condiciones comp
 ### C.4 Regresión en el CdU2 corregida
 
 `CitaRepositorioMySqlCdU2Test` (YB-PW-05 y YB-PW-10) usaba `CANCELADA` como ejemplo de estado desconocido en la base de datos. Al añadir el CdU27 ese estado existe y los dos casos fallaban. Se ha cambiado por `ANULADA`, que sigue sin existir, también en `CdU2-diseno-pruebas.md`. Lo que se prueba (PF-11 del CdU2) no cambia.
+
+### C.5 Integración con el CdU20 (registrar realización de prueba)
+
+Mientras el PR estaba abierto se integró en `develop` el CdU20, que añade el estado `REALIZADA` a `EstadoCita`. Al juntar las dos ramas:
+
+- `EstadoCita` queda con `ASIGNADA`, `CONFIRMADA`, `REALIZADA` y `CANCELADA`.
+- El servicio solo cancelaba si la cita no estaba `CANCELADA`, así que habría dejado cancelar una cita ya `REALIZADA`. Se cambia a una lista blanca (decisión d4b): solo se cancelan citas `ASIGNADA` o `CONFIRMADA`. Se añade el valor E4 (`REALIZADA`) y el caso SN-DC-07.
+- Versión de los módulos: `0.15.0-SNAPSHOT` (la `0.14.0-SNAPSHOT` la usaba el PR del CdU20).
+
