@@ -69,7 +69,7 @@ public class CitaRepositorioMySql implements CitaRepositorio {
     private static final String EXISTE_CITA = """
             SELECT COUNT(*)
             FROM cita
-            WHERE sala = ? AND fecha_hora = ?
+            WHERE sala = ? AND fecha_hora = ? AND estado <> 'CANCELADA'
             """;
 
     private final DataSource dataSource;

@@ -28,7 +28,9 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
     @Override
     public boolean existeCitaEn(String sala, LocalDateTime fechaHora) {
         return citas.stream()
-                .anyMatch(cita -> cita.sala().equals(sala) && cita.fechaHora().equals(fechaHora));
+                // CdU27: una cita cancelada deja la sala libre.
+                .anyMatch(cita -> cita.estado() != EstadoCita.CANCELADA
+                        && cita.sala().equals(sala) && cita.fechaHora().equals(fechaHora));
     }
 
     @Override

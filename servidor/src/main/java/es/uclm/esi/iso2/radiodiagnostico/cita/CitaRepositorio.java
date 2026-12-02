@@ -24,6 +24,7 @@ public interface CitaRepositorio {
 
     Optional<RealizacionPrueba> buscarRealizacionPorCita(String idCita);
 
+    /** Indica si la sala está ocupada a esa hora. Las citas canceladas (CdU27) no la ocupan. */
     boolean existeCitaEn(String sala, LocalDateTime fechaHora);
 
     List<Cita> buscarPorDniPaciente(String dniPaciente);

@@ -4,12 +4,15 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
@@ -20,6 +23,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
@@ -117,6 +121,10 @@ public final class Servidor {
                 new RutasConfirmacionCitas(new ControladorConfirmacionCitas(
                         new ServicioConfirmacionCitasImpl(citas))),
 
+                // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
+                new RutasCancelacionCitas(new ControladorCancelacionCitas(
+                        new ServicioCancelacionCitasImpl(citas, solicitudes,
+                                new CancelacionRepositorioEnMemoria()))),
                 new RutasRealizacionPrueba(new ControladorRealizacionPrueba(
                         new ServicioRealizacionPruebaImpl(citas))),
 
