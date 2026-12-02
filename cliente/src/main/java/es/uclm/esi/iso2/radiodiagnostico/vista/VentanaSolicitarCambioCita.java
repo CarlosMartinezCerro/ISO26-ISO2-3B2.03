@@ -107,6 +107,7 @@ public class VentanaSolicitarCambioCita extends GridPane implements VistaSolicit
     public void mostrarCitas(List<CitaPaciente> citas) {
         comboCitas.getItems().setAll(citas);
         comboCitas.getSelectionModel().clearSelection();
+        comboCitas.setValue(null);
     }
 
     @Override
