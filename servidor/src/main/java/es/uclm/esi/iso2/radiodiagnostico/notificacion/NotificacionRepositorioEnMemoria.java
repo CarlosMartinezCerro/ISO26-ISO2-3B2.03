@@ -17,7 +17,11 @@ public class NotificacionRepositorioEnMemoria implements NotificacionRepositorio
     public List<Notificacion> buscarPorPaciente(String dniPaciente) {
         return notificaciones.stream()
                 .filter(notificacion -> notificacion.dniPaciente().equalsIgnoreCase(dniPaciente))
-                .sorted(Comparator.comparing(Notificacion::fechaEnvio).thenComparing(Notificacion::id).reversed())
+                // PF-2: a igual fecha, NOT-1000 va antes que NOT-999 (se compara el número, no el texto).
+                .sorted(Comparator.comparing(Notificacion::fechaEnvio)
+                        .thenComparing(notificacion -> notificacion.id().length())
+                        .thenComparing(Notificacion::id)
+                        .reversed())
                 .toList();
     }
 

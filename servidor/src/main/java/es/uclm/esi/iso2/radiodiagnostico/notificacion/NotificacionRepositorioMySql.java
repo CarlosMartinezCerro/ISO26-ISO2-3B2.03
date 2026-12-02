@@ -21,7 +21,7 @@ public class NotificacionRepositorioMySql implements NotificacionRepositorio {
             SELECT id, dni_paciente, tipo, canal, destino, asunto, mensaje, fecha_envio
             FROM notificacion
             WHERE dni_paciente = ?
-            ORDER BY fecha_envio DESC, id DESC
+            ORDER BY fecha_envio DESC, CHAR_LENGTH(id) DESC, id DESC
             """;
     private static final String CONTAR = "SELECT COUNT(*) FROM notificacion";
 
