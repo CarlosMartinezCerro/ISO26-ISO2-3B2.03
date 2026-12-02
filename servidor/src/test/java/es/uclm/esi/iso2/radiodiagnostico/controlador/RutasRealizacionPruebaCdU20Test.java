@@ -10,6 +10,7 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.Cita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoCita;
+import es.uclm.esi.iso2.radiodiagnostico.cita.RealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import io.javalin.Javalin;
 import java.net.URI;
@@ -67,17 +68,37 @@ class RutasRealizacionPruebaCdU20Test {
     class ErrorGuessing {
         @ParameterizedTest(name = "{0}")
         @CsvFileSource(resources = "/cdu20/rutas-error-guessing.csv", numLinesToSkip = 1, delimiter = ';')
-        @DisplayName("RT-CJ · una cita inexistente o JSON mal formado se rechaza")
+        @DisplayName("RT-CJ · una cita ausente/no elegible o JSON mal formado se rechaza")
         void rechazaPeticionInvalida(String id, String operacion, int esperado) throws Exception {
-            HttpResponse<String> response = operacion.equals("GET_INEXISTENTE")
-                    ? send("GET", "/citas/desconocida", null)
-                    : send("POST", "/citas/cita-1/realizacion", "{");
+            String ruta;
+            String cuerpo;
+            if (operacion.equals("GET_INEXISTENTE")) {
+                ruta = "/citas/desconocida";
+                cuerpo = null;
+            } else if (operacion.equals("POST_JSON_MALFORMADO")) {
+                ruta = "/citas/cita-1/realizacion";
+                cuerpo = "{";
+            } else if (operacion.equals("POST_NO_ELEGIBLE")) {
+                assertTrue(repositorio.registrarRealizacion(cita(EstadoCita.REALIZADA),
+                        new RealizacionPrueba("cita-1", null)));
+                ruta = "/citas/cita-1/realizacion";
+                cuerpo = "{}";
+            } else {
+                ruta = "/citas/desconocida/realizacion";
+                cuerpo = "{}";
+            }
+            HttpResponse<String> response = send(operacion.startsWith("GET") ? "GET" : "POST", ruta, cuerpo);
             assertEquals(esperado, response.statusCode());
-            assertEquals(EstadoCita.ASIGNADA, repositorio.buscarPorId("cita-1").orElseThrow().estado());
+            assertTrue(response.body().contains("error"));
+            if (operacion.equals("POST_NO_ELEGIBLE")) {
+                assertEquals(EstadoCita.REALIZADA, repositorio.buscarPorId("cita-1").orElseThrow().estado());
+            } else {
+                assertEquals(EstadoCita.ASIGNADA, repositorio.buscarPorId("cita-1").orElseThrow().estado());
+            }
         }
 
         @org.junit.jupiter.api.Test
-        @DisplayName("RT-CJ-03 · el fallo de persistencia responde 500")
+        @DisplayName("RT-CJ-05 · el fallo de persistencia responde 500")
         void errorPersistenciaNoEsExito() throws Exception {
             CitaRepositorio repositorioFallido = mock(CitaRepositorio.class);
             when(repositorioFallido.buscarPorId("cita-1")).thenReturn(Optional.of(cita(EstadoCita.ASIGNADA)));

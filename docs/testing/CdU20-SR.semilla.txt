@@ -1,8 +1,26 @@
-Semilla manual reproducible para CdU20-SR, con filas orthogonales que cubren todos los pares de niveles:
+# Semilla pairwise CdU20-SR
+# Estado;Incidencias;Persistencia
+# Restricción: REALIZADA -> NO_INVOCADO; ASIGNADA/CONFIRMADA -> respuesta simulada.
+# Verificación: cada par válido estado×incidencias, estado×persistencia e
+# incidencias×persistencia aparece al menos una vez. Las 17 filas cubren todas
+# las combinaciones válidas de pares; los casos no aplicables quedan excluidos.
+# El orden de filas corresponde a SR-PW-01..SR-PW-17 del diseño.
 
-Existente;Permitido;Texto
-Existente;NoPermitido;Ausentes
-Ausente;Permitido;Ausentes
-Ausente;NoPermitido;Texto
-
-Las filas se mantienen en el CSV servidor/src/test/resources/cdu20/servicio-pairwise.csv.
+Estado;Incidencias;Persistencia
+ASIGNADA;NULA;EXITO
+ASIGNADA;TEXTO;FALSE_ELEGIBLE
+ASIGNADA;NULA;FALSE_AUSENTE
+ASIGNADA;TEXTO;FALSE_ESTADO
+ASIGNADA;NULA;EXCEPCION
+ASIGNADA;TEXTO;EXITO
+ASIGNADA;NULA;FALSE_ELEGIBLE
+ASIGNADA;TEXTO;FALSE_AUSENTE
+ASIGNADA;NULA;FALSE_ESTADO
+ASIGNADA;TEXTO;EXCEPCION
+CONFIRMADA;TEXTO;EXITO
+CONFIRMADA;NULA;FALSE_ELEGIBLE
+CONFIRMADA;TEXTO;FALSE_AUSENTE
+CONFIRMADA;NULA;FALSE_ESTADO
+CONFIRMADA;TEXTO;EXCEPCION
+REALIZADA;NULA;NO_INVOCADO
+REALIZADA;TEXTO;NO_INVOCADO

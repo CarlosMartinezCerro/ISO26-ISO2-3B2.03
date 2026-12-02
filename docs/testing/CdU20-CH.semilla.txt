@@ -1,8 +1,16 @@
-Semilla manual reproducible para CdU20-CH, con cuatro filas que cubren todos los pares entre operación, clase de estado y forma del cuerpo:
+# Semilla pairwise CdU20-CH
+# Operacion;Status;Cuerpo
+# ESPERADO: GET=200, POST=201. NO_ESPERADO: GET=201, POST=200.
+# Verificación: cada par válido Operacion×Status (4), Operacion×Cuerpo (8)
+# y Status×Cuerpo (8) aparece al menos una vez en estas 8 filas.
+# El orden de filas corresponde a CH-PW-01..CH-PW-08 del diseño.
 
-GET;Exito;Valido
-GET;Error;Malformado
-POST;Exito;Malformado
-POST;Error;Valido
-
-La respuesta POST de éxito malformada verifica que el cliente no la acepte como una operación confirmada. Las filas ejecutables están en cliente/src/test/resources/cdu20/cliente-http-pairwise.csv.
+Operacion;Status;Cuerpo
+GET;ESPERADO;VALIDO
+GET;NO_ESPERADO;VACIO
+GET;ESPERADO;MALFORMADO
+GET;NO_ESPERADO;FECHA_INVALIDA
+POST;ESPERADO;VACIO
+POST;NO_ESPERADO;VALIDO
+POST;ESPERADO;FECHA_INVALIDA
+POST;NO_ESPERADO;MALFORMADO

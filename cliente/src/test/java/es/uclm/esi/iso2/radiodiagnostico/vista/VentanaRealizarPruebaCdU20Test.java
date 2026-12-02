@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.radiodiagnostico.vista;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaPaciente;
@@ -11,6 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,38 +42,67 @@ class VentanaRealizarPruebaCdU20Test {
     @DisplayName("Each use")
     class EachUse {
         @Test
-        @DisplayName("VW-EU-04 · los getters devuelven cita e incidencias opcionales")
-        void obtieneDatosDelFormulario() throws Exception {
-            String[] datos = enHiloFx(() -> {
+        @DisplayName("VW-EU-01 · el getter devuelve el identificador escrito")
+        void obtieneIdentificador() throws Exception {
+            String id = enHiloFx(() -> {
                 ((TextField) ventana.lookup("#campoIdCita")).setText(" cita-1 ");
-                ((TextArea) ventana.lookup("#campoIncidencias")).setText(" Retraso ");
-                return new String[]{ventana.obtenerIdCita(), ventana.obtenerIncidencias()};
+                return ventana.obtenerIdCita();
             });
-            assertEquals(" cita-1 ", datos[0]);
-            assertEquals("Retraso", datos[1]);
+            assertEquals(" cita-1 ", id);
+        }
+
+        @Test
+        @DisplayName("VW-EU-02 · incidencias vacías se representan como null")
+        void incidenciasVacias() throws Exception {
+            String incidencias = enHiloFx(() -> {
+                ((TextArea) ventana.lookup("#campoIncidencias")).setText("");
+                return ventana.obtenerIncidencias();
+            });
+            assertNull(incidencias);
+        }
+
+        @Test
+        @DisplayName("VW-EU-03 · incidencias en blanco se representan como null")
+        void incidenciasEnBlanco() throws Exception {
+            String incidencias = enHiloFx(() -> {
+                ((TextArea) ventana.lookup("#campoIncidencias")).setText("   ");
+                return ventana.obtenerIncidencias();
+            });
+            assertNull(incidencias);
+        }
+
+        @Test
+        @DisplayName("VW-EU-04 · incidencias con espacios exteriores se recortan")
+        void incidenciasConTexto() throws Exception {
+            String incidencias = enHiloFx(() -> {
+                ((TextArea) ventana.lookup("#campoIncidencias")).setText(" Retraso ");
+                return ventana.obtenerIncidencias();
+            });
+            assertEquals("Retraso", incidencias);
         }
 
         @ParameterizedTest(name = "{0}")
         @CsvFileSource(resources = "/cdu20/ventana-estados.csv", numLinesToSkip = 1, delimiter = ';')
-        @DisplayName("VW-EU · muestra la cita y deshabilita duplicados de citas realizadas")
-        void muestraEstadoYControlaElRegistro(String id, String estado, boolean deshabilitado) throws Exception {
+        @DisplayName("VW-EU · muestra datos y habilita según estado")
+        void muestraEstadoYCita(String id, String estado, boolean deshabilitado) throws Exception {
             enHiloFx(() -> {
-                ventana.mostrarCita(new CitaPaciente("cita-1", "sol-1", "12345678A", "RM",
-                        LocalDateTime.of(2026, 11, 30, 10, 0), "Sala 1", estado));
+                ventana.mostrarCita(cita(estado));
                 assertEquals(deshabilitado,
                         ((Button) ventana.lookup("#botonRegistrarRealizacion")).isDisabled());
+                assertTrue(textoDeCita().contains("12345678A"));
+                assertTrue(textoDeCita().contains("RM"));
+                assertTrue(textoDeCita().contains(estado));
                 return null;
             });
         }
 
         @Test
-        @DisplayName("VW-EU-05 · los botones ejecutan las acciones conectadas")
+        @DisplayName("VW-EU-08 · los botones ejecutan sus callbacks")
         void botonesInvocanAcciones() throws Exception {
             AtomicBoolean busqueda = new AtomicBoolean();
             AtomicBoolean registro = new AtomicBoolean();
             enHiloFx(() -> {
-                ventana.mostrarCita(new CitaPaciente("cita-1", "sol-1", "12345678A", "RM",
-                        LocalDateTime.of(2026, 11, 30, 10, 0), "Sala 1", "ASIGNADA"));
+                ventana.mostrarCita(cita("ASIGNADA"));
                 ventana.alPulsarBuscar(() -> busqueda.set(true));
                 ventana.alPulsarRegistrar(() -> registro.set(true));
                 ((Button) ventana.lookup("#botonBuscarCita")).fire();
@@ -80,6 +112,70 @@ class VentanaRealizarPruebaCdU20Test {
             assertTrue(busqueda.get());
             assertTrue(registro.get());
         }
+
+        @Test
+        @DisplayName("VW-EU-09 · durante el envío se deshabilitan ambos botones")
+        void envioEnCursoDeshabilitaControles() throws Exception {
+            enHiloFx(() -> {
+                ventana.mostrarCita(cita("ASIGNADA"));
+                ventana.setEnvioEnCurso(true);
+                assertTrue(((Button) ventana.lookup("#botonBuscarCita")).isDisabled());
+                assertTrue(((Button) ventana.lookup("#botonRegistrarRealizacion")).isDisabled());
+                ventana.setEnvioEnCurso(false);
+                assertFalse(((Button) ventana.lookup("#botonBuscarCita")).isDisabled());
+                assertFalse(((Button) ventana.lookup("#botonRegistrarRealizacion")).isDisabled());
+                return null;
+            });
+        }
+
+        @Test
+        @DisplayName("VW-EU-10 · una cita realizada sigue sin permitir registro tras el envío")
+        void conservaEstadoRealizado() throws Exception {
+            enHiloFx(() -> {
+                ventana.mostrarCita(cita("REALIZADA"));
+                ventana.setEnvioEnCurso(true);
+                assertTrue(((Button) ventana.lookup("#botonBuscarCita")).isDisabled());
+                assertTrue(((Button) ventana.lookup("#botonRegistrarRealizacion")).isDisabled());
+                ventana.setEnvioEnCurso(false);
+                assertFalse(((Button) ventana.lookup("#botonBuscarCita")).isDisabled());
+                assertTrue(((Button) ventana.lookup("#botonRegistrarRealizacion")).isDisabled());
+                return null;
+            });
+        }
+
+        @Test
+        @DisplayName("VW-EU-11 · mostrar éxito actualiza el mensaje visible")
+        void muestraExito() throws Exception {
+            String mensaje = enHiloFx(() -> {
+                ventana.mostrarExito("Registrada");
+                return ((Label) ventana.lookup("#mensajeRealizacion")).getText();
+            });
+            assertEquals("Registrada", mensaje);
+        }
+
+        @Test
+        @DisplayName("VW-EU-12 · mostrar error actualiza el mensaje visible")
+        void muestraError() throws Exception {
+            String mensaje = enHiloFx(() -> {
+                ventana.mostrarError("Fallo");
+                return ((Label) ventana.lookup("#mensajeRealizacion")).getText();
+            });
+            assertEquals("Fallo", mensaje);
+        }
+    }
+
+    private String textoDeCita() {
+        return ventana.getChildrenUnmodifiable().stream()
+                .filter(Label.class::isInstance)
+                .map(Label.class::cast)
+                .map(Label::getText)
+                .filter(texto -> texto.startsWith("Paciente:"))
+                .findFirst().orElseThrow();
+    }
+
+    private static CitaPaciente cita(String estado) {
+        return new CitaPaciente("cita-1", "sol-1", "12345678A", "RM",
+                LocalDateTime.of(2026, 11, 30, 10, 0), "Sala 1", estado);
     }
 
     private static <T> T enHiloFx(Supplier<T> accion) throws Exception {

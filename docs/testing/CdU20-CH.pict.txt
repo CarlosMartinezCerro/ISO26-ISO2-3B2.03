@@ -1,3 +1,12 @@
+# CdU20 · Pairwise de ClienteRealizacionPruebaHttp.buscarCita/registrarRealizacion
+# Status ESPERADO se concreta como 200 en GET y 201 en POST; NO_ESPERADO como
+# 201 en GET y 200 en POST. Así se evita tratar el mismo código como éxito para
+# una operación y error para otra de forma implícita.
+#
+# Generar: pict CdU20-CH.pict.txt
+# Semilla comprobada manualmente: CdU20-CH.semilla.txt. IOException e
+# InterruptedException no son niveles de respuesta HTTP; se prueban aparte.
+
 Operacion: GET, POST
-Estado: Exito, Error
-Cuerpo: Valido, Malformado
+Status: ESPERADO, NO_ESPERADO
+Cuerpo: VALIDO, VACIO, MALFORMADO, FECHA_INVALIDA

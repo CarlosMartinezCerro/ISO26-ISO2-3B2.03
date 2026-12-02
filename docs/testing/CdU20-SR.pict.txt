@@ -1,3 +1,16 @@
-Cita: Existente, Ausente
-Estado: Permitido, NoPermitido
-Incidencias: Texto, Ausentes
+# CdU20 · Pairwise de ServicioRealizacionPruebaImpl.registrarRealizacion
+# Factores de entrada y resultado controlado del colaborador. Los errores de id
+# y cita inicialmente ausente se prueban aparte porque cortocircuitan los factores.
+# No se incluye la existencia como factor: al no haber cita no existe un estado
+# inicial observable y se enmascararían los demás factores.
+#
+# Generar: pict CdU20-SR.pict.txt
+# Semilla comprobada manualmente: CdU20-SR.semilla.txt. Cada fila representa
+# estado inicial, incidencias y respuesta del repositorio.
+
+Estado: ASIGNADA, CONFIRMADA, REALIZADA
+Incidencias: NULA, TEXTO
+Persistencia: EXITO, FALSE_ELEGIBLE, FALSE_AUSENTE, FALSE_ESTADO, EXCEPCION, NO_INVOCADO
+
+IF [Estado] = "REALIZADA" THEN [Persistencia] = "NO_INVOCADO";
+IF [Estado] <> "REALIZADA" THEN [Persistencia] <> "NO_INVOCADO";
