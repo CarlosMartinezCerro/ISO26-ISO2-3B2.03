@@ -1,0 +1,9 @@
+# CdU4, unidad VA (VentanaCancelarCitaPaciente.obtenerDatos): modelo de entrada para PICT.
+# X1 con texto, X2 vacio, X3 con espacios en los extremos, X4 solo espacios.
+#
+# Generar:    pict CdU4-VA.pict.txt
+# Comprobar:  pict CdU4-VA.pict.txt /e:CdU4-VA.semilla.txt
+
+codigo: X1, X2, X3, X4
+dni: X1, X2, X3, X4
+motivo: X1, X2, X3, X4

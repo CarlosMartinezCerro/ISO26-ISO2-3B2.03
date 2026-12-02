@@ -1,0 +1,71 @@
+SP-PW-01|I1 D1 M1 E1 H1 R1|OK
+SP-PW-02|I2 D2 M1 E2 H2 R2|NE
+SP-PW-03|I3 D3 M1 E3 H3 R3|ISE
+SP-PW-04|I4 D4 M1 E4 H4 R4|DI(código de la cita)
+SP-PW-05|I5 D5 M1 E1 H2 R5|DI(código de la cita, DNI del paciente)
+SP-PW-06|I6 D6 M1 E2 H1 R6|DI(código de la cita, DNI del paciente)
+SP-PW-07|I1 D7 M1 E3 H2 R7|DI(DNI del paciente)
+SP-PW-08|I3 D1 M2 E4 H4 R2|NC
+SP-PW-09|I4 D2 M2 E3 H1 R1|DI(código de la cita)
+SP-PW-10|I1 D3 M2 E2 H3 R4|NC
+SP-PW-11|I5 D4 M2 E1 H3 R3|DI(código de la cita)
+SP-PW-12|I2 D5 M2 E4 H3 R6|DI(DNI del paciente)
+SP-PW-13|I1 D6 M2 E4 H2 R5|DI(DNI del paciente)
+SP-PW-14|I6 D7 M2 E1 H4 R7|DI(código de la cita, DNI del paciente)
+SP-PW-15|I2 D1 M3 E3 H4 R3|ISE
+SP-PW-16|I3 D2 M3 E1 H1 R4|ISE
+SP-PW-17|I5 D3 M3 E4 H1 R1|DI(código de la cita)
+SP-PW-18|I6 D4 M3 E3 H2 R2|DI(código de la cita)
+SP-PW-19|I4 D5 M3 E2 H3 R7|DI(código de la cita, DNI del paciente)
+SP-PW-20|I1 D6 M3 E1 H4 R6|DI(DNI del paciente)
+SP-PW-21|I3 D7 M3 E2 H1 R5|DI(DNI del paciente)
+SP-PW-22|I5 D1 M4 E2 H2 R4|DI(código de la cita)
+SP-PW-23|I1 D2 M4 E4 H3 R3|ISE
+SP-PW-24|I4 D3 M4 E1 H4 R2|DI(código de la cita)
+SP-PW-25|I2 D4 M4 E2 H1 R1|NE
+SP-PW-26|I6 D5 M4 E3 H3 R5|DI(código de la cita, DNI del paciente)
+SP-PW-27|I3 D6 M4 E3 H3 R7|DI(DNI del paciente)
+SP-PW-28|I4 D7 M4 E4 H2 R6|DI(código de la cita, DNI del paciente)
+SP-PW-29|I4 D1 M5 E1 H3 R5|DI(código de la cita)
+SP-PW-30|I5 D2 M5 E3 H4 R6|DI(código de la cita)
+SP-PW-31|I2 D3 M5 E4 H1 R7|NE
+SP-PW-32|I1 D4 M5 E2 H4 R4|NE
+SP-PW-33|I3 D5 M5 E1 H2 R1|DI(DNI del paciente)
+SP-PW-34|I5 D6 M5 E2 H1 R2|DI(código de la cita, DNI del paciente)
+SP-PW-35|I6 D7 M5 E2 H3 R3|DI(código de la cita, DNI del paciente)
+SP-PW-36|I6 D1 M6 E4 H4 R6|DI(código de la cita)
+SP-PW-37|I2 D2 M6 E1 H1 R5|NE
+SP-PW-38|I4 D3 M6 E2 H2 R3|DI(código de la cita)
+SP-PW-39|I3 D4 M6 E3 H3 R7|NE
+SP-PW-40|I1 D5 M6 E4 H4 R2|DI(DNI del paciente)
+SP-PW-41|I5 D6 M6 E1 H3 R1|DI(código de la cita, DNI del paciente)
+SP-PW-42|I2 D7 M6 E3 H2 R4|DI(DNI del paciente)
+SP-PW-43|I5 D1 M7 E3 H3 R7|DI(código de la cita, motivo)
+SP-PW-44|I6 D2 M7 E4 H4 R2|DI(código de la cita, motivo)
+SP-PW-45|I3 D3 M7 E1 H1 R5|DI(motivo)
+SP-PW-46|I4 D4 M7 E2 H2 R6|DI(código de la cita, motivo)
+SP-PW-47|I1 D5 M7 E3 H1 R3|DI(DNI del paciente, motivo)
+SP-PW-48|I2 D6 M7 E4 H4 R4|DI(DNI del paciente, motivo)
+SP-PW-49|I5 D7 M7 E1 H4 R1|DI(código de la cita, DNI del paciente, motivo)
+SP-PW-50|I6 D1 M8 E2 H2 R1|DI(código de la cita, motivo)
+SP-PW-51|I3 D2 M8 E3 H3 R7|DI(motivo)
+SP-PW-52|I4 D3 M8 E4 H4 R6|DI(código de la cita, motivo)
+SP-PW-53|I5 D4 M8 E1 H1 R5|DI(código de la cita, motivo)
+SP-PW-54|I6 D5 M8 E2 H2 R4|DI(código de la cita, DNI del paciente, motivo)
+SP-PW-55|I1 D6 M8 E3 H3 R3|DI(DNI del paciente, motivo)
+SP-PW-56|I2 D7 M8 E4 H3 R2|DI(DNI del paciente, motivo)
+SP-PW-57|I3 D1 M9 E1 H1 R1|DI(motivo)
+SP-PW-58|I4 D2 M9 E2 H2 R2|DI(código de la cita, motivo)
+SP-PW-59|I6 D3 M9 E3 H3 R3|DI(código de la cita, motivo)
+SP-PW-60|I1 D4 M9 E4 H4 R4|DI(motivo)
+SP-PW-61|I2 D5 M9 E1 H4 R5|DI(DNI del paciente, motivo)
+SP-PW-62|I3 D6 M9 E2 H2 R6|DI(DNI del paciente, motivo)
+SP-PW-63|I5 D7 M9 E3 H3 R7|DI(código de la cita, DNI del paciente, motivo)
+SP-PW-64|I4 D1 M10 E4 H4 R1|DI(código de la cita)
+SP-PW-65|I5 D2 M10 E1 H1 R2|DI(código de la cita)
+SP-PW-66|I6 D3 M10 E2 H2 R3|DI(código de la cita)
+SP-PW-67|I1 D4 M10 E3 H3 R4|NE
+SP-PW-68|I2 D5 M10 E4 H4 R5|DI(DNI del paciente)
+SP-PW-69|I3 D6 M10 E1 H1 R6|DI(DNI del paciente)
+SP-PW-70|I4 D7 M10 E2 H2 R7|DI(código de la cita, DNI del paciente)
+SP-PW-71|I4 D6 M1 E3 H3 R1|DI(código de la cita, DNI del paciente)
