@@ -1,0 +1,3 @@
+id;operacion;esperado
+RT-EU-01;GET_EXISTENTE;200
+RT-EU-02;POST_REALIZACION;201

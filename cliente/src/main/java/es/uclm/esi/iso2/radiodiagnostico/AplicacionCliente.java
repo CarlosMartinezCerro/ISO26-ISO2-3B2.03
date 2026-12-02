@@ -3,8 +3,10 @@ package es.uclm.esi.iso2.radiodiagnostico;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteRealizacionPruebaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
@@ -44,6 +46,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearInforme;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRealizarPrueba;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
@@ -90,6 +93,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirConfirmarCita(url)),
                 botonMenu("CdU25 · Asignar cita solicitada",
                         () -> abrirAsignarCita(url)),
+                botonMenu("CdU20 · Registrar realización de prueba",
+                        () -> abrirRealizarPrueba(url)),
                 botonMenu("CU12 · Solicitar prueba diagnóstica",
                         () -> abrirSolicitarPrueba(url)),
                 botonMenu("CdU11 · Consultar pruebas de seguimiento",
@@ -218,6 +223,15 @@ public class AplicacionCliente extends Application {
         vista.alPulsarConfirmar(controlador::confirmarCita);
 
         abrir(VentanaConfirmarCita.TITULO, vista);
+    }
+
+    private static void abrirRealizarPrueba(String url) {
+        VentanaRealizarPrueba vista = new VentanaRealizarPrueba();
+        ControladorRealizarPruebaImpl controlador = new ControladorRealizarPruebaImpl(
+                vista, new ClienteRealizacionPruebaHttp(url));
+        vista.alPulsarBuscar(controlador::buscarCita);
+        vista.alPulsarRegistrar(controlador::registrarRealizacion);
+        abrir(VentanaRealizarPrueba.TITULO, vista);
     }
 
     private static void abrirHistorialPruebas(String url) {
