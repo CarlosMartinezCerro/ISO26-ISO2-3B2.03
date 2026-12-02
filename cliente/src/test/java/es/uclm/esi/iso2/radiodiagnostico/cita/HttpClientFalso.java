@@ -23,7 +23,8 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLSession;
 
-/** {@link HttpClient} sin red: guarda las peticiones y responde o falla como se le indique. */
+/** {@link HttpClient} sin red: guarda las peticiones y responde o falla como se le indique.
+ * Lo usan los tests de citas del cliente (CdU2, CdU26 y CdU27). Acepta también peticiones sin cuerpo (GET). */
 final class HttpClientFalso extends HttpClient {
 
     final List<HttpRequest> peticiones = new ArrayList<>();
@@ -50,7 +51,10 @@ final class HttpClientFalso extends HttpClient {
 
     private static String leerCuerpo(HttpRequest peticion) {
         StringBuilder texto = new StringBuilder();
-        peticion.bodyPublisher().orElseThrow().subscribe(new Flow.Subscriber<ByteBuffer>() {
+        if (peticion.bodyPublisher().isEmpty()) {
+            return "";
+        }
+        peticion.bodyPublisher().get().subscribe(new Flow.Subscriber<ByteBuffer>() {
             @Override
             public void onSubscribe(Flow.Subscription suscripcion) {
                 suscripcion.request(Long.MAX_VALUE);

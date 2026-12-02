@@ -158,7 +158,7 @@ class CitaRepositorioMySqlTest {
         repositorio.actualizar(confirmada);
 
         verify(statement).setString(6, "CONFIRMADA");
-        verify(statement).setString(7, "CITA-1");
+        verify(statement).setString(9, "CITA-1");
         verify(statement).executeUpdate();
     }
 }
