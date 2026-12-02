@@ -29,7 +29,7 @@ class RutasImagenesConsultaTest {
     void arrancarServidor() {
         ControladorImagenes controlador = new ControladorImagenes(
                 new ServicioImagenesImpl(new ImagenRepositorioEnMemoria(), new SistemaPacsSimulado()));
-        controlador.crearImagen(new DatosImagen("INF-001", "FICTICIO-001", "MED-001", "TAC",
+        controlador.crearImagen(new DatosImagen("INF-001", "12345678Z", "MED-001", "TAC",
                 "craneo.dcm", new byte[] {1, 2, 3}));
         app = Servidor.crear(new RutasImagenes(controlador)).start(0);
     }
@@ -41,7 +41,7 @@ class RutasImagenesConsultaTest {
 
     @Test
     void listaLasImagenesDelPacienteSinElContenido() throws Exception {
-        HttpResponse<String> respuesta = get("/pacientes/FICTICIO-001/imagenes", "MED-001");
+        HttpResponse<String> respuesta = get("/pacientes/12345678Z/imagenes", "MED-001");
 
         assertEquals(200, respuesta.statusCode());
         assertTrue(respuesta.body().contains("\"mensaje\":\"1 imagen(es) encontradas.\""));
@@ -52,14 +52,14 @@ class RutasImagenesConsultaTest {
 
     @Test
     void lasFechasViajanComoTexto() throws Exception {
-        HttpResponse<String> respuesta = get("/pacientes/FICTICIO-001/imagenes", "MED-001");
+        HttpResponse<String> respuesta = get("/pacientes/12345678Z/imagenes", "MED-001");
 
         assertTrue(respuesta.body().matches(".*\"fechaCreacion\":\"\\d{4}-\\d{2}-\\d{2}T.*"), respuesta.body());
     }
 
     @Test
     void listarSinMedicoDevuelve400() throws Exception {
-        HttpResponse<String> respuesta = get("/pacientes/FICTICIO-001/imagenes", null);
+        HttpResponse<String> respuesta = get("/pacientes/12345678Z/imagenes", null);
 
         assertEquals(400, respuesta.statusCode());
         assertTrue(respuesta.body().contains("El campo médico es obligatorio."));
@@ -71,7 +71,7 @@ class RutasImagenesConsultaTest {
 
         assertEquals(200, respuesta.statusCode());
         assertTrue(respuesta.body().contains("\"contenido\":\"AQID\""));
-        assertTrue(respuesta.body().contains("\"referenciaPacs\":\"pacs://radiodiagnostico/FICTICIO-001/IMG-001\""));
+        assertTrue(respuesta.body().contains("\"referenciaPacs\":\"pacs://radiodiagnostico/12345678Z/IMG-001\""));
     }
 
     @Test

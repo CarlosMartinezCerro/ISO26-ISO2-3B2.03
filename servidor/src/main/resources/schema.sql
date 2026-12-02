@@ -35,6 +35,13 @@ CREATE TABLE IF NOT EXISTS cita (
     CONSTRAINT fk_cita_paciente
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
 );
+
+CREATE TABLE IF NOT EXISTS realizacion_prueba (
+    id_cita VARCHAR(255) NOT NULL PRIMARY KEY,
+    incidencias TEXT,
+    CONSTRAINT fk_realizacion_cita
+        FOREIGN KEY (id_cita) REFERENCES cita(id)
+);
 -- CdU17 Crear imagen / CdU19 Consultar imagen
 CREATE TABLE IF NOT EXISTS imagen (
     id VARCHAR(20) NOT NULL PRIMARY KEY,

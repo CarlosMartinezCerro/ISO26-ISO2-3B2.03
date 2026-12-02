@@ -33,7 +33,8 @@ class CitaRepositorioEnMemoriaDisenoCdU26Test {
                 "MS-EU-05 = MS-PW-13 | P5 X1 D1 | true",
                 "MS-EU-09 = MS-PW-06 | P2 X3 D1 | true",
                 "MS-EU-10 = MS-PW-04 | P2 X1 D2 | false",
-                "MS-EU-11 | P4 X1 D3 | true"})
+                "MS-EU-11 | P4 X1 D3 | true",
+                "MS-EU-12 = MS-PW-23 = MS-DC-05 | P8 X1 D1 | false"})
         void solapeEachUse(String id, String entradas, boolean esperado) {
             comprobarSolape(id, entradas, esperado);
         }
@@ -72,7 +73,9 @@ class CitaRepositorioEnMemoriaDisenoCdU26Test {
                 "MS-PW-18 | P6 X3 D3 | true",
                 "MS-PW-20 | P7 X2 D2 | false",
                 "MS-PW-21 | P7 X3 D3 | false",
-                "MS-PW-22 | P2 X1 D3 | true"})
+                "MS-PW-22 | P2 X1 D3 | true",
+                "MS-PW-24 | P8 X2 D2 | false",
+                "MS-PW-25 | P8 X3 D3 | false"})
         void solapePairwise(String id, String entradas, boolean esperado) {
             comprobarSolape(id, entradas, esperado);
         }
@@ -105,16 +108,19 @@ class CitaRepositorioEnMemoriaDisenoCdU26Test {
         }
     }
 
-    /** P: posición de CITA-2 respecto a INICIO; X: id excluido; D: duración (apartado 4.5). */
+    /**
+     * P: posición de CITA-2 respecto a INICIO (P8: misma sala y hora, pero CANCELADA);
+     * X: id excluido; D: duración (apartado 4.5).
+     */
     private static void comprobarSolape(String id, String entradas, boolean esperado) {
         String[] codigos = entradas.trim().split(" ");
         CitaRepositorioEnMemoria repositorio = new CitaRepositorioEnMemoria();
-        int[] minutos = {0, 0, 29, 30, -29, -30, 0};
+        int[] minutos = {0, 0, 29, 30, -29, -30, 0, 0};
         int p = Integer.parseInt(codigos[0].substring(1));
         if (p > 1) {
             repositorio.guardar(new Cita("CITA-2", "SOL-2", "FICTICIO-002", "TAC",
                     INICIO.plusMinutes(minutos[p - 1]), p == 7 ? "SALA-RX-2" : "SALA-RX-1",
-                    EstadoCita.ASIGNADA));
+                    p == 8 ? EstadoCita.CANCELADA : EstadoCita.ASIGNADA));
         }
         String excluida = switch (codigos[1]) {
             case "X1" -> "CITA-X";

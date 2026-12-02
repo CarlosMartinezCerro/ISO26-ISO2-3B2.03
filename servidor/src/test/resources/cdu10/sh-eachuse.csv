@@ -1,0 +1,13 @@
+id,objetivo,dni,imagenes,solicitudes,repositorio,resultado,numero,ids,estados
+SH-EU-01,Una prueba realizada y una solicitada (flujo principal),D1,I1,S1,R1,OK,2,IMG-001|SOL-001,REALIZADA|PENDIENTE
+SH-EU-02,DNI con espacios y minúscula; dos realizadas por fecha y dos solicitadas en orden de registro,D2,I2,S3,R1,OK,4,IMG-002|IMG-001|SOL-001|SOL-002,REALIZADA|REALIZADA|PENDIENTE|CITADA
+SH-EU-03,Prueba realizada sin fecha: va al final y antes que las solicitadas,D1,I3,S2,R1,OK,2,IMG-003|SOL-002,REALIZADA|CITADA
+SH-EU-04,El paciente no tiene pruebas (A2),D1,I0,S0,R1,OK,0,,
+SH-EU-05,Solo pruebas realizadas: de la más reciente a la más antigua,D1,I2,S0,R1,OK,2,IMG-002|IMG-001,REALIZADA|REALIZADA
+SH-EU-06,NIE sin pruebas: no se valida el formato (SUP-1),D7,I1,S1,R1,OK,0,,
+SH-EU-07,DNI null (A1),D3,I1,S1,R2,DI,,,
+SH-EU-08,DNI vacío (A1),D4,I1,S1,R2,DI,,,
+SH-EU-09,DNI con un espacio (A1),D5,I1,S1,R2,DI,,,
+SH-EU-10,DNI con un tabulador (A1),D6,I1,S1,R2,DI,,,
+SH-EU-11,Falla el repositorio de imágenes,D1,I1,S1,R2,ISE,,,
+SH-EU-12,Falla el repositorio de solicitudes,D1,I1,S1,R3,ISE,,,

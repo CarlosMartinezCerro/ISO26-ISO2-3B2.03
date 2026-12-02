@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 class ControladorImagenesTest {
 
-    private static final DatosImagen DATOS = new DatosImagen("INF-001", "FICTICIO-001",
+    private static final DatosImagen DATOS = new DatosImagen("INF-001", "12345678Z",
             "MED-001", "Radiografía", "torax.dcm", new byte[] {1, 2, 3});
 
     private ControladorImagenes controlador;
@@ -37,7 +37,7 @@ class ControladorImagenesTest {
     @Test
     void datosInvalidosDevuelvenErrorConMensaje() {
         ResultadoCreacionImagen resultado = controlador.crearImagen(new DatosImagen(
-                "INF-001", "FICTICIO-001", "MED-001", "", "torax.dcm", new byte[] {1}));
+                "INF-001", "12345678Z", "MED-001", "", "torax.dcm", new byte[] {1}));
 
         assertEquals(new ResultadoCreacionImagen(false, "El campo tipo de prueba es obligatorio."),
                 resultado);

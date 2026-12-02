@@ -42,7 +42,7 @@ class RutasImagenesTest {
 
     private static String imagen(String tipoPrueba, String fichero, byte[] contenido) {
         return """
-                {"idInforme":"INF-001","dniPaciente":"FICTICIO-001","idMedico":"MED-001",
+                {"idInforme":"INF-001","dniPaciente":"12345678Z","idMedico":"MED-001",
                  "tipoPrueba":"%s","nombreFichero":"%s","contenido":"%s"}
                 """.formatted(tipoPrueba, fichero, Base64.getEncoder().encodeToString(contenido));
     }

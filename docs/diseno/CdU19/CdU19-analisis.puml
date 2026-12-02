@@ -1,0 +1,23 @@
+@startuml CdU19-analisis
+' Modelo de análisis del CdU19 · Consultar imagen (clases de interfaz, control y entidad)
+title CdU19 · Consultar imagen — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Médico" as Medico
+
+boundary "VentanaConsultarImagen" as Ventana
+control "ControladorConsultarImagen" as CtrlCliente
+control "ControladorImagenes" as CtrlServidor
+control "ServicioImagenes" as Servicio
+entity "Imagen" as Imagen
+entity "ImagenRepositorio" as Repo
+
+Medico -- Ventana : escribe el DNI,\nelige una imagen
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : GET /pacientes/{dni}/imagenes\nGET /imagenes/{id}
+CtrlServidor -- Servicio
+Servicio -- Repo : busca por paciente\ny por id
+Repo -- Imagen
+@enduml

@@ -93,11 +93,11 @@ public class ClienteCitasHttp implements ClienteCitas {
     /** CdU25 · Asignar cita solicitada: solicitudes que aún no tienen cita. */
     @Override
     public List<SolicitudPendiente> obtenerSolicitudesPendientes() {
-        HttpRequest peticion = HttpRequest.newBuilder(URI.create(urlServidor + RUTA_SOLICITUDES_PENDIENTES))
-                .timeout(TIEMPO_MAXIMO)
+        HttpRequest peticion = peticionA(RUTA_SOLICITUDES_PENDIENTES)
                 .GET()
                 .build();
-        return List.of(enviar(peticion, SolicitudPendiente[].class));
+        SolicitudPendiente[] solicitudes = enviar(peticion, SolicitudPendiente[].class);
+        return List.of(solicitudes);
     }
 
     /** CdU25 · Asignar cita solicitada. */
@@ -105,8 +105,7 @@ public class ClienteCitasHttp implements ClienteCitas {
     public ResultadoAsignacion asignarCita(DatosAsignacionCita datos) {
         HttpRequest peticion;
         try {
-            peticion = HttpRequest.newBuilder(URI.create(urlServidor + RUTA_CITAS))
-                    .timeout(TIEMPO_MAXIMO)
+            peticion = peticionA(RUTA_CITAS)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(datos)))
                     .build();
@@ -117,15 +116,33 @@ public class ClienteCitasHttp implements ClienteCitas {
         return enviar(peticion, ResultadoAsignacion.class);
     }
 
+    /**
+     * Envía la petición y convierte la respuesta. Nunca devuelve null (PF-5): una respuesta
+     * vacía o {@code null} se trata como un fallo de comunicación.
+     */
     private <T> T enviar(HttpRequest peticion, Class<T> tipo) {
         try {
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
-            return json.readValue(respuesta.body(), tipo);
+            T valor = respuesta.body() == null || respuesta.body().isBlank()
+                    ? null : json.readValue(respuesta.body(), tipo);
+            if (valor == null) {
+                throw new ErrorComunicacionException("El servidor no ha devuelto ninguna respuesta", null);
+            }
+            return valor;
         } catch (IOException e) {
             throw new ErrorComunicacionException("No se pudo contactar con el servidor", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new ErrorComunicacionException("Se interrumpió la petición al servidor", e);
+        }
+    }
+
+    /** PF-6: si la URL del servidor no es válida (por ejemplo, sin "http://"), es un fallo de comunicación. */
+    private HttpRequest.Builder peticionA(String ruta) {
+        try {
+            return HttpRequest.newBuilder(URI.create(urlServidor + ruta)).timeout(TIEMPO_MAXIMO);
+        } catch (IllegalArgumentException e) {
+            throw new ErrorComunicacionException("La dirección del servidor no es válida: " + urlServidor, e);
         }
     }
 }

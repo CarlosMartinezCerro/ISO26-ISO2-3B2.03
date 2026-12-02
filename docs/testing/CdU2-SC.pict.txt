@@ -1,0 +1,18 @@
+# CdU2, unidad SC (ServicioConfirmacionCitasImpl.confirmarCita): modelo de entrada para PICT.
+# Codigos del apartado 4.1 de CdU2-diseno-pruebas.md.
+#
+# Generar:    pict CdU2-SC.pict.txt
+# Comprobar:  pict CdU2-SC.pict.txt /e:CdU2-SC.semilla.txt
+#
+# idCita:      I1 CITA-SOL-001, I2 CITA-SOL-999, I3 con espacios, I4 vacio, I5 un espacio, I6 null
+# dni:         D1 12345678Z, D2 en minuscula, D3 con espacios, D4 00000000T (otro), D5 vacio,
+#              D6 un espacio, D7 null
+# repositorio: R1 funciona, R2 falla al buscar, R3 falla al actualizar, R4 cita sin DNI
+# estado:      E1 ASIGNADA, E2 CONFIRMADA
+# fecha:       H1 01/01/2099 09:30, H2 01/01/2000 09:30
+
+dni: D1, D2, D3, D4, D5, D6, D7
+idCita: I1, I2, I3, I4, I5, I6
+repositorio: R1, R2, R3, R4
+estado: E1, E2
+fecha: H1, H2

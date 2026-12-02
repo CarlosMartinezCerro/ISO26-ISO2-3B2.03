@@ -4,9 +4,9 @@
 #
 # Generar:    pict CdU26-MS.pict.txt
 # Comprobar:  pict CdU26-MS.pict.txt /e:CdU26-MS.semilla.txt
-#             La semilla son los 22 casos del apartado 7. Si cubren todos los pares,
+#             La semilla son los 25 casos del apartado 7. Si cubren todos los pares,
 #             PICT no tiene que anadir ningun caso.
 
-otraCita: P1, P2, P3, P4, P5, P6, P7
+otraCita: P1, P2, P3, P4, P5, P6, P7, P8
 idExcluida: X1, X2, X3
 duracion: D1, D2, D3

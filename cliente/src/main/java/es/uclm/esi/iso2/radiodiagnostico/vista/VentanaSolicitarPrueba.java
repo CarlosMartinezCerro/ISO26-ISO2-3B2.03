@@ -36,6 +36,7 @@ public class VentanaSolicitarPrueba extends GridPane implements VistaSolicitarPr
     public void mostrarPruebas(List<String> pruebas) {
         comboPrueba.getItems().setAll(pruebas);
         comboPrueba.getSelectionModel().clearSelection();
+        comboPrueba.setValue(null);
     }
 
     @Override public String obtenerTipoPrueba() { return comboPrueba.getValue(); }

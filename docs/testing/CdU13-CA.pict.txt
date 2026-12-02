@@ -1,0 +1,20 @@
+# CdU13, unidad CA: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU13-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU13-CA.pict.txt
+# Comprobar:  pict CdU13-CA.pict.txt /e:CdU13-CA.semilla.txt
+#             La semilla son los 55 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+fin: E1, E2, E3, E4, E5, E6, E7, E8, E9
+cada: N1, N2, N3, N4, N5, N6
+cliente: C1, C2, C3, C4, C5
+dniPaciente: A1, A2, A3, A4
+dniMedico: M1, M2, M3, M4
+tipoPrueba: T1, T2, T3, T4
+indicacion: I1, I2, I3, I4
+justificacion: J1, J2, J3, J4
+prioridad: P1, P2
+unidad: U1, U2
+fechaInicio: F1, F2

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +33,7 @@ class CitaRepositorioMySqlDisenoCdU26Test {
 
     private static final LocalDateTime FECHA = LocalDateTime.of(2026, 12, 1, 10, 0);
 
+    private Connection connection;
     private PreparedStatement statement;
     private ResultSet resultado;
     private CitaRepositorioMySql repositorio;
@@ -39,7 +41,7 @@ class CitaRepositorioMySqlDisenoCdU26Test {
     @BeforeEach
     void crearRepositorio() throws Exception {
         DataSource dataSource = mock(DataSource.class);
-        Connection connection = mock(Connection.class);
+        connection = mock(Connection.class);
         statement = mock(PreparedStatement.class);
         resultado = mock(ResultSet.class);
         when(dataSource.getConnection()).thenReturn(connection);
@@ -59,6 +61,17 @@ class CitaRepositorioMySqlDisenoCdU26Test {
             when(resultado.getInt(1)).thenReturn(3);
 
             assertTrue(repositorio.existeSolapamiento("SALA-RX-1", FECHA, Duration.ofMinutes(30), "CITA-1"));
+        }
+
+        @Test
+        @DisplayName("QS-EU-05: la consulta no cuenta las citas canceladas (CdU27)")
+        void laConsultaNoCuentaLasCanceladas() throws Exception {
+            when(resultado.next()).thenReturn(true);
+            when(resultado.getInt(1)).thenReturn(0);
+
+            repositorio.existeSolapamiento("SALA-RX-1", FECHA, Duration.ofMinutes(30), "CITA-1");
+
+            verify(connection).prepareStatement(contains("estado <> 'CANCELADA'"));
         }
 
         @Test

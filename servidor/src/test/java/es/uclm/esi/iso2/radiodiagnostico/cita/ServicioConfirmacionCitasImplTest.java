@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class ServicioConfirmacionCitasImplTest {
 
-    private static final LocalDateTime MANANA = LocalDateTime.of(2026, 11, 18, 9, 30);
+    private static final LocalDateTime FECHA_FUTURA = LocalDateTime.of(2099, 11, 18, 9, 30);
 
     private CitaRepositorioEnMemoria citas;
     private ServicioConfirmacionCitasImpl servicio;
@@ -18,7 +18,7 @@ class ServicioConfirmacionCitasImplTest {
     void crearServicio() {
         citas = new CitaRepositorioEnMemoria();
         citas.guardar(new Cita("CITA-SOL-001", "SOL-001", "FICTICIO-001", "Radiografía",
-                MANANA, "SALA-RX-1", EstadoCita.ASIGNADA));
+                FECHA_FUTURA, "SALA-RX-1", EstadoCita.ASIGNADA));
         servicio = new ServicioConfirmacionCitasImpl(citas);
     }
 

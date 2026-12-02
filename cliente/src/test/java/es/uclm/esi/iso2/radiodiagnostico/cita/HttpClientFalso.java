@@ -24,7 +24,7 @@ import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLSession;
 
 /** {@link HttpClient} sin red: guarda las peticiones y responde o falla como se le indique.
- * Copia del de {@code paciente} (CdU22) que acepta también peticiones sin cuerpo (GET). */
+ * Lo usan los tests de citas del cliente (CdU2, CdU26 y CdU27). Acepta también peticiones sin cuerpo (GET). */
 final class HttpClientFalso extends HttpClient {
 
     final List<HttpRequest> peticiones = new ArrayList<>();

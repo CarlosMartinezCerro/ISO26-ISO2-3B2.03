@@ -17,7 +17,7 @@ class ServicioImagenesConsultaTest {
     private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
     private static final String MEDICO = "MED-001";
     private static final String OTRO_MEDICO = "MED-002";
-    private static final String PACIENTE = "FICTICIO-001";
+    private static final String PACIENTE = "12345678Z";
     private static final byte[] CONTENIDO = {1, 2, 3};
 
     private ImagenRepositorioEnMemoria repositorio;
@@ -30,7 +30,7 @@ class ServicioImagenesConsultaTest {
         crearEl(LocalDateTime.of(2026, 9, 10, 9, 0), PACIENTE, MEDICO);
         crearEl(LocalDateTime.of(2026, 11, 2, 9, 0), PACIENTE, MEDICO);
         crearEl(LocalDateTime.of(2026, 10, 5, 9, 0), PACIENTE, OTRO_MEDICO);
-        crearEl(LocalDateTime.of(2026, 10, 1, 9, 0), "FICTICIO-002", MEDICO);
+        crearEl(LocalDateTime.of(2026, 10, 1, 9, 0), "00000000T", MEDICO);
         servicio = new ServicioImagenesImpl(repositorio, new SistemaPacsSimulado());
     }
 
@@ -73,7 +73,7 @@ class ServicioImagenesConsultaTest {
         Imagen imagen = servicio.consultarImagen(MEDICO, "IMG-002");
 
         assertEquals("IMG-002", imagen.id());
-        assertEquals("pacs://radiodiagnostico/FICTICIO-001/IMG-002", imagen.referenciaPacs());
+        assertEquals("pacs://radiodiagnostico/12345678Z/IMG-002", imagen.referenciaPacs());
     }
 
     @Test

@@ -93,6 +93,7 @@ DURACION = 30 min; HORA_APERTURA = 08:00; HORA_CIERRE = 20:00
 ```
 existeSolapamiento(sala, inicio, duracion, idExcluida)
     para cada cita guardada:
+        d6: si la cita está CANCELADA -> no cuenta            (desde la integración del CdU27)
         d1: si cita.id es igual a idExcluida -> no cuenta
         d2: si cita.sala no es sala -> no cuenta
         d3: si cita.fechaHora < inicio + duracion && cita.fechaHora + duracion > inicio -> devolver true
@@ -112,6 +113,7 @@ actualizar(nueva)
 existeSolapamiento(sala, inicio, duracion, idExcluida)
     SELECT COUNT(*) FROM cita
     WHERE sala = ? AND id <> ? AND fecha_hora < (inicio + duracion) AND fecha_hora > (inicio - duracion)
+    (tras las correcciones: NOT (id <=> ?) por PX-6, y AND estado <> 'CANCELADA' desde la integración del CdU27)
     devolver COUNT > 0
     SQLException -> IllegalStateException("No se pudo comprobar la disponibilidad de la sala.")
 
@@ -335,7 +337,7 @@ Cita guardada en todos los casos: `CITA-SOL-001` (solicitud `SOL-001`, paciente 
 | repositorio | falla al guardar | **O9** lanza `IllegalStateException` | CJ |
 | repositorio | falla al comprobar el solape | **O10** lanza `IllegalStateException` | CJ |
 
-E3 y E4 son estados que `EstadoCita` todavía no tiene (los añadirán otros casos de uso): en los tests los simula un doble del enumerado (SU-6). La otra cita es `CITA-SOL-002`, del paciente `FICTICIO-002`, y se coloca respecto a la nueva fecha; si la fecha es null o F18, se coloca el 20/11/2026 a las 12:00.
+E3 y E4 son estados fuera de la lista blanca. Al hacer el diseño `EstadoCita` aún no los tenía; desde la integración de `develop` tiene CANCELADA (CdU27) y REALIZADA (CdU20). En los tests los sigue simulando un doble del enumerado (SU-6). La otra cita es `CITA-SOL-002`, del paciente `FICTICIO-002`, y se coloca respecto a la nueva fecha; si la fecha es null o F18, se coloca el 20/11/2026 a las 12:00.
 
 **Orden de validación.** El enunciado del CdU26 lo fija: motivo; id y fecha presentes; la cita existe; su estado; fecha futura; fecha distinta; horario; sala libre. Si un caso tiene varios valores inválidos, el resultado es el del primero en ese orden. Un fallo del repositorio sale en el punto en que se le llama.
 
@@ -385,6 +387,7 @@ Entradas: una cita ASIGNADA sin historial y otra CONFIRMADA con historial (`Camb
 | | misma sala, −29 min | **P5** | VL |
 | | misma sala, −30 min | **P6** | VL (límite) |
 | | otra sala, misma hora | **P7** | CE |
+| | misma sala, misma hora, CANCELADA (desde la integración del CdU27) | **P8** | CE, CJ |
 | idExcluida (X) | el id de otra cita (`CITA-X`) | **X1** | CE |
 | | el id de la cita guardada (`CITA-2`) | **X2** | CE |
 | | null | **X3** | CE, CJ |
@@ -520,14 +523,14 @@ Las fechas escritas a mano usan el formato del conversor del selector (SU-3). Sa
 | SB | 10 × 3 | 30 (21 posibles: con el texto vacío no se consulta el repositorio) |
 | SC / CC | 2 × 2 cada uno | 4 / 4 |
 | CK | 2 | 2 |
-| MS | 7 × 3 × 3 | 63 |
+| MS | 8 × 3 × 3 | 72 |
 | MA | 2 × 4 | 8 |
 | CR | 8 | 8 |
 | CA | 2 × 5 × 2 | 20 |
 | CQ | 4 × 4 | 16 (7 posibles: con el texto vacío no se llama al cliente) |
 | CH / HB / CU | 3 × 7 / 3 × 7 / 6 × 2 | 21 / 21 / 12 |
 | VA | 2 × 9 × 9 × 4 | 648 |
-| CI / QS / QG / QA / QL / CB / VT / VM / VB / CF / CT | una variable cada uno | 4 / 4 / 3 / 3 / 2 / 2 / 3 / 3 / 3 / 7 / 2 |
+| CI / QS / QG / QA / QL / CB / VT / VM / VB / CF / CT | una variable cada uno | 4 / 5 / 3 / 3 / 2 / 2 / 3 / 3 / 3 / 7 / 2 |
 
 ---
 
@@ -639,6 +642,7 @@ Precondición: el repositorio solo tiene `CITA-2`, colocada según P. Postcondic
 | MS-EU-09 | Sin cita excluida | P2 X3 D1 | true | ✘ |
 | MS-EU-10 | Duración cero | P2 X1 D2 | false | ✘ |
 | MS-EU-11 | Duración de una hora | P4 X1 D3 | true | ✘ |
+| MS-EU-12 | La única cita de la sala está cancelada | P8 X1 D1 | false | ✘ |
 
 
 ### 6.5 Unidades con una sola variable o sin combinaciones
@@ -657,6 +661,7 @@ Con una variable, each use es el conjunto completo de valores y no hay pares.
 | QS-EU-02 | Una fila en el intervalo | igual; COUNT 1 | true | ✔ `CitaRepositorioMySqlCdU26Test.buscaSolapesEnLaSalaSinContarLaPropiaCita` |
 | QS-EU-03 | Varias filas | igual; COUNT 3 | true | ✘ |
 | QS-EU-04 | La base de datos falla | igual; `SQLException` | ISE con mensaje sin detalles | ✔ `CitaRepositorioMySqlCdU26Test.falloAlBuscarSolapesNoMuestraElErrorSql` |
+| QS-EU-05 | La consulta no cuenta las citas canceladas (desde la integración del CdU27) | igual; COUNT 0 | la consulta lleva `estado <> 'CANCELADA'` | ✘ |
 | QG-EU-01 | Guardar sin historial | cita (null, 0) | parámetro 8 null, 9 = 0 | ✘ |
 | QG-EU-02 | Guardar con historial | cita (`Avería del equipo`, 2) | parámetro 8 el motivo, 9 = 2 | ✔ `CitaRepositorioMySqlCdU26Test.guardarInsertaElHistorial` |
 | QG-EU-03 | La base de datos falla al guardar | cita con historial; `SQLException` | ISE | ✘ |
@@ -1031,7 +1036,7 @@ Orden: C (5), V (2) y R (2). Salen **10 casos**, el mínimo, para **24 pares**. 
 
 ### 7.4 MS
 
-Orden: P (7), X (3) y D (3). Salen **22 casos** (el mínimo es 21) para **51 pares**, frente a 63.
+Orden: P (7), X (3) y D (3). Salen **22 casos** (el mínimo es 21) para **51 pares**, frente a 63. Al integrar el CdU27 se añadió P8; sus pares con X y con D se cubren con tres casos nuevos (MS-PW-23 a 25), por crecimiento vertical, como en IPO. En total, **25 casos** (el mínimo es 24) para **57 pares**, frente a 72.
 
 | Id | P | X | D | Resultado esperado | Test actual |
 |---|---|---|---|---|---|
@@ -1057,6 +1062,9 @@ Orden: P (7), X (3) y D (3). Salen **22 casos** (el mínimo es 21) para **51 par
 | MS-PW-20 | P7 | X2 | D2 | false | ✘ |
 | MS-PW-21 | P7 | X3 | D3 | false | ✘ |
 | MS-PW-22 | P2 | X1 | D3 | true | ✘ |
+| MS-PW-23 | P8 | X1 | D1 | false | = MS-EU-12 |
+| MS-PW-24 | P8 | X2 | D2 | false | ✘ |
+| MS-PW-25 | P8 | X3 | D3 | false | ✘ |
 
 
 ### 7.5 Comprobación con PICT
@@ -1280,6 +1288,7 @@ Nueve casos es el mínimo: las ocho decisiones acaban en excepción, así que ca
 | MS-DC-02 | d1 true | P2 X2 D1 | false | = MS-EU-08 (✔) |
 | MS-DC-03 | d2 false | P7 X1 D1 | false | = MS-EU-07 (✔) |
 | MS-DC-04 | d3 false | P4 X1 D1 | false | = MS-EU-04 (✔) |
+| MS-DC-05 | d6 true: la cita está cancelada | P8 X1 D1 | false | = MS-EU-12 |
 | MA-DC-01 | d4 true y d5 true | H2 V1 | guarda `Cambio anterior` y 2 | = MA-PW-05 (◐) |
 | MA-DC-02 | d5 false | H2 V2 | guarda `Nuevo motivo` y 3 | = MA-PW-06 |
 | MA-DC-03 | d4 false | se actualiza una cita que no está | el repositorio no cambia | = MA-EU-09 |
@@ -1428,9 +1437,9 @@ La fila de A false no es posible: el texto del editor nunca es null (apartado 2)
 | SB | 30 (21 posibles) | 10 | 30 | 4 | 3 |
 | SC | 4, más el constructor de uno | 5 | 4 | — | — |
 | CI | 4 | 4 | — | — | — |
-| MS | 63 | 11 | 22 | 4 | 3 |
+| MS | 72 | 12 | 25 | 5 | 3 |
 | MA | 8, más una cita que no está | 5 | 8 | 3 | — |
-| QS / QG / QA / QL | 4 / 3 / 3 / 2 | 4 / 3 / 3 / 2 | — | — | — |
+| QS / QG / QA / QL | 5 / 3 / 3 / 2 | 5 / 3 / 3 / 2 | — | — | — |
 | CR / CB / CK | 8 / 2 / 2 | 8 / 2 / 2 | — | — | — |
 | CA | 20 | 7 | 10 | 3 | — |
 | CQ | 16 (7 posibles) | 7 | 16 | 3 | 3 |
@@ -1439,17 +1448,17 @@ La fila de A false no es posible: el texto del editor nunca es null (apartado 2)
 | VA | 648 | 17 | 81 | 3 | 6 (2 decisiones) |
 | VT / VM / VB | 3 / 3 / 3 | 3 / 3 / 3 | — | — | — |
 | CF / CT | 7 / 2 | 7 / 2 | — | 2 / 2 | 3 / — |
-| **Total** | | **172** | **415** | **35** | **24** |
+| **Total** | | **174** | **418** | **36** | **24** |
 
-En las unidades de dos variables, los casos each use son un subconjunto de los pairwise. El documento tiene **594 identificadores**:
+En las unidades de dos variables, los casos each use son un subconjunto de los pairwise. El documento tiene **600 identificadores**:
 
 | Situación | Casos |
 |---|---|
 | ✔ Ya cubiertos por los tests actuales | 68 |
 | ◐ Cubiertos en parte | 13 |
-| = Repiten las entradas de otro caso | 86 |
-| ✘ Sin cubrir | 427 |
-| **Por implementar (◐ y ✘)** | **440** (431 en la fase 2 y los 9 de CF y CT, añadidos tras corregir PX-1) |
+| = Repiten las entradas de otro caso | 88 |
+| ✘ Sin cubrir | 431 |
+| **Por implementar (◐ y ✘)** | **444** (431 en la fase 2, los 9 de CF y CT, añadidos tras corregir PX-1, y 4 al integrar el CdU27) |
 
 Hay 66 casos marcados con ⚠ sin contar los repetidos: 58 del diseño, 7 de PX-8, que apareció al ejecutar, y CF-EU-07.
 
@@ -1457,7 +1466,7 @@ Hay 66 casos marcados con ⚠ sin contar los repetidos: 58 del diseño, 7 de PX-
 
 - **Each use:** todos los valores del apartado 4 aparecen al menos una vez, y los inválidos van solos. Solo queda por probar lo excluido en el apartado 2.
 - **Pairwise:** todos los pares posibles. En SR son 920 pares en 186 casos, frente a 77.760 del producto cartesiano; en VA, 197 pares en 81 casos, frente a 648.
-- **Decisiones:** las 25 decisiones de las unidades incluidas dan true y false, con 35 casos (8 decisiones en SR, 3 en SB, 3 en MS, 2 en MA, 2 en CA, 2 en CQ, 1 en HB, 2 en VA y 1 en CF y otra en CT).
+- **Decisiones:** las 26 decisiones de las unidades incluidas dan true y false, con 36 casos (8 decisiones en SR, 3 en SB, 4 en MS, 2 en MA, 2 en CA, 2 en CQ, 1 en HB, 2 en VA y 1 en CF y otra en CT).
 - **MC/DC:** las 8 decisiones compuestas, con `n + 1` casos cada una, salvo la fila imposible de 9.7. En las decisiones de una sola condición, la cobertura de decisiones ya equivale a MC/DC.
 - **Salidas:** cada tipo de salida y cada excepción tiene al menos un caso.
 
@@ -1466,7 +1475,7 @@ Hay 66 casos marcados con ⚠ sin contar los repetidos: 58 del diseño, 7 de PX-
 - **Orden de validación fijado.** El enunciado del CdU26 fija el orden de las comprobaciones, así que, a diferencia del CdU22, el oráculo de pairwise con varios inválidos es exacto. A cambio, pairwise detecta mal los fallos de validación: de los 186 casos de SR solo 6 llegan a reprogramar, porque casi todos tienen algún valor inválido que se comprueba antes. Por eso each use prueba cada valor inválido solo.
 - **Reloj inyectado.** Permite fijar «ahora» en H y probar H − 1 min, H y H + 1 min sin depender del día en que se ejecute.
 - **Constantes en `Cita` (D-011).** Los límites del horario y del solape salen de `Cita.DURACION`, `HORA_APERTURA` y `HORA_CIERRE`. Si el CdU33 los cambia, cambian los valores de F10 a F16 y de O3 a O6, no los casos.
-- **Lista blanca de estados.** Como `EstadoCita` aún no tiene estados no reprogramables, E3 y E4 necesitan un doble del enumerado (SU-6).
+- **Lista blanca de estados.** Al hacer el diseño `EstadoCita` aún no tenía estados no reprogramables, así que E3 y E4 se simularon con un doble del enumerado (SU-6). Desde la integración de `develop` ya tiene CANCELADA y REALIZADA.
 - **`trim()` e `isBlank()`.** No consideran espacio lo mismo: `trim()` quita también los caracteres de control. De ahí sale PX-2, igual que PF-2 en el CdU22 y PX-2 en el CdU13.
 - **Validación repartida.** La fecha se interpreta en la vista y se valida en el servidor. Las fechas imposibles (PX-1) solo se pueden detectar probando la vista.
 - **Repositorio con dos implementaciones.** La de memoria y la de MySQL deben comportarse igual, pero la consulta SQL no se ejecuta en un test unitario. Por eso PX-6 se ha encontrado leyendo el código y no tiene caso.
@@ -1488,7 +1497,8 @@ El contrato (Javadoc de las interfaces), el enunciado del CdU26 y RF-18 no fijan
 | SU-3 | En qué formato se escribe la fecha a mano | El del conversor del selector, que depende del idioma del sistema | Las fechas de W2 y W4 a W9 se escriben en ese formato. Para que los tests no dependan del equipo, se fijará el idioma en la fase 2 | Aceptada |
 | SU-4 | Duración de la cita y horario | 30 minutos; de 08:00 a 20:00 | D-011. Cambiarán con el CdU33 | Acordada |
 | SU-5 | Si `actualizar` puede bajar el contador | No: se guarda el mayor (MA-PW-07) | `actualizar` no puede borrar el historial, porque el CdU2 confirma con una cita sin historial | Aceptada |
-| SU-6 | Qué estados no se pueden reprogramar | Cualquiera fuera de ASIGNADA y CONFIRMADA | D-012. `EstadoCita` aún no tiene CANCELADA ni REALIZADA: un doble del enumerado los simula | Acordada |
+| SU-6 | Qué estados no se pueden reprogramar | Cualquiera fuera de ASIGNADA y CONFIRMADA | D-012. Al hacer el diseño `EstadoCita` no tenía CANCELADA ni REALIZADA; desde la integración de `develop` las tiene (CdU27 y CdU20), y las dos quedan fuera de la lista blanca. E3 y E4 siguen simulándose con un doble del enumerado: así representan cualquier estado fuera de la lista, también los que se añadan | Acordada |
+| SU-7 | En qué orden se registran las rutas | `RutasReprogramacionCitas` se registra en `Servidor` **antes** que `RutasRealizacionPrueba` | El CdU20 registra `GET /citas/{idCita}`, que también encaja con `GET /citas/busqueda`, y Javalin usa la primera ruta registrada que encaja. Con el orden contrario, la búsqueda del CdU26 responde 404 («No existe la cita indicada»). Se comprobó arrancando el servidor con los dos órdenes. No lo cubre ningún test unitario | Acordada |
 
 ---
 
@@ -1656,3 +1666,12 @@ En d1 y d7 los casos de MC/DC de 9.1 y 9.2 siguen valiendo, con las mismas filas
 Lo que falta en `CitaRepositorioEnMemoria` y `CitaRepositorioMySql` es lo mismo que en la primera ejecución. En `VentanaReprogramarCita` solo faltan los diálogos (9 líneas) y la rama `texto != null` false, que es la fila imposible de 9.7.
 
 Módulo completo, con el código de todos los casos de uso: servidor, 84,1 % de LINE y 74,1 % de BRANCH; cliente, 75,4 % y 83,6 %. Las reglas del `pom.xml` se cumplen.
+
+### Tras integrar `develop` (CdU20 y CdU27)
+
+- `EstadoCita` tiene ya REALIZADA y CANCELADA, y las dos quedan fuera de la lista blanca (SU-6).
+- `existeSolapamiento` no cuenta las citas CANCELADAS, en memoria y en MySQL, como `existeCitaEn` del CdU27. Se añadieron P8 (MS-EU-12, MS-PW-23 a 25 y MS-DC-05) y QS-EU-05.
+- `registrarRealizacion` (CdU20) conserva el historial de reprogramaciones en el repositorio en memoria; el de MySQL solo cambia el estado.
+- `RutasReprogramacionCitas` debe registrarse antes que `RutasRealizacionPrueba` (SU-7).
+
+`mvn verify` termina en **BUILD SUCCESS**: servidor, 2.250 tests (16 omitidos); cliente, 1.664 (0 omitidos). Las cifras incluyen los casos de uso de `develop`.

@@ -4,33 +4,45 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioReprogramacionCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudSeguimiento;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultaSeguimientos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConsultaSeguimientos;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioHistorialPruebasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioImagenesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInforme;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInformeImpl;
@@ -42,6 +54,8 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioConsultaSeguimientoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.sistemasexternos.HistorialClinicoSimulado;
@@ -79,29 +93,32 @@ public final class Servidor {
     }
 
     public static void main(String[] args) {
+        ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos();
+
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
+        // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
+        ImagenRepositorio imagenes = repositorioImagenes();
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(repositorioPacientes()))),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
-                                repositorioImagenes(),
+                                imagenes,
                                 new SistemaPacsSimulado()))),
 
                 new RutasInforme(new ControladorInforme(
                         new ServicioInformeImpl(
                                 new HistorialClinicoSimulado()))),
 
-                new RutasSolicitudSeguimiento(new ControladorSolicitudSeguimiento(
-                        new ServicioSolicitudSeguimientoImpl(
-                                new SolicitudSeguimientoRepositorioEnMemoria(),
-                                new CatalogoTiposPruebaSimulado(),
-                                new RegistroMedicosSimulado()))),
-          
+                new RutasSolicitudSeguimiento(new ControladorSolicitudSeguimiento(seguimientos)),
+
+                new RutasConsultaSeguimientos(new ControladorConsultaSeguimientos(
+                        new ServicioConsultaSeguimientoImpl(seguimientos))),
+
                 new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
 
                 new RutasConfirmacionCitas(new ControladorConfirmacionCitas(
@@ -109,10 +126,30 @@ public final class Servidor {
 
                 new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
                         new ServicioReprogramacionCitasImpl(citas))),
+                // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
+                new RutasCancelacionCitas(new ControladorCancelacionCitas(
+                        new ServicioCancelacionCitasImpl(citas, solicitudes,
+                                new CancelacionRepositorioEnMemoria()))),
+                new RutasRealizacionPrueba(new ControladorRealizacionPrueba(
+                        new ServicioRealizacionPruebaImpl(citas))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
-                        new ServicioSolicitudesImpl(solicitudes)))
+                        new ServicioSolicitudesImpl(solicitudes))),
+
+                new RutasHistorialPruebas(new ControladorHistorialPruebas(
+                        new ServicioHistorialPruebasImpl(imagenes, solicitudes)))
         ).start(puerto());
+    }
+
+    /**
+     * Servicio de seguimientos del CdU13. El CdU11 consulta esta misma instancia: si cada caso de
+     * uso creara la suya, las solicitudes registradas no aparecerían en la consulta.
+     */
+    private static ServicioSolicitudSeguimiento servicioSeguimientos() {
+        return new ServicioSolicitudSeguimientoImpl(
+                new SolicitudSeguimientoRepositorioEnMemoria(),
+                new CatalogoTiposPruebaSimulado(),
+                new RegistroMedicosSimulado());
     }
 
     /**

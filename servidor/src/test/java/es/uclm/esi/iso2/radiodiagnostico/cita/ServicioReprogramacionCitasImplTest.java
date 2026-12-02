@@ -69,7 +69,9 @@ class ServicioReprogramacionCitasImplTest {
     void confirmarLaNuevaFechaConElCdU2NoPierdeElHistorial() {
         servicio.reprogramar(ID, NUEVA_FECHA, MOTIVO);
 
-        new ServicioConfirmacionCitasImpl(citas).confirmarCita(ID, "FICTICIO-001");
+        // Mismo reloj fijo que el resto de la clase: el CdU2 rechaza las citas que ya han pasado.
+        new ServicioConfirmacionCitasImpl(citas, Clock.fixed(AHORA.atZone(ZONA).toInstant(), ZONA))
+                .confirmarCita(ID, "FICTICIO-001");
 
         assertEquals(new Cita(ID, "SOL-" + ID, "FICTICIO-001", "Radiografía", NUEVA_FECHA, "SALA-RX-1",
                 EstadoCita.CONFIRMADA, MOTIVO, 1), guardada());

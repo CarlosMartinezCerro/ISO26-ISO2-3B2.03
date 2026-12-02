@@ -98,7 +98,10 @@ final class CasoReprogramacion {
         return f <= 15 ? FECHA[f] : DIA_20_A_LAS_12;
     }
 
-    /** E1 y E2 son los de la lista blanca; E3 y E4, estados que {@link EstadoCita} aún no tiene. */
+    /**
+     * E1 y E2 son los de la lista blanca. E3 y E4 son estados fuera de ella: un doble del enumerado
+     * representa cualquiera, también los que se añadan (SU-6).
+     */
     private static EstadoCita estado(int indice) {
         return switch (indice) {
             case 0 -> EstadoCita.ASIGNADA;

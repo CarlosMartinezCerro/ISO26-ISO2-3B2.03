@@ -1,0 +1,14 @@
+caseId,campo,valor,esperado
+CI-L01,dni,NULL,DNI
+CI-L02,dni,EMPTY,DNI
+CI-L03,dni,SPACE,DNI
+CI-L04,especialidad,NULL,DATOS
+CI-L05,especialidad,EMPTY,DATOS
+CI-L06,especialidad,SPACE,DATOS
+CI-L07,consulta,NULL,DATOS
+CI-L08,consulta,EMPTY,DATOS
+CI-L09,consulta,SPACE,DATOS
+CI-L10,diagnostico,NULL,DATOS
+CI-L11,diagnostico,EMPTY,DATOS
+CI-L12,diagnostico,SPACE,DATOS
+CI-L13,fecha,NULL,DATOS
