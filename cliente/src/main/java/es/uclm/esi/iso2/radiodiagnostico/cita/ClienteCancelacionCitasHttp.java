@@ -40,6 +40,11 @@ public class ClienteCancelacionCitasHttp implements ClienteCancelacionCitas {
 
     @Override
     public ResultadoCancelacion cancelarCita(DatosCancelacionCita datos) {
+        // PF-2: sin datos o sin código no hay petición que hacer; es un error de quien llama,
+        // no de comunicación con el servidor.
+        if (datos == null || datos.idCita() == null) {
+            throw new IllegalArgumentException("Faltan los datos de la cancelación (código de la cita).");
+        }
         try {
             HttpRequest peticion = HttpRequest.newBuilder(URI.create(urlServidor + ruta(datos.idCita())))
                     .timeout(TIEMPO_MAXIMO)

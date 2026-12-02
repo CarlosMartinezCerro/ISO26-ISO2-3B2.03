@@ -36,7 +36,9 @@ public class ControladorCancelacionCitas {
         } catch (DatosCancelacionInvalidosException | CitaNoEncontradaException
                  | CitaNoCancelableException e) {
             return new ResultadoCancelacion(false, e.getMessage());
-        } catch (IllegalStateException e) {
+        } catch (RuntimeException e) {
+            // PF-3: cualquier otro fallo (base de datos, repositorio...) se responde con un mensaje
+            // genérico, en vez de un error 500 sin cuerpo que el cliente no sabe leer.
             return new ResultadoCancelacion(false, ERROR_INTERNO);
         }
     }

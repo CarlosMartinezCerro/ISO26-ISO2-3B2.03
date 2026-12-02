@@ -14,6 +14,7 @@ public interface ServicioCancelacionCitas {
      *         o el motivo supera {@link #LONGITUD_MAXIMA_MOTIVO} caracteres
      * @throws CitaNoEncontradaException si la cita no existe
      * @throws CitaNoCancelableException si la cita ya está cancelada o ya ha pasado
+     * @throws IllegalStateException si falla un repositorio; en ese caso no se cambia nada
      */
     Cancelacion cancelarCita(String idCita, String motivo);
 }

@@ -55,8 +55,9 @@ public class ServicioCancelacionCitasImpl implements ServicioCancelacionCitas {
                 cita.tipoPrueba(), cita.fechaHora(), cita.sala(), EstadoCita.CANCELADA);
         Optional<SolicitudPrueba> solicitud = solicitudes.buscarPorId(cita.idSolicitud());
 
-        // O se cancelan la cita y la solicitud, o ninguna: si falla guardar la solicitud,
-        // la cita vuelve a su estado anterior (igual que en el CdU25).
+        // O se guarda todo (cita, solicitud y registro de la cancelación) o nada: si falla un paso,
+        // se deshacen los anteriores (igual que en el CdU25).
+        Cancelacion cancelacion = new Cancelacion(cancelada, motivoLimpio, ahora);
         citas.actualizar(cancelada);
         try {
             solicitud.ifPresent(s -> solicitudes.guardar(s.conEstado(EstadoSolicitud.CANCELADA)));
@@ -64,9 +65,14 @@ public class ServicioCancelacionCitasImpl implements ServicioCancelacionCitas {
             citas.actualizar(cita);
             throw e;
         }
-
-        Cancelacion cancelacion = new Cancelacion(cancelada, motivoLimpio, ahora);
-        cancelaciones.guardar(cancelacion);
+        try {
+            cancelaciones.guardar(cancelacion);
+        } catch (RuntimeException e) {
+            // PF-1: sin registro de la cancelación, la cita y la solicitud vuelven a como estaban.
+            solicitud.ifPresent(solicitudes::guardar);
+            citas.actualizar(cita);
+            throw e;
+        }
         return cancelacion;
     }
 
