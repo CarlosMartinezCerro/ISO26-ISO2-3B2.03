@@ -1,0 +1,113 @@
+@startuml CdU5-diseno
+' Modelo de diseño del CdU5 · Notificar
+title CdU5 · Notificar — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaNotificar {
+      +obtenerDatos() : DatosNotificacion
+      +obtenerDniPaciente() : String
+      +mostrarHistorial(List<NotificacionEnviada>, String)
+      +mostrarExito(String)
+      +mostrarError(String)
+      +limpiarMensaje()
+    }
+    class VentanaNotificar {
+      +alPulsarEnviar(Runnable)
+      +alPulsarHistorial(Runnable)
+      ~descripcion(String) : String
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorNotificar {
+      +notificar()
+      +verHistorial()
+    }
+    class ControladorNotificarImpl
+  }
+  package "notificacion" as cn {
+    interface ClienteNotificaciones {
+      +notificar(DatosNotificacion) : ResultadoNotificacion
+      +historialPaciente(String) : RespuestaListadoNotificaciones
+    }
+    class ClienteNotificacionesHttp {
+      -urlServidor : String
+      -peticionA(String) : HttpRequest.Builder
+      -enviar(HttpRequest, Class<T>) : T
+    }
+    class "DatosNotificacion" as DNc <<record>>
+    class "NotificacionEnviada" as NE <<record>>
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasNotificaciones {
+      +registrar(Javalin)
+    }
+    class ControladorNotificaciones {
+      +notificar(DatosNotificacion) : ResultadoNotificacion
+      +historialPaciente(String) : RespuestaListadoNotificaciones
+    }
+  }
+  package "notificacion" as sn {
+    interface ServicioNotificaciones {
+      +notificar(DatosNotificacion, TipoNotificacion) : Notificacion
+      +historialPaciente(String) : List<Notificacion>
+    }
+    class ServicioNotificacionesImpl {
+      MAXIMO_ASUNTO = 100
+      MAXIMO_MENSAJE = 500
+      -reloj : Clock
+    }
+    interface NotificacionRepositorio {
+      +guardar(Notificacion)
+      +buscarPorPaciente(String) : List<Notificacion>
+      +contar() : int
+    }
+    class NotificacionRepositorioEnMemoria
+    class NotificacionRepositorioMySql
+    interface PasarelaNotificaciones {
+      +enviar(Notificacion)
+    }
+    class PasarelaNotificacionesSimulada
+    class "Notificacion" as N <<record>>
+    enum CanalNotificacion {
+      SMS
+      APLICACION
+    }
+    enum TipoNotificacion {
+      GENERAL
+      CITA
+      INFORME
+    }
+  }
+  package "paciente" as sp {
+    interface PacienteRepositorio
+  }
+}
+
+VentanaNotificar ..|> VistaNotificar
+ControladorNotificarImpl ..|> ControladorNotificar
+ControladorNotificarImpl --> VistaNotificar
+ControladorNotificarImpl --> ClienteNotificaciones
+ClienteNotificacionesHttp ..|> ClienteNotificaciones
+ClienteNotificacionesHttp ..> RutasNotificaciones : HTTP + JSON (D-009)
+RutasNotificaciones --> ControladorNotificaciones
+ControladorNotificaciones --> ServicioNotificaciones
+ServicioNotificacionesImpl ..|> ServicioNotificaciones
+ServicioNotificacionesImpl --> PacienteRepositorio
+ServicioNotificacionesImpl --> NotificacionRepositorio
+ServicioNotificacionesImpl --> PasarelaNotificaciones
+NotificacionRepositorioEnMemoria ..|> NotificacionRepositorio
+NotificacionRepositorioMySql ..|> NotificacionRepositorio
+PasarelaNotificacionesSimulada ..|> PasarelaNotificaciones
+NotificacionRepositorio ..> N
+N --> CanalNotificacion
+N --> TipoNotificacion
+@enduml
