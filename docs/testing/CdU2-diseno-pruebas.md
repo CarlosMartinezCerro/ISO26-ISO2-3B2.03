@@ -181,7 +181,7 @@ En todas las salidas salvo `OK`, el repositorio queda como estaba (PC2).
 | MB | id | **Z1** `CITA-SOL-001`; **Z2** `CITA-SOL-999`; **Z3** null | CE, CJ |
 | MA | cita | **U1** `CITA-SOL-001` en `CONFIRMADA`; **U2** `CITA-SOL-999`; **U3** null | CE, CJ |
 | YB | id | **Q1** `CITA-SOL-001`; **Q2** null | CE, CJ |
-| YB | base de datos | **G1** fila en `ASIGNADA`; **G2** fila en `CONFIRMADA`; **G3** sin filas; **G4** `SQLException`; **G5** fila con un estado desconocido (`CANCELADA`) ⚠ PF-11 | CE, CJ |
+| YB | base de datos | **G1** fila en `ASIGNADA`; **G2** fila en `CONFIRMADA`; **G3** sin filas; **G4** `SQLException`; **G5** fila con un estado desconocido (`ANULADA`) ⚠ PF-11 | CE, CJ |
 | YA | cita | **U1** completa en `CONFIRMADA`; **U3** null | CE, CJ |
 | YA | base de datos | **B1** actualiza 1 fila; **B2** actualiza 0 filas; **B3** `SQLException` | CE, VL, CJ |
 

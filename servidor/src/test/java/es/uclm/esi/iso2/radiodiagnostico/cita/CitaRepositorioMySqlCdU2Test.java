@@ -79,7 +79,7 @@ class CitaRepositorioMySqlCdU2Test {
         @Test
         @DisplayName("YB-PW-05 · Posible fallo PF-11: estado desconocido en la base de datos")
         void posibleFalloPf11EachUse() throws SQLException {
-            prepararFila("CANCELADA");
+            prepararFila("ANULADA");
 
             assertThrows(IllegalStateException.class, () -> repositorio.buscarPorId("CITA-SOL-001"));
         }
@@ -162,7 +162,7 @@ class CitaRepositorioMySqlCdU2Test {
         @Test
         @DisplayName("YB-PW-10 · Posible fallo PF-11: id null y estado desconocido")
         void posibleFalloPf11Pairwise() throws SQLException {
-            prepararFila("CANCELADA");
+            prepararFila("ANULADA");
 
             assertThrows(IllegalStateException.class, () -> repositorio.buscarPorId(null));
         }

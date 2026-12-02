@@ -16,6 +16,7 @@ public interface CitaRepositorio {
     /** Sustituye la cita con el mismo id por la versión recibida. */
     void actualizar(Cita cita);
 
+    /** Indica si la sala está ocupada a esa hora. Las citas canceladas (CdU27) no la ocupan. */
     boolean existeCitaEn(String sala, LocalDateTime fechaHora);
 
     List<Cita> buscarPorDniPaciente(String dniPaciente);
