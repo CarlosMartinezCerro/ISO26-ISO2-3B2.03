@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioReprogramacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
@@ -22,6 +23,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
@@ -33,6 +35,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultaSeguimientos;
@@ -130,6 +133,8 @@ public final class Servidor {
                 new RutasConfirmacionCitas(new ControladorConfirmacionCitas(
                         new ServicioConfirmacionCitasImpl(citas))),
 
+                new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
+                        new ServicioReprogramacionCitasImpl(citas))),
                 // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
                 new RutasCancelacionCitas(new ControladorCancelacionCitas(
                         new ServicioCancelacionCitasImpl(citas, solicitudes,

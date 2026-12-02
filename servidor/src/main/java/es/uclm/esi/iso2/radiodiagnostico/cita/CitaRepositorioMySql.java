@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,20 +18,23 @@ public class CitaRepositorioMySql implements CitaRepositorio {
 
     private static final String INSERTAR_CITA = """
             INSERT INTO cita (id, id_solicitud, dni_paciente, tipo_prueba,
-                              fecha_hora, sala, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+                              fecha_hora, sala, estado,
+                              motivo_cambio, num_reprogramaciones)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private static final String BUSCAR_POR_SOLICITUD = """
             SELECT id, id_solicitud, dni_paciente, tipo_prueba,
-                   fecha_hora, sala, estado
+                   fecha_hora, sala, estado,
+                   motivo_cambio, num_reprogramaciones
             FROM cita
             WHERE id_solicitud = ?
             """;
 
     private static final String BUSCAR_POR_DNI = """
             SELECT id, id_solicitud, dni_paciente, tipo_prueba,
-                   fecha_hora, sala, estado
+                   fecha_hora, sala, estado,
+                   motivo_cambio, num_reprogramaciones
             FROM cita
             WHERE dni_paciente = ?
             ORDER BY fecha_hora
@@ -38,7 +42,8 @@ public class CitaRepositorioMySql implements CitaRepositorio {
 
     private static final String BUSCAR_POR_ID = """
             SELECT id, id_solicitud, dni_paciente, tipo_prueba,
-                   fecha_hora, sala, estado
+                   fecha_hora, sala, estado,
+                   motivo_cambio, num_reprogramaciones
             FROM cita
             WHERE id = ?
             """;
@@ -46,7 +51,9 @@ public class CitaRepositorioMySql implements CitaRepositorio {
     private static final String ACTUALIZAR_CITA = """
             UPDATE cita
             SET id_solicitud = ?, dni_paciente = ?, tipo_prueba = ?,
-                fecha_hora = ?, sala = ?, estado = ?
+                fecha_hora = ?, sala = ?, estado = ?,
+                motivo_cambio = COALESCE(?, motivo_cambio),
+                num_reprogramaciones = GREATEST(num_reprogramaciones, ?)
             WHERE id = ?
             """;
 
@@ -70,6 +77,16 @@ public class CitaRepositorioMySql implements CitaRepositorio {
             SELECT COUNT(*)
             FROM cita
             WHERE sala = ? AND fecha_hora = ? AND estado <> 'CANCELADA'
+            """;
+
+    // `<=>` es la igualdad de MySQL que admite null: con un id excluido null no se excluye ninguna
+    // cita, como en el repositorio en memoria. Con `id <> NULL` no se contaría ninguna (PX-6).
+    // Las citas canceladas (CdU27) no ocupan la sala, como en EXISTE_CITA.
+    private static final String EXISTE_SOLAPAMIENTO = """
+            SELECT COUNT(*)
+            FROM cita
+            WHERE sala = ? AND NOT (id <=> ?) AND fecha_hora < ? AND fecha_hora > ?
+              AND estado <> 'CANCELADA'
             """;
 
     private final DataSource dataSource;
@@ -96,6 +113,8 @@ public class CitaRepositorioMySql implements CitaRepositorio {
             statement.setTimestamp(5, Timestamp.valueOf(cita.fechaHora()));
             statement.setString(6, cita.sala());
             statement.setString(7, cita.estado().name());
+            statement.setString(8, cita.motivoCambio());
+            statement.setInt(9, cita.numReprogramaciones());
 
             statement.executeUpdate();
 
@@ -179,7 +198,9 @@ public class CitaRepositorioMySql implements CitaRepositorio {
             statement.setTimestamp(4, Timestamp.valueOf(cita.fechaHora()));
             statement.setString(5, cita.sala());
             statement.setString(6, cita.estado().name());
-            statement.setString(7, cita.id());
+            statement.setString(7, cita.motivoCambio());
+            statement.setInt(8, cita.numReprogramaciones());
+            statement.setString(9, cita.id());
 
             statement.executeUpdate();
 
@@ -269,6 +290,29 @@ public class CitaRepositorioMySql implements CitaRepositorio {
         }
     }
 
+    @Override
+    public boolean existeSolapamiento(String sala, LocalDateTime inicio, Duration duracion,
+                                      String idCitaExcluida) {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(EXISTE_SOLAPAMIENTO)) {
+
+            // Como todas duran lo mismo, otra cita se solapa si empieza
+            // entre inicio - duracion e inicio + duracion (sin incluir los extremos).
+            statement.setString(1, sala);
+            statement.setString(2, idCitaExcluida);
+            statement.setTimestamp(3, Timestamp.valueOf(inicio.plus(duracion)));
+            statement.setTimestamp(4, Timestamp.valueOf(inicio.minus(duracion)));
+
+            try (ResultSet resultado = statement.executeQuery()) {
+                resultado.next();
+                return resultado.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo comprobar la disponibilidad de la sala.", e);
+        }
+    }
+
     private Cita convertirCita(ResultSet resultado) throws SQLException {
         return new Cita(
                 resultado.getString("id"),
@@ -277,7 +321,9 @@ public class CitaRepositorioMySql implements CitaRepositorio {
                 resultado.getString("tipo_prueba"),
                 resultado.getTimestamp("fecha_hora").toLocalDateTime(),
                 resultado.getString("sala"),
-                convertirEstado(resultado.getString("estado")));
+                convertirEstado(resultado.getString("estado")),
+                resultado.getString("motivo_cambio"),
+                resultado.getInt("num_reprogramaciones"));
     }
 
     /** Un estado que no conoce el enum es un dato corrupto de la base de datos (PF-11). */

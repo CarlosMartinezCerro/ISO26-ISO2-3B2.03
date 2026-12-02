@@ -97,7 +97,8 @@ class CitaRepositorioMySqlCdU2Test {
             verify(sentencia).setTimestamp(4, Timestamp.valueOf(FECHA));
             verify(sentencia).setString(5, "SALA-RX-1");
             verify(sentencia).setString(6, "CONFIRMADA");
-            verify(sentencia).setString(7, "CITA-SOL-001");
+            // CdU26: las posiciones 7 y 8 son el motivo y el contador; el id pasa a la 9.
+            verify(sentencia).setString(9, "CITA-SOL-001");
             verify(sentencia).executeUpdate();
         }
 

@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS solicitud (
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
 );
 
+-- CdU26 Reprogramar cita: si la tabla cita ya estaba creada, hay que añadirle las columnas a mano:
+-- ALTER TABLE cita
+--     ADD COLUMN motivo_cambio TEXT,
+--     ADD COLUMN num_reprogramaciones INT NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS cita (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
     id_solicitud VARCHAR(255) NOT NULL UNIQUE,
@@ -25,6 +29,8 @@ CREATE TABLE IF NOT EXISTS cita (
     fecha_hora DATETIME NOT NULL,
     sala VARCHAR(255) NOT NULL,
     estado VARCHAR(50) NOT NULL,
+    motivo_cambio TEXT,
+    num_reprogramaciones INT NOT NULL DEFAULT 0,
 
     CONSTRAINT fk_cita_paciente
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
