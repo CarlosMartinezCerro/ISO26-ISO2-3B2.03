@@ -32,7 +32,7 @@ public class CitaRepositorioMySql implements CitaRepositorio {
             SELECT id, id_solicitud, dni_paciente, tipo_prueba,
                    fecha_hora, sala, estado
             FROM cita
-            WHERE dni_paciente = ?
+            WHERE UPPER(dni_paciente) = UPPER(?)
             ORDER BY fecha_hora
             """;
 

@@ -7,10 +7,12 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 
@@ -52,8 +54,18 @@ public class ClienteCitasHttp implements ClienteCitas {
     /** CU1 · Consultar citas. */
     @Override
     public List<CitaPaciente> consultarCitas() {
+        return consultarCitas(null);
+    }
+
+    @Override
+    public List<CitaPaciente> consultarCitas(String dniPaciente) {
         try {
-            URI uri = URI.create(urlServidor + RUTA_CITAS);
+            String dni = dniPaciente == null ? null : dniPaciente.trim();
+            String ruta = RUTA_CITAS;
+            if (dni != null) {
+                ruta += "?dni=" + URLEncoder.encode(dni, StandardCharsets.UTF_8);
+            }
+            URI uri = URI.create(urlServidor + ruta);
 
             HttpRequest peticion = HttpRequest.newBuilder(uri)
                     .timeout(TIEMPO_MAXIMO)
@@ -63,6 +75,10 @@ public class ClienteCitasHttp implements ClienteCitas {
             HttpResponse<String> respuesta = http.send(
                     peticion, HttpResponse.BodyHandlers.ofString());
 
+            if (respuesta.statusCode() == 400 && dni != null && dni.isBlank()) {
+                throw new ErrorComunicacionException(
+                        "El DNI del paciente es obligatorio.", null);
+            }
             if (respuesta.statusCode() == 401) {
                 throw new ErrorComunicacionException(
                         "El paciente no está autenticado.", null);
@@ -87,6 +103,9 @@ public class ClienteCitasHttp implements ClienteCitas {
             Thread.currentThread().interrupt();
             throw new ErrorComunicacionException(
                     "Se interrumpió la consulta de citas.", e);
+        } catch (IllegalArgumentException e) {
+            throw new ErrorComunicacionException(
+                    "La dirección del servidor no es válida: " + urlServidor, e);
         }
     }
 

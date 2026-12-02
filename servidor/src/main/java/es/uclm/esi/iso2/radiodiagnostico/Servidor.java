@@ -7,10 +7,15 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCambioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.cita.SolicitudCambioCitaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.SolicitudCambioCitaRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.cita.SolicitudCambioCitaRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
@@ -19,6 +24,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
@@ -89,6 +95,7 @@ public final class Servidor {
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
+        SolicitudCambioCitaRepositorio cambios = repositorioCambios();
         // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
         ImagenRepositorio imagenes = repositorioImagenes();
         crear(
@@ -110,6 +117,10 @@ public final class Servidor {
                         new ServicioConsultaSeguimientoImpl(seguimientos))),
 
                 new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
+
+                new RutasCambioCitas(new ControladorCambioCitas(
+                        new ServicioCambioCitasImpl(
+                                citas, cambios, java.time.Clock.systemDefaultZone()))),
 
                 new RutasConfirmacionCitas(new ControladorConfirmacionCitas(
                         new ServicioConfirmacionCitasImpl(citas))),
@@ -246,6 +257,18 @@ public final class Servidor {
         }
 
         return new SolicitudRepositorioMySql();
+    }
+
+    private static SolicitudCambioCitaRepositorio repositorioCambios() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: las solicitudes de cambio se guardarán en memoria.");
+            return new SolicitudCambioCitaRepositorioEnMemoria();
+        }
+
+        return new SolicitudCambioCitaRepositorioMySql();
     }
 
     private static int puerto() {

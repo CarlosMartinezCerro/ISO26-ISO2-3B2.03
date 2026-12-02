@@ -19,8 +19,11 @@ import java.util.Objects;
  *   cuerpo:    {"idSolicitud", "fechaHora": "aaaa-mm-ddThh:mm", "sala"}
  *   respuesta: {"correcto", "mensaje"}  con 201 si se asigna y 400 si se rechaza
  *
- * GET /citas                                                   (CU1)
- *   respuesta: citas del paciente con sesión iniciada (200), o 401 si no hay sesión
+ * GET /citas                                                   (CU1 autenticado)
+ *   respuesta: citas del paciente de la sesión (200), o 401 si no hay sesión
+ *
+ * GET /citas?dni=...                                           (CU3)
+ *   respuesta: citas del DNI indicado (200), o 400 si el DNI está vacío
  * </pre>
  */
 public class RutasCitas implements Rutas {
@@ -43,15 +46,20 @@ public class RutasCitas implements Rutas {
 
         // CU1 · Consultar citas
         app.get(RUTA_CITAS, ctx -> {
-            String dniPaciente = ctx.sessionAttribute("dniPaciente");
+            String dniPaciente = ctx.queryParam("dni");
 
-            if (dniPaciente == null || dniPaciente.isBlank()) {
-                ctx.status(401).json(
-                        java.util.Map.of(
-                                "error", "El paciente no está autenticado."
-                        )
-                );
+            if (dniPaciente != null && dniPaciente.isBlank()) {
+                ctx.status(HttpStatus.BAD_REQUEST)
+                        .json(java.util.Map.of("error", "El DNI del paciente es obligatorio."));
                 return;
+            }
+            if (dniPaciente == null) {
+                dniPaciente = ctx.sessionAttribute("dniPaciente");
+                if (dniPaciente == null || dniPaciente.isBlank()) {
+                    ctx.status(HttpStatus.UNAUTHORIZED)
+                            .json(java.util.Map.of("error", "El paciente no está autenticado."));
+                    return;
+                }
             }
 
             try {

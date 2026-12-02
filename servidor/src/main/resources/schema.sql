@@ -29,6 +29,22 @@ CREATE TABLE IF NOT EXISTS cita (
     CONSTRAINT fk_cita_paciente
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
 );
+
+CREATE TABLE IF NOT EXISTS solicitud_cambio_cita (
+    id VARCHAR(255) NOT NULL PRIMARY KEY,
+    id_cita VARCHAR(255) NOT NULL,
+    dni_paciente VARCHAR(255) NOT NULL,
+    fecha_hora_actual DATETIME NOT NULL,
+    fecha_hora_propuesta DATETIME NOT NULL,
+    motivo VARCHAR(500) NOT NULL,
+    estado VARCHAR(50) NOT NULL,
+    fecha_solicitud DATETIME NOT NULL,
+    CONSTRAINT fk_cambio_cita FOREIGN KEY (id_cita) REFERENCES cita(id),
+    CONSTRAINT fk_cambio_paciente FOREIGN KEY (dni_paciente) REFERENCES paciente(dni),
+    INDEX idx_cambio_cita (id_cita),
+    INDEX idx_cambio_estado (estado)
+);
+
 -- CdU17 Crear imagen / CdU19 Consultar imagen
 CREATE TABLE IF NOT EXISTS imagen (
     id VARCHAR(20) NOT NULL PRIMARY KEY,
