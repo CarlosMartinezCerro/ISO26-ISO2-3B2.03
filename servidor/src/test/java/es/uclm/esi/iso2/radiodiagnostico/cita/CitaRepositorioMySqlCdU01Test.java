@@ -111,7 +111,8 @@ class CitaRepositorioMySqlCdU01Test {
 
         private JdbcFalso() throws Exception {
             when(dataSource.getConnection()).thenReturn(connection);
-            when(connection.prepareStatement(contains("WHERE dni_paciente = ?"))).thenReturn(statement);
+            when(connection.prepareStatement(contains("UPPER(dni_paciente) = UPPER(?)")))
+                    .thenReturn(statement);
             when(statement.executeQuery()).thenReturn(resultado);
         }
 

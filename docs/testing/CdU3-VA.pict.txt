@@ -1,0 +1,8 @@
+# CdU3, VA (VentanaSolicitarCambioCita.obtenerDatos).
+# El factor Fecha distingue el valor del DatePicker del texto escrito.
+# Comprobar: pict CdU3-VA.pict.txt /e:CdU3-VA.semilla.txt
+
+DNI: VALIDO, BLANCO
+Motivo: VALIDO, BLANCO
+Fecha: DATEPICKER, TEXTO_VALIDO, IMPOSIBLE, NULA
+Hora: OK, FORMATO_INVALIDO, NULA
