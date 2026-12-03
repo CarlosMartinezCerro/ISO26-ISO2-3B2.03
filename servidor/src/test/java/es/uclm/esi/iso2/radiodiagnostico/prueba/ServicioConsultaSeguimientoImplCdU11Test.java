@@ -210,6 +210,11 @@ class ServicioConsultaSeguimientoImplCdU11Test {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
+            return memoria.buscarPorMedico(dniMedico);
+        }
+
+        @Override
         public void guardar(SolicitudSeguimiento solicitud) {
             memoria.guardar(solicitud);
         }

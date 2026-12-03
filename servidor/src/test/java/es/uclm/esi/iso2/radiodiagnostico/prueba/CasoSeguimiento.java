@@ -107,6 +107,11 @@ final class CasoSeguimiento {
         public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     /** C1 existe y admite; C2 no existe; C3 no admite seguimiento; C4 falla. */

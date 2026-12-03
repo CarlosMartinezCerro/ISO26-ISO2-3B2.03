@@ -147,6 +147,11 @@ class ControladorSolicitudSeguimientoTest {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
+            return List.of();
+        }
+
+        @Override
         public void guardar(SolicitudSeguimiento solicitud) {
             throw new IllegalStateException("Base de datos no disponible");
         }
