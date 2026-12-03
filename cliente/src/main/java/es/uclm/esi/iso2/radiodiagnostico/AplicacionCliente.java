@@ -2,12 +2,15 @@
 package es.uclm.esi.iso2.radiodiagnostico;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteRealizacionPruebaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebasImpl;
@@ -46,6 +49,7 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ClienteSeguimientosHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteSolicitudesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCita;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfirmarCita;
@@ -124,6 +128,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirHistorialPruebas(url)),
                 botonMenu("CdU27 · Cancelar cita solicitada",
                         () -> abrirCancelarCita(url)),
+                botonMenu("CdU4 · Cancelar mi cita",
+                        () -> abrirCancelarCitaPaciente(url)),
                 botonMenu("CdU5 · Notificar",
                         () -> abrirNotificar(url)));
 
@@ -337,6 +343,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarCancelar(controlador::cancelarCita);
 
         abrir(VentanaCancelarCita.TITULO, vista);
+    }
+
+    private static void abrirCancelarCitaPaciente(String url) {
+        VentanaCancelarCitaPaciente vista = new VentanaCancelarCitaPaciente();
+
+        ControladorCancelarCitaPaciente controlador =
+                new ControladorCancelarCitaPacienteImpl(
+                        vista,
+                        new ClienteCancelacionCitasPacienteHttp(url));
+
+        vista.alPulsarCancelar(controlador::cancelarCita);
+
+        abrir(VentanaCancelarCitaPaciente.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {
