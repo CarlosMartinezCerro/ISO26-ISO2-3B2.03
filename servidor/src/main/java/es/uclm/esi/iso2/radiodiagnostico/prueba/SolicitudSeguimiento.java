@@ -25,4 +25,10 @@ public record SolicitudSeguimiento(String id, String dniPaciente, String dniMedi
                 justificacion, nuevaPrioridad, periodicidad, fechaInicio, numeroRepeticiones,
                 fechaLimite, repeticiones);
     }
+  
+    public SolicitudSeguimiento conRepeticiones(List<RepeticionSeguimiento> nuevasRepeticiones) {
+        return new SolicitudSeguimiento(id, dniPaciente, dniMedico, tipoPrueba, indicacionClinica,
+                justificacion, prioridad, periodicidad, fechaInicio, numeroRepeticiones,
+                fechaLimite, nuevasRepeticiones);
+    }
 }

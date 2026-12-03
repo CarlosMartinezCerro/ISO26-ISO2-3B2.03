@@ -22,7 +22,7 @@ class ServicioSolicitudesImplCdU12Test {
         void aceptaTodasLasPrioridades() {
             for (PrioridadSolicitud prioridad : PrioridadSolicitud.values()) {
                 SolicitudPrueba resultado = servicio(new RepositorioRegistrador()).solicitar(
-                        "12345678A", new DatosSolicitudPrueba("TAC", prioridad));
+                        "12345678A", new DatosSolicitudPrueba("00000001R", "TAC", prioridad));
                 assertEquals(prioridad, resultado.prioridad());
                 assertEquals(EstadoSolicitud.PENDIENTE, resultado.estado());
             }
@@ -37,7 +37,7 @@ class ServicioSolicitudesImplCdU12Test {
             RepositorioRegistrador repo = new RepositorioRegistrador();
             repo.fallar = fallaRepo;
             ServicioSolicitudesImpl servicio = servicio(repo);
-            DatosSolicitudPrueba datos = new DatosSolicitudPrueba(tipo, prioridad.isEmpty()
+            DatosSolicitudPrueba datos = new DatosSolicitudPrueba("00000001R", tipo, prioridad.isEmpty()
                     ? null : PrioridadSolicitud.valueOf(prioridad));
             if (!valido && fallaRepo) {
                 assertThrows(DatosSolicitudInvalidosException.class, () -> servicio.solicitar(dni, datos));
@@ -60,7 +60,7 @@ class ServicioSolicitudesImplCdU12Test {
         @Test @DisplayName("SP-VL-01")
         void aceptaTipoDisponibleConEspaciosEnExtremos() {
             SolicitudPrueba s = servicio(new RepositorioRegistrador()).solicitar(
-                    "12345678A", new DatosSolicitudPrueba("  Resonancia magnética  ", PrioridadSolicitud.ORDINARIO));
+                    "12345678A", new DatosSolicitudPrueba("00000001R", "  Resonancia magnética  ", PrioridadSolicitud.ORDINARIO));
             assertEquals("Resonancia magnética", s.tipoPrueba());
         }
     }
@@ -70,7 +70,7 @@ class ServicioSolicitudesImplCdU12Test {
         @CsvFileSource(resources = "/cdu12/servicio-invalidos.csv", numLinesToSkip = 0)
         void rechazaCamposObligatorios(String dni, String tipo, String prioridad) {
             assertThrows(DatosSolicitudInvalidosException.class, () -> servicio(new RepositorioRegistrador())
-                    .solicitar(dni, new DatosSolicitudPrueba(tipo,
+                    .solicitar(dni, new DatosSolicitudPrueba("00000001R", tipo,
                             prioridad.equals("NULL") ? null : PrioridadSolicitud.valueOf(prioridad))));
         }
 
@@ -85,7 +85,7 @@ class ServicioSolicitudesImplCdU12Test {
             RepositorioRegistrador repo = new RepositorioRegistrador();
             repo.fallar = true;
             assertThrows(IllegalStateException.class, () -> servicio(repo).solicitar(
-                    "12345678A", new DatosSolicitudPrueba("TAC", PrioridadSolicitud.URGENTE)));
+                    "12345678A", new DatosSolicitudPrueba("00000001R", "TAC", PrioridadSolicitud.URGENTE)));
         }
     }
 

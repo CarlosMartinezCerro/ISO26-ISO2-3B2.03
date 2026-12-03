@@ -23,10 +23,12 @@ class ControladorSolicitarPruebaImplTest {
         var controlador = controlador(vista, cliente);
         vista.tipo = "TAC";
         vista.prioridad = "URGENTE";
+        vista.dniMedico = "00000001R";
 
         controlador.solicitar();
 
         assertEquals(1, cliente.envios);
+        assertEquals("00000001R", cliente.ultima.dniMedico());
         assertTrue(vista.exito.contains("SOL-1"));
         assertTrue(vista.exito.contains("PENDIENTE"));
         assertNull(vista.error);
@@ -52,6 +54,7 @@ class ControladorSolicitarPruebaImplTest {
         cliente.fallar = true;
         vista.tipo = "TAC";
         vista.prioridad = "URGENTE";
+        vista.dniMedico = "00000001R";
 
         controlador(vista, cliente).solicitar();
 
@@ -69,6 +72,7 @@ class ControladorSolicitarPruebaImplTest {
                 vista, cliente, pendientes::add, Runnable::run);
         vista.tipo = "TAC";
         vista.prioridad = "URGENTE";
+        vista.dniMedico = "00000001R";
 
         controlador.solicitar();
         controlador.solicitar();
@@ -86,12 +90,14 @@ class ControladorSolicitarPruebaImplTest {
     private static class VistaFalsa implements VistaSolicitarPrueba {
         String tipo;
         String prioridad;
+        String dniMedico = "00000001R";
         String exito;
         String error;
         boolean enviando;
         @Override public void mostrarPruebas(List<String> pruebas) { }
         @Override public String obtenerTipoPrueba() { return tipo; }
         @Override public String obtenerPrioridad() { return prioridad; }
+        @Override public String obtenerDniMedico() { return dniMedico; }
         @Override public void establecerEnviando(boolean enviando) { this.enviando = enviando; }
         @Override public void mostrarExito(String mensaje) { exito = mensaje; }
         @Override public void mostrarError(String mensaje) { error = mensaje; }
@@ -99,10 +105,12 @@ class ControladorSolicitarPruebaImplTest {
 
     private static class ClienteFalso implements ClienteSolicitudes {
         int envios;
+        DatosSolicitudPrueba ultima;
         boolean fallar;
         @Override public List<String> obtenerPruebasDisponibles() { return List.of("TAC"); }
         @Override public ResultadoSolicitud solicitar(DatosSolicitudPrueba datos) {
             envios++;
+            ultima = datos;
             if (fallar) throw new ErrorComunicacionException("sin conexión", null);
             return new ResultadoSolicitud(true, "Registrada", "SOL-1", "PENDIENTE");
         }

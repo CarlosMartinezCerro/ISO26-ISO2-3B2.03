@@ -8,6 +8,13 @@ import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteListaEsperaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConsultaEstadoHttp;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteGestionSolicitudesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarSolicitudes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarSolicitudesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstado;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPaciente;
@@ -132,6 +139,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirHistorialPruebas(url)),
                 botonMenu("CdU27 · Cancelar cita solicitada",
                         () -> abrirCancelarCita(url)),
+                botonMenu("CdU14 · Consultar estado y agenda",
+                        () -> abrirConsultarEstado(url)),
                 botonMenu("CdU4 · Cancelar mi cita",
                         () -> abrirCancelarCitaPaciente(url)),
                 botonMenu("CdU5 · Notificar",
@@ -209,6 +218,35 @@ public class AplicacionCliente extends Application {
         vista.alPulsarBuscar(controlador::buscarCitas);
         vista.alPulsarReprogramar(controlador::reprogramarCita);
         abrir(VentanaReprogramarCita.TITULO, vista);
+    }
+
+    private static void abrirConsultarEstado(String url) {
+        VentanaConsultarEstado vista = new VentanaConsultarEstado();
+        ControladorConsultarEstado controlador =
+                new ControladorConsultarEstadoImpl(vista, new ClienteConsultaEstadoHttp(url));
+        ControladorGestionarSolicitudes gestor = new ControladorGestionarSolicitudesImpl(
+                vista, new ClienteGestionSolicitudesHttp(url));
+        vista.alPulsarSolicitudes(controlador::consultarSolicitudes);
+        vista.alPulsarAgenda(controlador::consultarAgenda);
+        vista.alActualizarSolicitudes(controlador::consultarSolicitudes);
+        vista.alPulsarCancelarSolicitud(() -> {
+            var solicitud = vista.solicitudSeleccionada();
+            if (solicitud == null) {
+                return;
+            }
+            String dniMedico = vista.obtenerDniMedico();
+            if (esSolicitudSeguimiento(solicitud.origen())) {
+                gestor.cancelarRepeticionSeguimiento(dniMedico, solicitud.idSeguimiento(),
+                        solicitud.id(), solicitud.estado());
+            } else {
+                gestor.cancelarSolicitud(dniMedico, solicitud.id(), solicitud.estado());
+            }
+        });
+        abrir(VentanaConsultarEstado.TITULO, vista);
+    }
+
+    private static boolean esSolicitudSeguimiento(String origen) {
+        return "SEGUIMIENTO".equals(origen);
     }
 
     private static void abrirCrearInforme(String url) {

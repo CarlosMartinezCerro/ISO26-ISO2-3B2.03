@@ -330,6 +330,11 @@ class ServicioSolicitudSeguimientoImplCdU13Test {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void guardar(SolicitudSeguimiento solicitud) {
             throw new UnsupportedOperationException();
         }

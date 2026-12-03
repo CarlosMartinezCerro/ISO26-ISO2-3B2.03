@@ -33,7 +33,7 @@ class ClienteSolicitudesHttpTest {
                     "http://localhost:" + servidor.getAddress().getPort());
             assertEquals(java.util.List.of("TAC"), cliente.obtenerPruebasDisponibles());
             ResultadoSolicitud resultado = cliente.solicitar(
-                    new DatosSolicitudPrueba("TAC", "URGENTE"));
+                    new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE"));
             assertTrue(resultado.correcto());
             assertEquals("SOL-1", resultado.idSolicitud());
         } finally {
@@ -51,7 +51,7 @@ class ClienteSolicitudesHttpTest {
             ClienteSolicitudes cliente = new ClienteSolicitudesHttp(
                     "http://localhost:" + servidor.getAddress().getPort());
             ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
-                    () -> cliente.solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+                    () -> cliente.solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE")));
             assertTrue(error.getMessage().contains("No se pudo registrar"));
         } finally {
             servidor.stop(0);

@@ -1,3 +1,4 @@
+
 package es.uclm.esi.iso2.radiodiagnostico.prueba;
 
 import java.util.LinkedHashMap;
@@ -10,7 +11,7 @@ public class SolicitudSeguimientoRepositorioEnMemoria implements SolicitudSeguim
     private final Map<String, SolicitudSeguimiento> solicitudes = new LinkedHashMap<>();
 
     @Override
-    public Optional<SolicitudSeguimiento> buscarPorId(String id) {
+    public synchronized Optional<SolicitudSeguimiento> buscarPorId(String id) {
         return Optional.ofNullable(solicitudes.get(id));
     }
 
@@ -20,14 +21,22 @@ public class SolicitudSeguimientoRepositorioEnMemoria implements SolicitudSeguim
     }
 
     @Override
-    public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
+    public synchronized List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
         return solicitudes.values().stream()
                 .filter(solicitud -> solicitud.dniPaciente().equalsIgnoreCase(dniPaciente))
                 .toList();
     }
 
     @Override
-    public void guardar(SolicitudSeguimiento solicitud) {
+    public synchronized List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
+        return solicitudes.values().stream()
+                .filter(solicitud -> solicitud.dniMedico().equalsIgnoreCase(dniMedico))
+                .toList();
+    }
+
+    @Override
+    public synchronized void guardar(SolicitudSeguimiento solicitud) {
         solicitudes.put(solicitud.id(), solicitud);
     }
 }
+
