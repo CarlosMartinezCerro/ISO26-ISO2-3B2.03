@@ -99,6 +99,17 @@ class ClienteGestionSolicitudesHttpCdU15Test {
     }
 
     @Test
+    @DisplayName("CH-CE-04")
+    void usaCodigoHttpCuandoElMensajeEsNull() throws Exception {
+        try (ServidorLocal server = new ServidorLocal(409, "{\"correcto\":false,\"mensaje\":null}")) {
+            ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                    () -> new ClienteGestionSolicitudesHttp(server.url())
+                            .cancelarSolicitud("00000001R", "SOL-1"));
+            assertEquals("El servidor rechazó la cancelación (HTTP 409).", error.getMessage());
+        }
+    }
+
+    @Test
     @DisplayName("CH-EG-04")
     void traduceErroresDeDireccionTransporteEInterrupcion() throws Exception {
         assertThrows(ErrorComunicacionException.class,
@@ -138,6 +149,15 @@ class ClienteGestionSolicitudesHttpCdU15Test {
         var cliente = new ClienteGestionSolicitudesHttp("http://localhost:1");
         assertThrows(ErrorComunicacionException.class,
                 () -> cliente.cancelarSolicitud(" ", "SOL-1"));
+    }
+
+    @Test
+    @DisplayName("CH-EG-05")
+    void rechazaIdentificadorNullAntesDeEnviar() {
+        var cliente = new ClienteGestionSolicitudesHttp("http://localhost:1");
+        ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                () -> cliente.cancelarSolicitud("00000001R", null));
+        assertEquals("Los datos de cancelación son obligatorios.", error.getMessage());
     }
 
     private static final class ServidorLocal implements AutoCloseable {

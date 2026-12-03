@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ControladorSolicitarPruebaImplCdU12Test {
     @Nested class EachUse {
@@ -47,6 +49,25 @@ class ControladorSolicitarPruebaImplCdU12Test {
             controlador(v, c, Runnable::run).solicitar();
             assertEquals(0, c.envios); assertNotNull(v.error); assertNull(v.exito);
         }
+    }
+
+    @ParameterizedTest(name = "CS-CE-03-{index}")
+    @NullSource
+    @ValueSource(strings = {"", "   "})
+    @DisplayName("CS-CE-03: DNI médico ausente o en blanco")
+    void dniMedicoObligatorioNoEnviaSolicitud(String dniMedico) {
+        VistaFalsa v = new VistaFalsa();
+        ClienteFalso c = new ClienteFalso();
+        v.dniMedico = dniMedico;
+        v.tipo = "TAC";
+        v.prioridad = "URGENTE";
+
+        controlador(v, c, Runnable::run).solicitar();
+
+        assertEquals(0, c.envios);
+        assertNotNull(v.error);
+        assertNull(v.exito);
+        assertFalse(v.enviando);
     }
 
     @Nested class ErrorGuessing {

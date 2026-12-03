@@ -87,7 +87,9 @@ compuesta con condiciones independientes.
 | CH-EG-03 | Conjetura / HTTP | HTTP 200 con cuerpo JSON `null` | ErrorComunicacionException; no se produce NullPointerException ni éxito |
 | CH-CE-02 | Equivalencia / HTTP | HTTP 200 con `correcto=false` y mensaje | ErrorComunicacionException con el mensaje; no se devuelve resultado de éxito |
 | CH-CE-03 | Equivalencia / HTTP | HTTP 409 con mensaje en blanco | ErrorComunicacionException con código 409 como detalle |
+| CH-CE-04 | Equivalencia / HTTP | HTTP 409 con `mensaje=null` | ErrorComunicacionException con código 409 como detalle |
 | CH-EG-04 | Conjetura / HTTP | URL inválida, servidor inaccesible e interrupción | Cada error se traduce a ErrorComunicacionException; se conserva el indicador de interrupción |
+| CH-EG-05 | Conjetura / HTTP | Identificador de solicitud null | ErrorComunicacionException antes de enviar |
 | CH-PW-01 | Combinación de identificadores / HTTP | DNI `MED 1`, seguimiento `SEG/1`, repetición `REP 1/2` | Cada valor se codifica como un único segmento de ruta sin alterar los separadores |
 | CC-EU-01 | Each use / controlador cliente | Estado PENDIENTE, confirmación afirmativa, respuesta 200 | Envía una vez, informa éxito y refresca el listado |
 | CC-CE-01 | Equivalencia / controlador cliente | Solicitud/repetición con estado CITADA | No pide confirmación ni invoca el cliente HTTP |

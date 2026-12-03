@@ -29,6 +29,24 @@ class ClienteSolicitudesHttpCdU12Test {
                 assertEquals(java.util.List.of("TAC"), new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
             }
         }
+
+        @Test @DisplayName("HL-CE-01")
+        void rechazaRespuestaNoExitosaDelCatalogo() throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(503, "{}")) {
+                ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
+                assertEquals("No se pudieron cargar las pruebas disponibles.", error.getMessage());
+            }
+        }
+
+        @Test @DisplayName("HL-EG-01")
+        void rechazaJsonMalformadoEnCatalogo() throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(200, "[")) {
+                ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
+                assertEquals("La respuesta de pruebas no es válida.", error.getMessage());
+            }
+        }
     }
 
     @Nested class ErrorGuessing {
@@ -47,6 +65,26 @@ class ClienteSolicitudesHttpCdU12Test {
             try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
                 assertThrows(ErrorComunicacionException.class,
                         () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE")));
+            }
+        }
+
+        @Test @DisplayName("HS-EG-03")
+        void falloDeTransporteNoSePresentaComoSolicitudRegistrada() {
+            ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                    () -> new ClienteSolicitudesHttp("http://localhost:1").obtenerPruebasDisponibles());
+            assertEquals("No se pudo contactar con el servidor.", error.getMessage());
+        }
+
+        @Test @DisplayName("HS-EG-04")
+        void interrupcionSeConservaYSeNotifica() {
+            Thread.currentThread().interrupt();
+            try {
+                ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp("http://localhost:7070").obtenerPruebasDisponibles());
+                assertEquals("Se interrumpió la comunicación con el servidor.", error.getMessage());
+                assertTrue(Thread.currentThread().isInterrupted());
+            } finally {
+                Thread.interrupted();
             }
         }
     }
