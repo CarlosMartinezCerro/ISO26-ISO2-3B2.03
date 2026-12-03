@@ -1,0 +1,12 @@
+# CdU14, unidad HS: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU14-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU14-HS.pict.txt
+# Comprobar:  pict CdU14-HS.pict.txt /e:CdU14-HS.semilla.txt
+#             La semilla son los 25 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+dniMedico: B1, B2, B3
+estado: E1, E2, E3
+respuestaServidor: L1, L2, L3, L4, L5, L6, L7, L8
