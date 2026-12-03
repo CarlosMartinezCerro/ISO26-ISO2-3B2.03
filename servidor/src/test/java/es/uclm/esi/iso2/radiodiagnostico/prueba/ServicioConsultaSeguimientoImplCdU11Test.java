@@ -202,6 +202,11 @@ class ServicioConsultaSeguimientoImplCdU11Test {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarTodas() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
             if (falla) {
                 throw new IllegalStateException("Base de datos no disponible");

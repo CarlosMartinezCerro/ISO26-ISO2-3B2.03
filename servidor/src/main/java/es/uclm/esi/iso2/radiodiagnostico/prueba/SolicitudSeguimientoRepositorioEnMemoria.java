@@ -15,6 +15,11 @@ public class SolicitudSeguimientoRepositorioEnMemoria implements SolicitudSeguim
     }
 
     @Override
+    public List<SolicitudSeguimiento> buscarTodas() {
+        return List.copyOf(solicitudes.values());
+    }
+
+    @Override
     public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
         return solicitudes.values().stream()
                 .filter(solicitud -> solicitud.dniPaciente().equalsIgnoreCase(dniPaciente))

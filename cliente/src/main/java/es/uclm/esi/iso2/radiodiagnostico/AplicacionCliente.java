@@ -4,6 +4,7 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteListaEsperaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
@@ -16,6 +17,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarPruebaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarListaEspera;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarListaEsperaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarCambioCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
@@ -65,6 +68,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarCambioCita;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarListaEspera;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRealizarPrueba;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -131,7 +135,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU4 · Cancelar mi cita",
                         () -> abrirCancelarCitaPaciente(url)),
                 botonMenu("CdU5 · Notificar",
-                        () -> abrirNotificar(url)));
+                        () -> abrirNotificar(url)),
+                botonMenu("CU29 · Gestionar lista de espera",
+                        () -> abrirGestionarListaEspera(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -183,6 +189,17 @@ public class AplicacionCliente extends Application {
         vista.alPulsarRecargar(controlador::cargarSolicitudes);
         abrir(VentanaAsignarCita.TITULO, vista);
         controlador.cargarSolicitudes();
+    }
+
+    private static void abrirGestionarListaEspera(String url) {
+        VentanaGestionarListaEspera vista = new VentanaGestionarListaEspera();
+        ControladorGestionarListaEspera controlador =
+                new ControladorGestionarListaEsperaImpl(vista, new ClienteListaEsperaHttp(url));
+        vista.alPulsarActualizar(controlador::setPrioridad);
+        vista.alPulsarRecargar(controlador::cargarSolicitudPendientes);
+        vista.alSeleccionarSolicitud(controlador::seleccionarSolicitud);
+        controlador.cargarSolicitudPendientes();
+        abrir(VentanaGestionarListaEspera.TITULO, vista);
     }
 
     private static void abrirReprogramarCita(String url) {

@@ -142,6 +142,11 @@ class ControladorSolicitudSeguimientoTest {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarTodas() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
             return List.of();
         }

@@ -1,5 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.prueba;
 
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudNoEncontradaException;
 import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -63,6 +65,37 @@ public class ServicioSolicitudSeguimientoImpl implements ServicioSolicitudSeguim
     @Override
     public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
         return solicitudes.buscarPorPaciente(normalizarDni(dniPaciente));
+    }
+
+    @Override
+    public List<SolicitudSeguimiento> listarSolicitudesPendientes() {
+        return solicitudes.buscarTodas().stream()
+                .filter(solicitud -> solicitud.repeticiones().stream()
+                        .anyMatch(repeticion ->
+                                repeticion.estado() == EstadoRepeticionSeguimiento.PENDIENTE_CITA))
+                .toList();
+    }
+
+    @Override
+    public SolicitudSeguimiento setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad) {
+        if (idSolicitud == null || idSolicitud.isBlank()) {
+            throw new DatosSeguimientoInvalidosException("El id de la solicitud es obligatorio.");
+        }
+        if (nuevaPrioridad == null) {
+            throw new DatosSeguimientoInvalidosException("La prioridad es obligatoria.");
+        }
+
+        String id = idSolicitud.trim();
+        SolicitudSeguimiento solicitud = solicitudes.buscarPorId(id)
+                .orElseThrow(() -> new SolicitudNoEncontradaException(
+                        "No existe la solicitud de seguimiento " + id + "."));
+        if (solicitud.prioridad() == nuevaPrioridad) {
+            return solicitud;
+        }
+
+        SolicitudSeguimiento actualizada = solicitud.conPrioridad(nuevaPrioridad);
+        solicitudes.guardar(actualizada);
+        return actualizada;
     }
 
     private List<RepeticionSeguimiento> generarRepeticiones(String id,

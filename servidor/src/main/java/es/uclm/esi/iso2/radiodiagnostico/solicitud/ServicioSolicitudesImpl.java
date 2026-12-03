@@ -43,4 +43,31 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
         solicitudes.guardar(solicitud);
         return solicitud;
     }
+
+    @Override
+    public List<SolicitudPrueba> listarSolicitudesPendientes() {
+        return solicitudes.buscarPorEstado(EstadoSolicitud.PENDIENTE);
+    }
+
+    @Override
+    public SolicitudPrueba setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad) {
+        if (idSolicitud == null || idSolicitud.isBlank()) {
+            throw new DatosSolicitudInvalidosException("El id de la solicitud es obligatorio.");
+        }
+        if (nuevaPrioridad == null) {
+            throw new DatosSolicitudInvalidosException("La prioridad es obligatoria.");
+        }
+
+        String id = idSolicitud.trim();
+        SolicitudPrueba solicitud = solicitudes.buscarPorId(id)
+                .orElseThrow(() -> new SolicitudNoEncontradaException(
+                        "No existe la solicitud " + id + "."));
+        if (solicitud.prioridad() == nuevaPrioridad) {
+            return solicitud;
+        }
+
+        SolicitudPrueba actualizada = solicitud.conPrioridad(nuevaPrioridad);
+        solicitudes.guardar(actualizada);
+        return actualizada;
+    }
 }

@@ -19,4 +19,10 @@ public record SolicitudSeguimiento(String id, String dniPaciente, String dniMedi
     public SolicitudSeguimiento {
         repeticiones = List.copyOf(repeticiones);
     }
+
+    public SolicitudSeguimiento conPrioridad(PrioridadSolicitud nuevaPrioridad) {
+        return new SolicitudSeguimiento(id, dniPaciente, dniMedico, tipoPrueba, indicacionClinica,
+                justificacion, nuevaPrioridad, periodicidad, fechaInicio, numeroRepeticiones,
+                fechaLimite, repeticiones);
+    }
 }
