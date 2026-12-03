@@ -61,6 +61,10 @@ public class ClienteGestionSolicitudesHttp implements ClienteGestionSolicitudes 
         try {
             ResultadoGestionSolicitudes resultado = json.readValue(
                     response.body(), ResultadoGestionSolicitudes.class);
+            if (resultado == null) {
+                throw new ErrorComunicacionException(
+                        "El servidor devolvió una respuesta no válida.", null);
+            }
             if (response.statusCode() == 200 && resultado.correcto()) {
                 return resultado;
             }

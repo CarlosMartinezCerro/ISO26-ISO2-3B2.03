@@ -285,95 +285,36 @@ Fecha: 02/12 · It. 4 · Acta: · Issue: #
 - Cuando las solicitudes de seguimiento pasen a MySQL, la versión MySQL del repositorio tendrá que implementar `buscarPorMedico`.
 - En `Servidor.main`, el CdU13, el CdU11 y el CdU14 comparten el mismo repositorio de solicitudes de seguimiento.
 
-## D-020 – Gestión y cancelación de solicitudes pendientes por parte del médico
-
-Fecha: 03/12 · It. 4 · Acta: · Issue: #130
-
-### Contexto
-
-El CdU15, asociado al RF-10, amplía la consulta de solicitudes y agendas contemplada en el CdU14, permitiendo al médico gestionar el estado de sus propias solicitudes.
-
-El enunciado establece que el médico debe poder gestionar y consultar el estado de sus solicitudes y las agendas de realización disponibles, pero no concreta qué operaciones de modificación debe permitir el sistema. Por ello, se adopta una interpretación funcional acotada: permitir al médico cancelar sus solicitudes que todavía estén pendientes de cita.
-
-Esta funcionalidad debe respetar la separación de responsabilidades con el personal administrativo, que se encarga de la asignación y cancelación de citas, la gestión de las agendas y la lista de espera.
-
-### Decisión
-
-1. El médico podrá cancelar únicamente las solicitudes que le pertenezcan y que todavía estén pendientes de cita. No se permitirá eliminar físicamente las solicitudes, sino cambiar su estado para conservar su histórico.
-2. Para las solicitudes de pruebas diagnósticas (`SolicitudPrueba`), solo se permitirá la transición de estado `PENDIENTE` a `CANCELADA`. Las solicitudes que ya estén citadas o canceladas no podrán cancelarse mediante este caso de uso.
-3. Para las solicitudes de seguimiento, se considerará cada repetición (`RepeticionSeguimiento`) como una solicitud independiente, siguiendo el criterio establecido en D-019. Se añadirá el estado `CANCELADA` a `EstadoRepeticionSeguimiento` y solo se permitirá cancelar las repeticiones que estén en estado `PENDIENTE_CITA`. Las repeticiones que ya estén citadas no podrán cancelarse mediante el CdU15.
-4. El sistema deberá comprobar que el médico que solicita la operación es el propietario de la solicitud. Para ello, se utilizará el DNI del médico y el mecanismo de validación disponible en `RegistroMedicos`, siguiendo el criterio aplicado en el CdU13. Esta comprobación no sustituye a un futuro sistema de autenticación.
-5. Las solicitudes diagnósticas deberán almacenar el DNI del médico que las ha creado. Por tanto, se ampliará el modelo `SolicitudPrueba` y su persistencia en base de datos, y se adaptará el CdU12 para registrar dicha información al crear una solicitud. No se atribuirán solicitudes existentes a médicos sin disponer de información fiable sobre su autoría.
-6. El CdU15 no permitirá modificar la prioridad de las solicitudes, asignar o cancelar citas, ni modificar la agenda de realización. Estas operaciones corresponden a los casos de uso de gestión administrativa.
-7. La agenda y el estado de las citas seguirán siendo consultables mediante el CdU14. La cancelación de una solicitud pendiente no deberá modificar citas existentes, puesto que únicamente se permitirá cuando todavía no se haya asignado una cita.
-
-### Consecuencias
-
-- Se conservará el histórico de solicitudes y repeticiones canceladas.
-- Será necesario actualizar el modelo, los repositorios, los servicios y la persistencia de las solicitudes diagnósticas para incorporar el médico responsable.
-- Se deberá ampliar `EstadoRepeticionSeguimiento` con el estado `CANCELADA`.
-- El cliente deberá permitir iniciar la cancelación desde la consulta de solicitudes, solicitar confirmación al médico y actualizar el listado tras completar la operación.
-- # Se mantendrá la separación entre la gestión de solicitudes del médico y la gestión administrativa de citas, agendas y listas de espera.
-
 ## D-020 · CdU15: gestionar y cancelar solicitudes propias pendientes
 
 Fecha: 03/12 · It. 4 · Issue: #130 (#132, #133)
 
-**Contexto:**
-
-El CdU15, asociado al RF-10, amplía la consulta de solicitudes y agendas contemplada en el CdU14, permitiendo al médico gestionar el estado de sus propias solicitudes.
-
-El enunciado no concreta qué operaciones de modificación debe permitir el sistema. Por ello, se adopta una interpretación funcional acotada: permitir cancelar las solicitudes propias que todavía estén pendientes de cita.
-
-Esta funcionalidad debe respetar la separación de responsabilidades con el personal administrativo, que se encarga de la asignación y cancelación de citas, la gestión de las agendas y la lista de espera.
+**Contexto:** el CdU15, asociado al RF-10, amplía la consulta de solicitudes y agendas del CdU14 para que el médico gestione sus propias solicitudes. El enunciado no concreta las operaciones de modificación; se adopta el alcance acotado de cancelar solicitudes propias que sigan pendientes de cita. La asignación y cancelación de citas, las agendas y las listas de espera corresponden al personal administrativo.
 
 **Decisión:**
 
-1. El médico podrá cancelar únicamente las solicitudes que le pertenezcan y que todavía estén pendientes de cita. No se eliminarán físicamente los registros, sino que se cambiará su estado para conservar el histórico.
+1. La cancelación cambia el estado y conserva el historial; no elimina físicamente la solicitud.
+2. Para solicitudes diagnósticas (`SolicitudPrueba`) solo se permite `PENDIENTE → CANCELADA`. Las solicitudes citadas o ya canceladas no se pueden cancelar mediante CdU15.
+3. Cada repetición (`RepeticionSeguimiento`) se trata como una solicitud independiente, siguiendo D-019. Solo se permite `PENDIENTE_CITA → CANCELADA`; las repeticiones citadas no se pueden cancelar. Cancelar una repetición no cambia las demás ni la solicitud de seguimiento completa.
+4. El sistema valida que el DNI corresponda a un médico registrado y que sea propietario de la solicitud, reutilizando `RegistroMedicos` como en CdU13. Esto no sustituye al futuro inicio de sesión.
+5. Las solicitudes diagnósticas nuevas guardan el DNI del médico creador. CdU12 recibe explícitamente ese DNI y lo valida con `RegistroMedicos` antes de persistir la solicitud.
+6. Para solicitudes históricas sin autoría fiable, `dni_medico` permanece `NULL`; no se asigna un médico arbitrariamente.
+7. CdU15 no cambia prioridades, no asigna ni cancela citas y no modifica agendas de realización; esas acciones siguen siendo administrativas.
+8. La agenda y el estado de las citas continúan consultándose mediante CdU14. Cancelar una solicitud pendiente no modifica citas existentes.
+9. Las rutas responden `200` al completar la operación, `400` ante datos o petición incorrectos, `403` ante médico no autorizado o solicitud ajena, `404` ante recurso inexistente, `409` ante un estado incompatible y `500` ante un error interno o de persistencia.
+10. La interfaz de CdU15 se integra en la consulta del CdU14, sin crear una segunda ventana. Permite iniciar la cancelación, pedir confirmación y actualizar la lista después de completarla.
 
-2. Para las solicitudes diagnósticas (`SolicitudPrueba`), solo se permitirá la transición `PENDIENTE → CANCELADA`. Las solicitudes citadas o ya canceladas no podrán cancelarse mediante este caso de uso.
+**Relación con D-019:** esta decisión posterior amplía D-019. CdU14 incluye las solicitudes diagnósticas cuando CdU12 guarda el médico responsable. Las repeticiones canceladas se conservan como historial y dejan de contar como pendientes. Los registros históricos sin propietario no aparecen como solicitudes propias.
 
-3. Para las solicitudes de seguimiento, cada repetición (`RepeticionSeguimiento`) se considerará una solicitud independiente, siguiendo D-019. Se añadirá el estado `CANCELADA` a `EstadoRepeticionSeguimiento` y solo se permitirá la transición `PENDIENTE_CITA → CANCELADA`. Cancelar una repetición no cancelará la solicitud de seguimiento completa ni sus otras repeticiones.
-
-4. El sistema comprobará que el DNI indicado corresponde a un médico válido y que este es el propietario de la solicitud. Se reutilizará `RegistroMedicos`, siguiendo el criterio aplicado en el CdU13. Esta comprobación no sustituye a un futuro sistema de autenticación.
-
-5. Las nuevas solicitudes diagnósticas almacenarán el DNI del médico responsable. El CdU12 recibirá explícitamente dicho DNI y lo validará con `RegistroMedicos` antes de guardar la solicitud.
-
-6. Las solicitudes históricas cuyo médico responsable no pueda determinarse conservarán ese dato como `NULL`. No se atribuirán arbitrariamente a ningún médico.
-
-7. El CdU15 no permitirá modificar prioridades, asignar o cancelar citas ni modificar agendas de realización. Estas operaciones corresponden a los casos de uso administrativos.
-
-8. La agenda y el estado de las citas seguirán siendo consultables mediante el CdU14. La cancelación de una solicitud pendiente no modificará citas existentes.
-
-9. Las rutas de cancelación devolverán:
-   - `200`: operación completada.
-   - `400`: datos o petición incorrectos.
-   - `403`: médico no autorizado o solicitud ajena.
-   - `404`: recurso inexistente.
-   - `409`: estado incompatible con la cancelación.
-   - `500`: error interno o de persistencia.
-
-10. El CdU15 ampliará la interfaz de consulta del CdU14 cuando esté integrada, sin crear una segunda ventana de consulta.
-
-**Relación con D-019:**
-
-Esta decisión posterior amplía el alcance de D-019: las solicitudes diagnósticas podrán mostrarse cuando el CdU12 almacene el médico responsable. Las repeticiones canceladas se conservarán como histórico y dejarán de contabilizarse como pendientes.
-
-Los registros históricos sin propietario conocido no aparecerán como solicitudes propias de ningún médico.
-
-**Motivo:**
-
-Permitir al médico gestionar las solicitudes que todavía no tienen cita, comprobar su propiedad y conservar el histórico sin interferir en las responsabilidades administrativas.
+**Motivo:** permitir al médico gestionar las solicitudes que todavía no tienen cita, conservar su historial y respetar las responsabilidades administrativas.
 
 **Consecuencias:**
 
-- `SolicitudPrueba`, sus repositorios y servicios deberán incluir el médico responsable.
-- Se actualizarán `schema.sql` y el flujo de creación del CdU12.
-- La columna `dni_medico` será nullable para conservar los registros históricos.
-- Las bases de datos existentes requerirán añadir la columna mediante:
+- `SolicitudPrueba`, sus repositorios y servicios incluyen el médico responsable; se actualizan `schema.sql` y el flujo de creación de CdU12.
+- `dni_medico` es nullable para conservar registros históricos. Las bases de datos existentes deben aplicar la migración:
 
   `ALTER TABLE solicitud ADD COLUMN dni_medico VARCHAR(255) NULL;`
 
-- `EstadoRepeticionSeguimiento` incluirá `CANCELADA`.
-- El CdU14 mostrará las solicitudes diagnósticas del médico y sus estados, además de conservar las repeticiones canceladas como histórico.
-- No se modificarán los POM en la rama del caso de uso. El responsable aplicará D-017 manualmente al integrar el CdU15.
+- `EstadoRepeticionSeguimiento` incluye `CANCELADA`.
+- CdU14 muestra las solicitudes diagnósticas del médico y sus estados, además de conservar como historial las repeticiones canceladas.
+- No se modifican los POM en la rama del caso de uso; el responsable aplica D-017 manualmente al integrar CdU15.

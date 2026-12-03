@@ -84,8 +84,22 @@ compuesta con condiciones independientes.
 | CH-CE-01 | Equivalencia / HTTP | Respuesta 409 con JSON y mensaje | ErrorComunicacionException con el mensaje del servidor |
 | CH-EG-01 | Conjetura / HTTP | DNI vacío | Error local antes de enviar |
 | CH-EG-02 | Conjetura / HTTP | HTTP 500 con detalle interno y HTTP 200 vacío | Error genérico para 500; respuesta vacía no se interpreta como éxito |
+| CH-EG-03 | Conjetura / HTTP | HTTP 200 con cuerpo JSON `null` | ErrorComunicacionException; no se produce NullPointerException ni éxito |
+| CH-CE-02 | Equivalencia / HTTP | HTTP 200 con `correcto=false` y mensaje | ErrorComunicacionException con el mensaje; no se devuelve resultado de éxito |
+| CH-CE-03 | Equivalencia / HTTP | HTTP 409 con mensaje en blanco | ErrorComunicacionException con código 409 como detalle |
+| CH-EG-04 | Conjetura / HTTP | URL inválida, servidor inaccesible e interrupción | Cada error se traduce a ErrorComunicacionException; se conserva el indicador de interrupción |
+| CH-PW-01 | Combinación de identificadores / HTTP | DNI `MED 1`, seguimiento `SEG/1`, repetición `REP 1/2` | Cada valor se codifica como un único segmento de ruta sin alterar los separadores |
 | CC-EU-01 | Each use / controlador cliente | Estado PENDIENTE, confirmación afirmativa, respuesta 200 | Envía una vez, informa éxito y refresca el listado |
-| CC-CE-01 | Equivalencia / controlador cliente | Solicitud/repetición con estado CITADA | No pide confirmación ni invoca La interfaz CdU15 se integra en `VentanaConsultarEstado` del CdU14, sin crear una segunda ventana. El servicio de consulta combina solicitudes diagnosticas con repeticiones de seguimiento. Cada fila de seguimiento incluye el identificador de su solicitud padre para invocar el contrato de cancelacion existente. La ventana presenta las filas sin cita como `PENDIENTE`; el servidor valida de nuevo el estado de dominio.
+| CC-CE-01 | Equivalencia / controlador cliente | Solicitud/repetición con estado CITADA | No pide confirmación ni invoca el cliente HTTP |
+| VB-CdU15-01 | Each use / vista JavaFX | Seleccionar una solicitud PENDIENTE y pulsar cancelar | El botón está habilitado e invoca una vez la acción configurada |
+| VB-CdU15-02 | Equivalencia / vista JavaFX | Sin selección; después seleccionar una solicitud CITADA | El botón permanece deshabilitado |
+| VB-CdU15-03 | Each use / vista JavaFX | Solicitud PENDIENTE seleccionada; activar y desactivar cancelación en curso | El botón se deshabilita durante el envío y vuelve a habilitarse al terminar |
+| VB-CdU15-04 | Each use / vista JavaFX | Registrar y ejecutar acción de actualización | La acción del controlador se ejecuta una vez |
+| AC-CdU15-01 | Each use / integración JavaFX | Pulsar la entrada CdU14 del menú de la aplicación | Se abre la `VentanaConsultarEstado` compartida, que contiene las acciones de CdU15 |
+
+### Integración con CdU14 y CdU15
+
+La interfaz CdU15 se integra en `VentanaConsultarEstado` del CdU14, sin crear una segunda ventana. El servicio de consulta combina solicitudes diagnósticas con repeticiones de seguimiento. Cada fila de seguimiento incluye el identificador de su solicitud padre para invocar el contrato de cancelación existente. La ventana presenta las filas sin cita como `PENDIENTE`; el servidor valida de nuevo el estado de dominio.
 
 La implementación de SolicitudSeguimientoRepositorio disponible es en memoria; no hay tabla ni
 repositorio MySQL para seguimientos que CdU15 pueda ampliar sin anticipar otra parte del modelo.

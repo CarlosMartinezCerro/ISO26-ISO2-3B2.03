@@ -120,6 +120,50 @@ class VentanaConsultarEstadoCdU14Test {
         }
 
         @Test
+        @DisplayName("VB-CdU15-02: no habilita cancelar sin selección o con solicitud citada")
+        void deshabilitaCancelacionSinSeleccionNiParaSolicitudCitada() throws Exception {
+            enHiloFx(() -> {
+                Button cancelar = (Button) ventana.lookup("#botonCancelarSolicitud");
+                assertEquals(true, cancelar.isDisabled());
+
+                SolicitudMedico citada = new SolicitudMedico("REP-1-2", "SEGUIMIENTO", "FICTICIO-001",
+                        "Ecografía", "ORDINARIO", LocalDate.of(2026, 12, 15), "CITADA");
+                ventana.mostrarSolicitudes(List.of(citada));
+                tabla("#tablaSolicitudes").getSelectionModel().select(0);
+                assertEquals(true, cancelar.isDisabled());
+                return null;
+            });
+        }
+
+        @Test
+        @DisplayName("VB-CdU15-03: bloquea el botón durante la cancelación y lo restaura al terminar")
+        void bloqueaYRestauraBotonMientrasCancela() throws Exception {
+            enHiloFx(() -> {
+                ventana.mostrarSolicitudes(List.of(SOLICITUD));
+                tabla("#tablaSolicitudes").getSelectionModel().select(0);
+                Button cancelar = (Button) ventana.lookup("#botonCancelarSolicitud");
+
+                ventana.establecerCancelacionEnCurso(true);
+                assertEquals(true, cancelar.isDisabled());
+                ventana.establecerCancelacionEnCurso(false);
+                assertEquals(false, cancelar.isDisabled());
+                return null;
+            });
+        }
+
+        @Test
+        @DisplayName("VB-CdU15-04: actualiza el listado mediante la acción registrada")
+        void ejecutaAccionDeActualizarSolicitudes() throws Exception {
+            AtomicInteger actualizaciones = new AtomicInteger();
+            enHiloFx(() -> {
+                ventana.alActualizarSolicitudes(actualizaciones::incrementAndGet);
+                ventana.actualizarSolicitudes();
+                return null;
+            });
+            assertEquals(1, actualizaciones.get());
+        }
+
+        @Test
         @DisplayName("VS-EU-02 = VS-DC-02: una solicitud")
         void unaSolicitud() throws Exception {
             assertEquals(List.of("REP-1-1", "SEGUIMIENTO", "FICTICIO-001", "Ecografía", "ORDINARIO",
