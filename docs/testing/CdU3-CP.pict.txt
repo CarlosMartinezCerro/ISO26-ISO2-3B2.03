@@ -1,0 +1,7 @@
+# CdU3, CP (ControladorCambioCitas.solicitarCambio).
+# El servicio es un doble: se varía su resultado para probar la traducción del controlador.
+# Comprobar: pict CdU3-CP.pict.txt /e:CdU3-CP.semilla.txt
+
+IdCita: VALIDO, BLANCO
+Datos: VALIDOS, NULOS, INVALIDOS
+Servicio: OK, DOMINIO, ISE

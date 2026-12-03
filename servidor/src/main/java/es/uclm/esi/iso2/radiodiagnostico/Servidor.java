@@ -8,7 +8,16 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCambioCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.cita.SolicitudCambioCitaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.SolicitudCambioCitaRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.cita.SolicitudCambioCitaRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitasPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioConfirmacionCitasImpl;
@@ -18,8 +27,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConsultaEstado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioReprogramacionCitasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitasPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
@@ -31,7 +42,9 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCi
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitasPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
@@ -114,8 +127,13 @@ public final class Servidor {
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
+        SolicitudCambioCitaRepositorio cambios = repositorioCambios();
         // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
         ImagenRepositorio imagenes = repositorioImagenes();
+        // CdU27 (administrativo) y CdU4 (paciente) cancelan con el mismo servicio, para que sigan las
+        // mismas reglas (D-016) y sus cancelaciones queden en el mismo registro.
+        ServicioCancelacionCitas cancelacion = new ServicioCancelacionCitasImpl(citas, solicitudes,
+                new CancelacionRepositorioEnMemoria());
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(pacientes))),
@@ -136,15 +154,20 @@ public final class Servidor {
 
                 new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
 
+                new RutasCambioCitas(new ControladorCambioCitas(
+                        new ServicioCambioCitasImpl(
+                                citas, cambios, java.time.Clock.systemDefaultZone()))),
+
                 new RutasConfirmacionCitas(new ControladorConfirmacionCitas(
                         new ServicioConfirmacionCitasImpl(citas))),
 
                 new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
                         new ServicioReprogramacionCitasImpl(citas))),
                 // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
-                new RutasCancelacionCitas(new ControladorCancelacionCitas(
-                        new ServicioCancelacionCitasImpl(citas, solicitudes,
-                                new CancelacionRepositorioEnMemoria()))),
+                new RutasCancelacionCitas(new ControladorCancelacionCitas(cancelacion)),
+                // CdU4: el paciente cancela una de sus citas.
+                new RutasCancelacionCitasPaciente(new ControladorCancelacionCitasPaciente(
+                        new ServicioCancelacionCitasPacienteImpl(citas, cancelacion))),
                 new RutasRealizacionPrueba(new ControladorRealizacionPrueba(
                         new ServicioRealizacionPruebaImpl(citas))),
                 // CdU14: mismas citas y mismas solicitudes de seguimiento que el resto de casos de uso.
@@ -305,6 +328,18 @@ public final class Servidor {
         }
 
         return new NotificacionRepositorioMySql();
+    }
+  
+    private static SolicitudCambioCitaRepositorio repositorioCambios() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: las solicitudes de cambio se guardarán en memoria.");
+            return new SolicitudCambioCitaRepositorioEnMemoria();
+        }
+
+        return new SolicitudCambioCitaRepositorioMySql();
     }
 
     private static int puerto() {

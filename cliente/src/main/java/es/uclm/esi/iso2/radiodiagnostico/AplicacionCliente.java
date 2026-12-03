@@ -2,7 +2,9 @@
 package es.uclm.esi.iso2.radiodiagnostico;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConsultaEstadoHttp;
@@ -11,11 +13,14 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoI
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteRealizacionPruebaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarPruebaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarCambioCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAsignarCita;
@@ -48,6 +53,7 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ClienteSeguimientosHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteSolicitudesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCita;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfirmarCita;
@@ -62,14 +68,17 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaReprogramarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarCambioCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRealizarPrueba;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import java.util.concurrent.ForkJoinPool;
 
 /**
  * Aplicación JavaFX del cliente: muestra un menú con los casos de uso y,
@@ -103,6 +112,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirConsultarInforme(url)),
                 botonMenu("CU1 · Consultar citas",
                         () -> abrirConsultarCitas(url)),
+                botonMenu("CU3 · Solicitar cambio de cita",
+                        () -> abrirSolicitarCambioCita(url)),
                 botonMenu("CdU13 · Solicitar prueba de seguimiento",
                         () -> abrirSolicitarSeguimiento(url)),
                 botonMenu("CdU2 · Confirmar cita",
@@ -123,6 +134,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirCancelarCita(url)),
                 botonMenu("CdU14 · Consultar estado y agenda",
                         () -> abrirConsultarEstado(url)),
+                botonMenu("CdU4 · Cancelar mi cita",
+                        () -> abrirCancelarCitaPaciente(url)),
                 botonMenu("CdU5 · Notificar",
                         () -> abrirNotificar(url)));
 
@@ -227,6 +240,20 @@ public class AplicacionCliente extends Application {
         abrir("Radiodiagnóstico - Consultar citas", vista);
     }
 
+    private static void abrirSolicitarCambioCita(String url) {
+        VentanaSolicitarCambioCita vista = new VentanaSolicitarCambioCita();
+        ControladorSolicitarCambioCitaImpl controlador =
+                new ControladorSolicitarCambioCitaImpl(
+                        vista,
+                        new ClienteCitasHttp(url),
+                        new ClienteCambioCitasHttp(url),
+                        ForkJoinPool.commonPool(),
+                        Platform::runLater);
+        vista.alPulsarCargar(controlador::cargarCitas);
+        vista.alPulsarSolicitar(controlador::solicitarCambio);
+        abrir(VentanaSolicitarCambioCita.TITULO, vista);
+    }
+  
     private static void abrirNotificar(String url) {
         VentanaNotificar vista = new VentanaNotificar();
 
@@ -331,6 +358,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarCancelar(controlador::cancelarCita);
 
         abrir(VentanaCancelarCita.TITULO, vista);
+    }
+
+    private static void abrirCancelarCitaPaciente(String url) {
+        VentanaCancelarCitaPaciente vista = new VentanaCancelarCitaPaciente();
+
+        ControladorCancelarCitaPaciente controlador =
+                new ControladorCancelarCitaPacienteImpl(
+                        vista,
+                        new ClienteCancelacionCitasPacienteHttp(url));
+
+        vista.alPulsarCancelar(controlador::cancelarCita);
+
+        abrir(VentanaCancelarCitaPaciente.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {

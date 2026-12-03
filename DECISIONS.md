@@ -177,3 +177,109 @@ Fecha: 02/12 · It. 3 · Acta: [COMPLETAR] · Issue: #110 (#111, #112)
 - `EstadoCita` y `EstadoSolicitud` tienen el valor `CANCELADA`.
 - El registro de cancelaciones está en memoria; cuando se haga el informe de cancelaciones habrá que pasarlo a MySQL.
 - Queda pendiente decidir si el límite de 200 caracteres cuenta los emojis como uno (PX-1).
+---
+
+## D-017 · Política de versionado de módulos y releases
+Fecha: 02/12 · It. 3 · Acta: [COMPLETAR] · Issue: [COMPLETAR]
+
+**Contexto:** después de D-011 cada miembro subía la versión de los módulos a su manera y al integrar en `develop` había números repetidos o que iban hacia atrás. Hace falta una regla común para lo que queda de proyecto.
+
+**Decisión:**
+- Los módulos `servidor` y `cliente` suben una versión *minor* por cada caso de uso integrado en `develop` (0.16.0 → 0.17.0 → 0.18.0...), siempre en `-SNAPSHOT` y siempre hacia delante.
+- Antes de cambiar la versión, cada responsable comprueba en `develop` cuál es la última y usa la siguiente.
+- El POM padre (`radiodiagnostico`) solo cambia al hacer una release: v0.1.0 (primera release) y v1.0.0 (entrega final, 15/12).
+- Cada release se hace con una rama `release/x.y.z` desde `develop`, se integra en `main` con PR, se etiqueta `vx.y.z` y después `main` se integra en `develop`.
+- Los `pom.xml` los cambia a mano el responsable del caso de uso, no el agente.
+
+**Alternativas:** versionar el sistema completo por iteración (descartada: varios casos de uso por iteración se integran en días distintos); dejar que cada uno elija (descartada: es lo que provocó los conflictos).
+
+**Motivo:** que la versión de cada módulo refleje cuántas funcionalidades tiene y evitar conflictos al integrar.
+
+**Consecuencias:**
+- Si dos ramas cogen el mismo número, la que se integra después sube al siguiente al resolver el conflicto.
+- El número de versión se indica en la wiki (Implementación por caso de uso) y en la PR.
+
+---
+
+## D-018 · Replanificación de las iteraciones 3 a 7
+Fecha: 02/12 · It. 3 · Acta: [COMPLETAR] · Issue: [COMPLETAR]
+
+**Contexto:** según la planificación (PlanificacionPUD, Totalv2) la It3 tenía que acabar el 18/11 y la It7 el 10/12. Llevamos retraso acumulado desde la It2 y la entrega final es el 15/12.
+
+**Decisión:**
+- Se mantienen el contenido y el responsable de cada caso de uso; solo cambian las fechas de cierre:
+
+| Iteración | Fecha prevista | Nueva fecha |
+|---|---|---|
+| It3 | 18/11 | 02/12 (miércoles) |
+| It4 | 23/11 | 04/12 (viernes) |
+| It5 | 30/11 | 06/12 (domingo) |
+| It6 | 04/12 | 09/12 (miércoles) |
+| It7 | 10/12 | [COMPLETAR] |
+| It8 / entrega | 14/12 – 15/12 | 15/12 |
+
+- Carlos y Ana no tienen caso de uso en la It7.
+- Las horas reales se siguen imputando por caso de uso en la wiki (Imputaciones) y la desviación se refleja en la página Replanificación.
+
+**Alternativas:** reducir el alcance quitando casos de uso de prioridad 3 y 4 (descartada de momento: se revisará si la It6 tampoco llega a tiempo).
+
+**Motivo:** llegar al 15/12 con todos los casos de uso asignados sin cambiar la entrega final.
+
+**Consecuencias:**
+- Las iteraciones quedan más cortas (2–3 días): cada PR debe estar aprobada antes de la fecha de su iteración.
+- Si una iteración se retrasa, hay que actualizar esta tabla y la página Replanificación.
+
+---
+
+## D-019 · CdU14: de qué solicitudes ve el médico su estado
+Fecha: 02/12 · It. 4 · Acta:  · Issue: #
+
+**Contexto:** el CdU14 (RF-10) pide que el médico consulte el estado de sus solicitudes. Las solicitudes de seguimiento del CdU13 guardan el médico (`dniMedico`), pero las solicitudes diagnósticas del CdU12 (`SolicitudPrueba` y la tabla `solicitud`) no lo guardan, y el CdU12 identifica al paciente con sesión, no al médico.
+
+**Decisión:**
+- El médico se identifica con su DNI y se comprueba con `RegistroMedicos`, como en el CdU13 (`UsuarioNoMedicoException` si no es médico).
+- Por ahora solo se muestran las solicitudes de seguimiento del médico: cada repetición es una solicitud. Se buscan con un método nuevo, `SolicitudSeguimientoRepositorio.buscarPorMedico` (solo en memoria, que es la única implementación que existe).
+- Estado de cada repetición: PENDIENTE_CITA se muestra como PENDIENTE y CITADA como CITADA. El filtro usa `EstadoSolicitud` (PENDIENTE, CITADA, CANCELADA).
+- Las solicitudes diagnósticas no aparecen hasta que el CdU12 guarde el médico. Queda un `TODO(CdU12)` en `ServicioConsultaEstadoImpl`.
+- No se cambian `schema.sql` ni el CdU12.
+- La agenda de realización son las citas ASIGNADA y CONFIRMADA entre dos fechas (ambas incluidas), ordenadas por fecha y hora. Se busca con `CitaRepositorio.buscarEntreFechas` (en memoria y MySQL).
+
+**Alternativas:**
+- Añadir `dni_medico` a la tabla `solicitud` y a `SolicitudPrueba` (descartada de momento: obliga a cambiar el esquema y el CdU12, que hoy no conoce al médico).
+- Que el médico indique también el DNI de un paciente y ver las solicitudes de ese paciente (descartada: añade un dato que el requisito no pide y las solicitudes no serían "suyas").
+
+**Motivo:** cumplir RF-10 con lo que ya guarda el sistema, sin inventar reglas ni romper el CdU12.
+
+**Consecuencias:**
+- Si el CdU12 pasa a guardar el médico, hay que añadir las solicitudes diagnósticas en `ServicioConsultaEstadoImpl` (y una búsqueda por médico en `SolicitudRepositorio`).
+- Cuando las solicitudes de seguimiento pasen a MySQL, la versión MySQL del repositorio tendrá que implementar `buscarPorMedico`.
+- En `Servidor.main`, el CdU13, el CdU11 y el CdU14 comparten el mismo repositorio de solicitudes de seguimiento.
+
+## D-020 – Gestión y cancelación de solicitudes pendientes por parte del médico
+Fecha: 03/12 · It. 4 · Acta:  · Issue: #130
+
+### Contexto
+
+El CdU15, asociado al RF-10, amplía la consulta de solicitudes y agendas contemplada en el CdU14, permitiendo al médico gestionar el estado de sus propias solicitudes.
+
+El enunciado establece que el médico debe poder gestionar y consultar el estado de sus solicitudes y las agendas de realización disponibles, pero no concreta qué operaciones de modificación debe permitir el sistema. Por ello, se adopta una interpretación funcional acotada: permitir al médico cancelar sus solicitudes que todavía estén pendientes de cita.
+
+Esta funcionalidad debe respetar la separación de responsabilidades con el personal administrativo, que se encarga de la asignación y cancelación de citas, la gestión de las agendas y la lista de espera.
+
+### Decisión
+
+1. El médico podrá cancelar únicamente las solicitudes que le pertenezcan y que todavía estén pendientes de cita. No se permitirá eliminar físicamente las solicitudes, sino cambiar su estado para conservar su histórico.
+2. Para las solicitudes de pruebas diagnósticas (`SolicitudPrueba`), solo se permitirá la transición de estado `PENDIENTE` a `CANCELADA`. Las solicitudes que ya estén citadas o canceladas no podrán cancelarse mediante este caso de uso.
+3. Para las solicitudes de seguimiento, se considerará cada repetición (`RepeticionSeguimiento`) como una solicitud independiente, siguiendo el criterio establecido en D-019. Se añadirá el estado `CANCELADA` a `EstadoRepeticionSeguimiento` y solo se permitirá cancelar las repeticiones que estén en estado `PENDIENTE_CITA`. Las repeticiones que ya estén citadas no podrán cancelarse mediante el CdU15.
+4. El sistema deberá comprobar que el médico que solicita la operación es el propietario de la solicitud. Para ello, se utilizará el DNI del médico y el mecanismo de validación disponible en `RegistroMedicos`, siguiendo el criterio aplicado en el CdU13. Esta comprobación no sustituye a un futuro sistema de autenticación.
+5. Las solicitudes diagnósticas deberán almacenar el DNI del médico que las ha creado. Por tanto, se ampliará el modelo `SolicitudPrueba` y su persistencia en base de datos, y se adaptará el CdU12 para registrar dicha información al crear una solicitud. No se atribuirán solicitudes existentes a médicos sin disponer de información fiable sobre su autoría.
+6. El CdU15 no permitirá modificar la prioridad de las solicitudes, asignar o cancelar citas, ni modificar la agenda de realización. Estas operaciones corresponden a los casos de uso de gestión administrativa.
+7. La agenda y el estado de las citas seguirán siendo consultables mediante el CdU14. La cancelación de una solicitud pendiente no deberá modificar citas existentes, puesto que únicamente se permitirá cuando todavía no se haya asignado una cita.
+
+### Consecuencias
+
+- Se conservará el histórico de solicitudes y repeticiones canceladas.
+- Será necesario actualizar el modelo, los repositorios, los servicios y la persistencia de las solicitudes diagnósticas para incorporar el médico responsable.
+- Se deberá ampliar `EstadoRepeticionSeguimiento` con el estado `CANCELADA`.
+- El cliente deberá permitir iniciar la cancelación desde la consulta de solicitudes, solicitar confirmación al médico y actualizar el listado tras completar la operación.
+- Se mantendrá la separación entre la gestión de solicitudes del médico y la gestión administrativa de citas, agendas y listas de espera.

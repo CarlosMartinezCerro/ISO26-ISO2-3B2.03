@@ -1,0 +1,9 @@
+# CdU3, SC (ServicioCambioCitasImpl.solicitarCambio).
+# Las entradas inválidas de cada campo se cubren aparte mediante each use y PF.
+# Modelo pairwise de las interacciones con datos ya estructuralmente válidos.
+# Comprobar: pict CdU3-SC.pict.txt /e:CdU3-SC.semilla.txt
+
+Cita: ELEGIBLE, NO_ELEGIBLE
+Propuesta: FUTURA_DISTINTA, IGUAL_CITA
+DNI: COINCIDE, NO_COINCIDE
+Historial: LIBRE, PENDIENTE

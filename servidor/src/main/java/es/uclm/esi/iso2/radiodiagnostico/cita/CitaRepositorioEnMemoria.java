@@ -106,7 +106,7 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
     @Override
     public List<Cita> buscarPorDniPaciente(String dniPaciente) {
         return citas.stream()
-                .filter(cita -> cita.dniPaciente().equals(dniPaciente))
+                .filter(cita -> cita.dniPaciente().equalsIgnoreCase(dniPaciente))
                 .toList();
     }
 
