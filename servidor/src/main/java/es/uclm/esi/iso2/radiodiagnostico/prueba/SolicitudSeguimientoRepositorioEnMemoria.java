@@ -22,6 +22,13 @@ public class SolicitudSeguimientoRepositorioEnMemoria implements SolicitudSeguim
     }
 
     @Override
+    public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
+        return solicitudes.values().stream()
+                .filter(solicitud -> solicitud.dniMedico().equalsIgnoreCase(dniMedico))
+                .toList();
+    }
+
+    @Override
     public void guardar(SolicitudSeguimiento solicitud) {
         solicitudes.put(solicitud.id(), solicitud);
     }

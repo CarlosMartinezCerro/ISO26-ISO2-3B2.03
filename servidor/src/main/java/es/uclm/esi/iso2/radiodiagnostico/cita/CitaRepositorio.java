@@ -2,6 +2,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.cita;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -41,4 +42,10 @@ public interface CitaRepositorio {
     boolean existeSolapamiento(String sala, LocalDateTime inicio, Duration duracion, String idCitaExcluida);
 
     List<Cita> buscarPorDniPaciente(String dniPaciente);
+
+    /**
+     * Citas de cualquier estado cuyo día está entre las dos fechas, ambas incluidas (CdU14).
+     * No garantiza ningún orden.
+     */
+    List<Cita> buscarEntreFechas(LocalDate desde, LocalDate hasta);
 }

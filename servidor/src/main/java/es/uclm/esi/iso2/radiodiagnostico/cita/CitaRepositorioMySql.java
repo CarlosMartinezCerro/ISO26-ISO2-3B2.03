@@ -2,11 +2,13 @@
 package es.uclm.esi.iso2.radiodiagnostico.cita;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +39,20 @@ public class CitaRepositorioMySql implements CitaRepositorio {
                    motivo_cambio, num_reprogramaciones
             FROM cita
             WHERE dni_paciente = ?
+            ORDER BY fecha_hora
+            """;
+
+    /** Rango del tipo DATE de MySQL (PX-1). */
+    private static final LocalDate PRIMER_DIA_MYSQL = LocalDate.of(1000, 1, 1);
+    private static final LocalDate ULTIMO_DIA_MYSQL = LocalDate.of(9999, 12, 31);
+
+    /** Compara solo el día: así no hay que sumar un día a "hasta", que con LocalDate.MAX se desbordaría. */
+    private static final String BUSCAR_ENTRE_FECHAS = """
+            SELECT id, id_solicitud, dni_paciente, tipo_prueba,
+                   fecha_hora, sala, estado,
+                   motivo_cambio, num_reprogramaciones
+            FROM cita
+            WHERE DATE(fecha_hora) BETWEEN ? AND ?
             ORDER BY fecha_hora
             """;
 
@@ -163,6 +179,42 @@ public class CitaRepositorioMySql implements CitaRepositorio {
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron buscar las citas del paciente.", e);
         }
+    }
+
+    @Override
+    public List<Cita> buscarEntreFechas(LocalDate desde, LocalDate hasta) {
+        List<Cita> citas = new ArrayList<>();
+
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(BUSCAR_ENTRE_FECHAS)) {
+
+            statement.setDate(1, Date.valueOf(enRangoMySql(desde)));
+            statement.setDate(2, Date.valueOf(enRangoMySql(hasta)));
+
+            try (ResultSet resultado = statement.executeQuery()) {
+                while (resultado.next()) {
+                    citas.add(convertirCita(resultado));
+                }
+            }
+
+            return citas;
+
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron buscar las citas entre las fechas.", e);
+        }
+    }
+
+    /**
+     * Limita la fecha al rango del tipo DATE de MySQL. {@link Date#valueOf(LocalDate)} no admite años
+     * fuera de ese rango y daría otra fecha: con {@code LocalDate.MIN} a {@code LocalDate.MAX} se pediría
+     * un intervalo invertido y la agenda saldría vacía, a diferencia del repositorio en memoria (PX-1).
+     * Ninguna cita guardada puede estar fuera del rango, así que el resultado no cambia.
+     */
+    private static LocalDate enRangoMySql(LocalDate fecha) {
+        if (fecha.isBefore(PRIMER_DIA_MYSQL)) {
+            return PRIMER_DIA_MYSQL;
+        }
+        return fecha.isAfter(ULTIMO_DIA_MYSQL) ? ULTIMO_DIA_MYSQL : fecha;
     }
 
     @Override
