@@ -232,7 +232,7 @@ Fecha: 02/12 · It. 3 · Acta: [COMPLETAR] · Issue: [COMPLETAR]
 ---
 
 ## D-019 · CdU14: de qué solicitudes ve el médico su estado
-Fecha: 02/12 · It. 4 · Acta: [COMPLETAR] · Issue: #[número de tu issue del CdU14]
+Fecha: 02/12 · It. 4 · Acta:  · Issue: #
 
 **Contexto:** el CdU14 (RF-10) pide que el médico consulte el estado de sus solicitudes. Las solicitudes de seguimiento del CdU13 guardan el médico (`dniMedico`), pero las solicitudes diagnósticas del CdU12 (`SolicitudPrueba` y la tabla `solicitud`) no lo guardan, y el CdU12 identifica al paciente con sesión, no al médico.
 
@@ -254,3 +254,32 @@ Fecha: 02/12 · It. 4 · Acta: [COMPLETAR] · Issue: #[número de tu issue del C
 - Si el CdU12 pasa a guardar el médico, hay que añadir las solicitudes diagnósticas en `ServicioConsultaEstadoImpl` (y una búsqueda por médico en `SolicitudRepositorio`).
 - Cuando las solicitudes de seguimiento pasen a MySQL, la versión MySQL del repositorio tendrá que implementar `buscarPorMedico`.
 - En `Servidor.main`, el CdU13, el CdU11 y el CdU14 comparten el mismo repositorio de solicitudes de seguimiento.
+
+## D-020 – Gestión y cancelación de solicitudes pendientes por parte del médico
+Fecha: 03/12 · It. 4 · Acta:  · Issue: #130
+
+### Contexto
+
+El CdU15, asociado al RF-10, amplía la consulta de solicitudes y agendas contemplada en el CdU14, permitiendo al médico gestionar el estado de sus propias solicitudes.
+
+El enunciado establece que el médico debe poder gestionar y consultar el estado de sus solicitudes y las agendas de realización disponibles, pero no concreta qué operaciones de modificación debe permitir el sistema. Por ello, se adopta una interpretación funcional acotada: permitir al médico cancelar sus solicitudes que todavía estén pendientes de cita.
+
+Esta funcionalidad debe respetar la separación de responsabilidades con el personal administrativo, que se encarga de la asignación y cancelación de citas, la gestión de las agendas y la lista de espera.
+
+### Decisión
+
+1. El médico podrá cancelar únicamente las solicitudes que le pertenezcan y que todavía estén pendientes de cita. No se permitirá eliminar físicamente las solicitudes, sino cambiar su estado para conservar su histórico.
+2. Para las solicitudes de pruebas diagnósticas (`SolicitudPrueba`), solo se permitirá la transición de estado `PENDIENTE` a `CANCELADA`. Las solicitudes que ya estén citadas o canceladas no podrán cancelarse mediante este caso de uso.
+3. Para las solicitudes de seguimiento, se considerará cada repetición (`RepeticionSeguimiento`) como una solicitud independiente, siguiendo el criterio establecido en D-019. Se añadirá el estado `CANCELADA` a `EstadoRepeticionSeguimiento` y solo se permitirá cancelar las repeticiones que estén en estado `PENDIENTE_CITA`. Las repeticiones que ya estén citadas no podrán cancelarse mediante el CdU15.
+4. El sistema deberá comprobar que el médico que solicita la operación es el propietario de la solicitud. Para ello, se utilizará el DNI del médico y el mecanismo de validación disponible en `RegistroMedicos`, siguiendo el criterio aplicado en el CdU13. Esta comprobación no sustituye a un futuro sistema de autenticación.
+5. Las solicitudes diagnósticas deberán almacenar el DNI del médico que las ha creado. Por tanto, se ampliará el modelo `SolicitudPrueba` y su persistencia en base de datos, y se adaptará el CdU12 para registrar dicha información al crear una solicitud. No se atribuirán solicitudes existentes a médicos sin disponer de información fiable sobre su autoría.
+6. El CdU15 no permitirá modificar la prioridad de las solicitudes, asignar o cancelar citas, ni modificar la agenda de realización. Estas operaciones corresponden a los casos de uso de gestión administrativa.
+7. La agenda y el estado de las citas seguirán siendo consultables mediante el CdU14. La cancelación de una solicitud pendiente no deberá modificar citas existentes, puesto que únicamente se permitirá cuando todavía no se haya asignado una cita.
+
+### Consecuencias
+
+- Se conservará el histórico de solicitudes y repeticiones canceladas.
+- Será necesario actualizar el modelo, los repositorios, los servicios y la persistencia de las solicitudes diagnósticas para incorporar el médico responsable.
+- Se deberá ampliar `EstadoRepeticionSeguimiento` con el estado `CANCELADA`.
+- El cliente deberá permitir iniciar la cancelación desde la consulta de solicitudes, solicitar confirmación al médico y actualizar el listado tras completar la operación.
+- Se mantendrá la separación entre la gestión de solicitudes del médico y la gestión administrativa de citas, agendas y listas de espera.
