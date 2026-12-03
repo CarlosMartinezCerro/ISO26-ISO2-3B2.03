@@ -13,9 +13,10 @@ class ServicioSolicitudesImplTest {
         ServicioSolicitudes servicio = new ServicioSolicitudesImpl(repositorio);
 
         SolicitudPrueba solicitud = servicio.solicitar("12345678A",
-                new DatosSolicitudPrueba("TAC", PrioridadSolicitud.URGENTE));
+                new DatosSolicitudPrueba("00000001R", "TAC", PrioridadSolicitud.URGENTE));
 
         assertEquals("12345678A", solicitud.dniPaciente());
+        assertEquals("00000001R", solicitud.dniMedico());
         assertEquals("TAC", solicitud.tipoPrueba());
         assertEquals(EstadoSolicitud.PENDIENTE, solicitud.estado());
         assertEquals(solicitud, repositorio.buscarPorId(solicitud.id()).orElseThrow());
@@ -34,7 +35,15 @@ class ServicioSolicitudesImplTest {
         ServicioSolicitudes servicio = new ServicioSolicitudesImpl(new SolicitudRepositorioEnMemoria());
 
         assertThrows(DatosSolicitudInvalidosException.class,
-                () -> servicio.solicitar("12345678A", new DatosSolicitudPrueba("Prueba inventada", PrioridadSolicitud.ORDINARIO)));
+                () -> servicio.solicitar("12345678A", new DatosSolicitudPrueba("00000001R", "Prueba inventada", PrioridadSolicitud.ORDINARIO)));
+    }
+
+    @Test
+    void rechazaUnMedicoQueNoEstaRegistrado() {
+        ServicioSolicitudes servicio = new ServicioSolicitudesImpl(new SolicitudRepositorioEnMemoria());
+        assertThrows(DatosSolicitudInvalidosException.class,
+                () -> servicio.solicitar("12345678A",
+                        new DatosSolicitudPrueba("99999999X", "TAC", PrioridadSolicitud.URGENTE)));
     }
 
     @Test
@@ -47,6 +56,6 @@ class ServicioSolicitudesImplTest {
         });
 
         assertThrows(IllegalStateException.class,
-                () -> servicio.solicitar("12345678A", new DatosSolicitudPrueba("TAC", PrioridadSolicitud.ORDINARIO)));
+                () -> servicio.solicitar("12345678A", new DatosSolicitudPrueba("00000001R", "TAC", PrioridadSolicitud.ORDINARIO)));
     }
 }

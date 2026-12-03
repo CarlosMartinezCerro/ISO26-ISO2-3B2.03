@@ -17,6 +17,9 @@ import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.UnidadPeriodicidad;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.EstadoSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria;
 import io.javalin.Javalin;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -59,6 +62,22 @@ class RutasConsultaEstadoTest {
         JsonNode cuerpo = comprobar(get("/medicos/00000001R/solicitudes"), 200, true);
 
         assertEquals(List.of("REP-1-2", "REP-1-1", "REP-2-1"), ids(cuerpo.get("solicitudes")));
+    }
+
+    @Test
+    @DisplayName("RT-CdU12/15-01: solicitudes diagnósticas propias en la consulta del CdU14")
+    void solicitudesDiagnosticasDelMedico() throws Exception {
+        arrancar(false, true);
+
+        JsonNode cuerpo = comprobar(get("/medicos/00000001R/solicitudes"), 200, true);
+        JsonNode diagnostica = cuerpo.get("solicitudes").get(3);
+
+        assertEquals("SOL-DIAG-1", diagnostica.get("id").asText());
+        assertEquals("DIAGNOSTICA", diagnostica.get("origen").asText());
+        assertEquals("PAC-1", diagnostica.get("dniPaciente").asText());
+        assertEquals("PENDIENTE", diagnostica.get("estado").asText());
+        assertEquals(true, diagnostica.get("fechaPrevista").isNull());
+        assertEquals(true, diagnostica.get("idSeguimiento").isNull());
     }
 
     @Test
@@ -173,6 +192,10 @@ class RutasConsultaEstadoTest {
 
     /** Datos de los apartados 4.1 y 4.2 (solo los necesarios), o repositorios que fallan. */
     private void arrancar(boolean fallan) {
+        arrancar(fallan, false);
+    }
+
+    private void arrancar(boolean fallan, boolean conSolicitudDiagnostica) {
         SolicitudSeguimientoRepositorioEnMemoria seguimientos = fallan
                 ? new SolicitudSeguimientoRepositorioEnMemoria() {
                     @Override
@@ -189,6 +212,13 @@ class RutasConsultaEstadoTest {
                     }
                 }
                 : new CitaRepositorioEnMemoria();
+        SolicitudRepositorioEnMemoria diagnosticas = new SolicitudRepositorioEnMemoria();
+        if (conSolicitudDiagnostica) {
+            diagnosticas.guardar(new SolicitudPrueba("SOL-DIAG-1", "PAC-1", "00000001R", "TAC",
+                    PrioridadSolicitud.URGENTE, EstadoSolicitud.PENDIENTE));
+            diagnosticas.guardar(new SolicitudPrueba("SOL-DIAG-2", "PAC-2", "00000002W", "RX",
+                    PrioridadSolicitud.ORDINARIO, EstadoSolicitud.PENDIENTE));
+        }
         seguimientos.guardar(seguimiento("SEG-1", "FICTICIO-001", List.of(
                 new RepeticionSeguimiento("REP-1-1", "SEG-1", 2, LocalDate.of(2026, 12, 15),
                         EstadoRepeticionSeguimiento.PENDIENTE_CITA),
@@ -202,7 +232,8 @@ class RutasConsultaEstadoTest {
         citas.guardar(cita("A3", LocalDateTime.of(2026, 12, 1, 10, 0), EstadoCita.CANCELADA));
         citas.guardar(cita("A5", LocalDateTime.of(2026, 12, 1, 19, 30), EstadoCita.CONFIRMADA));
         app = Servidor.crear(new RutasConsultaEstado(new ControladorConsultaEstado(
-                new ServicioConsultaEstadoImpl(seguimientos, citas, new RegistroMedicosSimulado()))));
+                new ServicioConsultaEstadoImpl(seguimientos, diagnosticas, citas,
+                        new RegistroMedicosSimulado()))));
         app.start(0);
     }
 

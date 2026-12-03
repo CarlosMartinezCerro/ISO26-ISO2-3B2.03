@@ -170,6 +170,10 @@ Los casos existentes se reutilizarán o ampliarán en Fase 2 manteniendo el orá
 | HC-EU-06 | Conjetura | JSON vacío/mal formado en respuesta aceptada | `ErrorComunicacionException` | No se devuelve éxito |
 | HL-EU-01 | Each use | GET 200 con lista JSON | lista recibida | GET a `/pruebas-disponibles` |
 | HL-EU-02 | Clases equivalencia | GET no 200 o JSON inválido | `ErrorComunicacionException` | No mostrar catálogo parcial |
+| HL-CE-01 | Equivalencia / catálogo HTTP | GET 503 con JSON | `ErrorComunicacionException` con mensaje de catálogo | No se presenta catálogo |
+| HL-EG-01 | Conjetura / catálogo HTTP | GET 200 con JSON mal formado | `ErrorComunicacionException` con mensaje de respuesta inválida | No se devuelve lista |
+| HS-EG-03 | Conjetura / transporte HTTP | Servidor inaccesible durante GET | `ErrorComunicacionException` de comunicación | No se presenta catálogo ni resultado exitoso |
+| HS-EG-04 | Conjetura / transporte HTTP | Hilo interrumpido durante GET | `ErrorComunicacionException`; indicador de interrupción preservado | No se presenta catálogo ni resultado exitoso |
 | HS-DC-01 | Decisiones | HTTP 201 | parsea respuesta | Resultado del cuerpo |
 | HS-DC-02 | Decisiones | HTTP 400 | parsea respuesta | Resultado de rechazo |
 | HS-DC-03 | Decisiones | HTTP 500 | error comunicación | No resultado |
@@ -179,11 +183,14 @@ Los casos existentes se reutilizarán o ampliarán en Fase 2 manteniendo el orá
 | CS-EU-04 | Each use | prioridad null/vacía/blanca | error de datos sin llamar cliente | sin activar envío |
 | CS-EU-05 | Conjetura | cliente lanza `ErrorComunicacionException` | vista muestra mensaje de error, sin éxito | envío finalizado |
 | CS-EU-06 | Pairwise | envío en curso y segundo intento | no duplica llamada | una tarea pendiente |
+| CS-CE-03 | Equivalencia / datos obligatorios | DNI del médico null, vacío o solo espacios; tipo y prioridad válidos | error de datos antes de enviar | cliente no invocado; botón no queda en envío |
 | CLi-EU-01 | Each use | lista disponible | se muestra en vista | una carga |
 | CLi-EU-02 | Conjetura | error de comunicación al cargar | vista muestra error | no se presenta catálogo como éxito |
 | VM-EU-01 | Each use | catálogo de dos tipos | selector contiene tipos y selección limpia | catálogo reemplazado |
 | VM-EU-02 | Each use | estado enviando true/false | botón deshabilitado/habilitado | estado reflejado |
 | VM-EU-03 | Each use | selección usuario y callback | getters devuelven selecciones; al pulsar ejecuta acción una vez | una llamada a acción |
+| DS-EU-01 | Each use / DTO cliente | DNI `00000001R`, tipo `TAC`, prioridad `URGENTE` | Los tres accesores conservan los valores | DTO asociado al médico esperado |
+| DS-CE-01 | Equivalencia / compatibilidad DTO | Constructor de dos argumentos, tipo `TAC`, prioridad `ORDINARIO` | DNI queda null y el resto conserva sus valores | No se inventa médico para llamadas antiguas |
 
 ## 8. Cobertura existente y dudas
 

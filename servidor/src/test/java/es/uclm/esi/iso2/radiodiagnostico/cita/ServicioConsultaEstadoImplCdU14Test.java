@@ -9,6 +9,10 @@ import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicos;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.UsuarioNoMedicoException;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.EstadoSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -74,28 +78,40 @@ class ServicioConsultaEstadoImplCdU14Test {
         @DisplayName("SC-EU-01 = SC-PW-01: constructor correcto")
         void constructorCorrecto() {
             assertNotNull(new ServicioConsultaEstadoImpl(new SolicitudSeguimientoRepositorioEnMemoria(),
-                    new CitaRepositorioEnMemoria(), new RegistroMedicosSimulado()));
+                    new SolicitudRepositorioEnMemoria(), new CitaRepositorioEnMemoria(),
+                    new RegistroMedicosSimulado()));
         }
 
         @Test
         @DisplayName("SC-EU-02: el repositorio de seguimientos es obligatorio")
         void seguimientosObligatorio() {
             assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(null,
-                    new CitaRepositorioEnMemoria(), new RegistroMedicosSimulado()));
+                    new SolicitudRepositorioEnMemoria(), new CitaRepositorioEnMemoria(),
+                    new RegistroMedicosSimulado()));
+        }
+
+        @Test
+        @DisplayName("SC-EU-03: el repositorio de solicitudes diagnósticas es obligatorio")
+        void diagnosticasObligatorio() {
+            assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(
+                    new SolicitudSeguimientoRepositorioEnMemoria(), null, new CitaRepositorioEnMemoria(),
+                    new RegistroMedicosSimulado()));
         }
 
         @Test
         @DisplayName("SC-EU-03: el repositorio de citas es obligatorio")
         void citasObligatorio() {
             assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(
-                    new SolicitudSeguimientoRepositorioEnMemoria(), null, new RegistroMedicosSimulado()));
+                    new SolicitudSeguimientoRepositorioEnMemoria(), new SolicitudRepositorioEnMemoria(), null,
+                    new RegistroMedicosSimulado()));
         }
 
         @Test
         @DisplayName("SC-EU-04: el registro de médicos es obligatorio")
         void medicosObligatorio() {
             assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(
-                    new SolicitudSeguimientoRepositorioEnMemoria(), new CitaRepositorioEnMemoria(), null));
+                    new SolicitudSeguimientoRepositorioEnMemoria(), new SolicitudRepositorioEnMemoria(),
+                    new CitaRepositorioEnMemoria(), null));
         }
     }
 
@@ -121,30 +137,54 @@ class ServicioConsultaEstadoImplCdU14Test {
         @DisplayName("SC-PW-02: citas y médicos null")
         void citasYMedicosNulos() {
             assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(
-                    new SolicitudSeguimientoRepositorioEnMemoria(), null, null));
+                    new SolicitudSeguimientoRepositorioEnMemoria(), new SolicitudRepositorioEnMemoria(), null,
+                    null));
         }
 
         @Test
         @DisplayName("SC-PW-03: seguimientos y médicos null")
         void seguimientosYMedicosNulos() {
             assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(null,
-                    new CitaRepositorioEnMemoria(), null));
+                    new SolicitudRepositorioEnMemoria(), new CitaRepositorioEnMemoria(), null));
         }
 
         @Test
         @DisplayName("SC-PW-04: seguimientos y citas null")
         void seguimientosYCitasNulos() {
-            assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(null, null,
-                    new RegistroMedicosSimulado()));
+            assertThrows(NullPointerException.class, () -> new ServicioConsultaEstadoImpl(null,
+                    new SolicitudRepositorioEnMemoria(), null, new RegistroMedicosSimulado()));
         }
     }
 
     private static final RegistroMedicos MEDICOS = new RegistroMedicosSimulado();
 
+    @Test
+    @DisplayName("SS-CdU12-01: incluye solicitudes diagnósticas propias y filtra por estado")
+    void incluyeSolicitudesDiagnosticasDelMedico() {
+        var diagnosticas = new SolicitudRepositorioEnMemoria();
+        diagnosticas.guardar(new SolicitudPrueba("SOL-1", "PAC-1", "00000001R", "TAC",
+                PrioridadSolicitud.URGENTE, EstadoSolicitud.PENDIENTE));
+        diagnosticas.guardar(new SolicitudPrueba("SOL-2", "PAC-2", "00000002W", "RX",
+                PrioridadSolicitud.ORDINARIO, EstadoSolicitud.PENDIENTE));
+        diagnosticas.guardar(new SolicitudPrueba("SOL-3", "PAC-1", "00000001R", "RM",
+                PrioridadSolicitud.ORDINARIO, EstadoSolicitud.CANCELADA));
+        var servicio = new ServicioConsultaEstadoImpl(new SolicitudSeguimientoRepositorioEnMemoria(),
+                diagnosticas, new CitaRepositorioEnMemoria(), MEDICOS);
+
+        List<SolicitudMedico> todas = servicio.consultarSolicitudes("00000001R", null);
+        assertEquals(List.of("SOL-1", "SOL-3"), todas.stream().map(SolicitudMedico::id).toList());
+        assertEquals(SolicitudMedico.DIAGNOSTICA, todas.get(0).origen());
+        assertEquals(null, todas.get(0).fechaPrevista());
+        assertEquals(null, todas.get(0).idSeguimiento());
+        assertEquals(List.of("SOL-1"), servicio.consultarSolicitudes("00000001R", EstadoSolicitud.PENDIENTE)
+                .stream().map(SolicitudMedico::id).toList());
+    }
+
     /** SS: resultado y postcondiciones (PC1: no se escribe nada; PC2: además no se consulta). */
     private static void comprobarSolicitudes(String id, String entradas, String esperado) {
         CasoConsultaEstado caso = new CasoConsultaEstado(entradas);
-        ServicioConsultaEstado servicio = new ServicioConsultaEstadoImpl(caso.seguimientos, caso.citas, MEDICOS);
+        ServicioConsultaEstado servicio = new ServicioConsultaEstadoImpl(caso.seguimientos, caso.diagnosticas,
+                caso.citas, MEDICOS);
 
         switch (esperado.trim()) {
             case "DI(dniMedico)" -> {
@@ -172,7 +212,8 @@ class ServicioConsultaEstadoImplCdU14Test {
     /** SA: resultado y postcondición (el repositorio no cambia; con DI no se consulta). */
     private static void comprobarAgenda(String id, String entradas, String esperado) {
         CasoConsultaEstado caso = new CasoConsultaEstado(entradas);
-        ServicioConsultaEstado servicio = new ServicioConsultaEstadoImpl(caso.seguimientos, caso.citas, MEDICOS);
+        ServicioConsultaEstado servicio = new ServicioConsultaEstadoImpl(caso.seguimientos, caso.diagnosticas,
+                caso.citas, MEDICOS);
         String resultado = esperado.trim();
 
         if (resultado.startsWith("DI(")) {

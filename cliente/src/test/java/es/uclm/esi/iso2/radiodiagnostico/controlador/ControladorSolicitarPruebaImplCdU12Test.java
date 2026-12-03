@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ControladorSolicitarPruebaImplCdU12Test {
     @Nested class EachUse {
@@ -49,6 +51,25 @@ class ControladorSolicitarPruebaImplCdU12Test {
         }
     }
 
+    @ParameterizedTest(name = "CS-CE-03-{index}")
+    @NullSource
+    @ValueSource(strings = {"", "   "})
+    @DisplayName("CS-CE-03: DNI médico ausente o en blanco")
+    void dniMedicoObligatorioNoEnviaSolicitud(String dniMedico) {
+        VistaFalsa v = new VistaFalsa();
+        ClienteFalso c = new ClienteFalso();
+        v.dniMedico = dniMedico;
+        v.tipo = "TAC";
+        v.prioridad = "URGENTE";
+
+        controlador(v, c, Runnable::run).solicitar();
+
+        assertEquals(0, c.envios);
+        assertNotNull(v.error);
+        assertNull(v.exito);
+        assertFalse(v.enviando);
+    }
+
     @Nested class ErrorGuessing {
         @Test @DisplayName("CLi-PF-01")
         void errorAlCargarSeMuestraSinCatalogo() {
@@ -80,10 +101,11 @@ class ControladorSolicitarPruebaImplCdU12Test {
         return new ControladorSolicitarPruebaImpl(v, c, e, Runnable::run);
     }
     private static class VistaFalsa implements VistaSolicitarPrueba {
-        String tipo, prioridad, exito, error; boolean enviando; List<String> pruebas = List.of();
+        String tipo, prioridad, exito, error; String dniMedico = "00000001R"; boolean enviando; List<String> pruebas = List.of();
         public void mostrarPruebas(List<String> p) { pruebas = p; }
         public String obtenerTipoPrueba() { return tipo; }
         public String obtenerPrioridad() { return prioridad; }
+        public String obtenerDniMedico() { return dniMedico; }
         public void establecerEnviando(boolean b) { enviando = b; }
         public void mostrarExito(String s) { exito = s; }
         public void mostrarError(String s) { error = s; }

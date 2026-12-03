@@ -16,13 +16,13 @@ class ControladorSolicitudesCdU12Test {
         @Test @DisplayName("CP-EU-01")
         void confirmaSolicitudDelServicio() {
             when(servicio.solicitar(anyString(), any())).thenReturn(new SolicitudPrueba(
-                    "SOL-1", "12345678A", "TAC", PrioridadSolicitud.URGENTE, EstadoSolicitud.PENDIENTE));
+                    "SOL-1", "12345678A", "00000001R", "TAC", PrioridadSolicitud.URGENTE, EstadoSolicitud.PENDIENTE));
             ResultadoSolicitud r = new ControladorSolicitudes(servicio).solicitar(
-                    "12345678A", new DatosSolicitudPrueba("TAC", PrioridadSolicitud.URGENTE));
+                    "12345678A", new DatosSolicitudPrueba("00000001R", "TAC", PrioridadSolicitud.URGENTE));
             assertTrue(r.correcto());
             assertEquals("SOL-1", r.idSolicitud());
             assertEquals("PENDIENTE", r.estado().name());
-            verify(servicio).solicitar("12345678A", new DatosSolicitudPrueba("TAC", PrioridadSolicitud.URGENTE));
+            verify(servicio).solicitar("12345678A", new DatosSolicitudPrueba("00000001R", "TAC", PrioridadSolicitud.URGENTE));
         }
 
         @Test @DisplayName("CP-EU-02")

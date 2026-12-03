@@ -17,7 +17,7 @@ class ClienteSolicitudesHttpCdU12Test {
         @CsvFileSource(resources = "/cdu12/http-respuestas.csv", numLinesToSkip = 0)
         void parseaRespuestasDeRegistroAceptadas(int estado, String cuerpo, boolean correcto) throws Exception {
             try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
-                ResultadoSolicitud r = new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE"));
+                ResultadoSolicitud r = new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE"));
                 assertEquals(correcto, r.correcto());
                 if (correcto) { assertEquals("SOL-1", r.idSolicitud()); assertEquals("PENDIENTE", r.estado()); }
             }
@@ -29,6 +29,24 @@ class ClienteSolicitudesHttpCdU12Test {
                 assertEquals(java.util.List.of("TAC"), new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
             }
         }
+
+        @Test @DisplayName("HL-CE-01")
+        void rechazaRespuestaNoExitosaDelCatalogo() throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(503, "{}")) {
+                ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
+                assertEquals("No se pudieron cargar las pruebas disponibles.", error.getMessage());
+            }
+        }
+
+        @Test @DisplayName("HL-EG-01")
+        void rechazaJsonMalformadoEnCatalogo() throws Exception {
+            try (ServidorLocal servidor = new ServidorLocal(200, "[")) {
+                ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp(servidor.url()).obtenerPruebasDisponibles());
+                assertEquals("La respuesta de pruebas no es válida.", error.getMessage());
+            }
+        }
     }
 
     @Nested class ErrorGuessing {
@@ -36,7 +54,7 @@ class ClienteSolicitudesHttpCdU12Test {
         void estado401SeInformaComoErrorDeAutenticacion() throws Exception {
             try (ServidorLocal servidor = new ServidorLocal(401, "{}")) {
                 ErrorComunicacionException e = assertThrows(ErrorComunicacionException.class,
-                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE")));
                 assertTrue(e.getMessage().contains("autenticado"));
             }
         }
@@ -46,7 +64,27 @@ class ClienteSolicitudesHttpCdU12Test {
         void errorHttpONoJsonNoProduceResultadoExitoso(int estado, String cuerpo) throws Exception {
             try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
                 assertThrows(ErrorComunicacionException.class,
-                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE")));
+            }
+        }
+
+        @Test @DisplayName("HS-EG-03")
+        void falloDeTransporteNoSePresentaComoSolicitudRegistrada() {
+            ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                    () -> new ClienteSolicitudesHttp("http://localhost:1").obtenerPruebasDisponibles());
+            assertEquals("No se pudo contactar con el servidor.", error.getMessage());
+        }
+
+        @Test @DisplayName("HS-EG-04")
+        void interrupcionSeConservaYSeNotifica() {
+            Thread.currentThread().interrupt();
+            try {
+                ErrorComunicacionException error = assertThrows(ErrorComunicacionException.class,
+                        () -> new ClienteSolicitudesHttp("http://localhost:7070").obtenerPruebasDisponibles());
+                assertEquals("Se interrumpió la comunicación con el servidor.", error.getMessage());
+                assertTrue(Thread.currentThread().isInterrupted());
+            } finally {
+                Thread.interrupted();
             }
         }
     }

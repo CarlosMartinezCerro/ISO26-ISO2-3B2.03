@@ -13,23 +13,30 @@ import javax.sql.DataSource;
 public class SolicitudRepositorioMySql implements SolicitudRepositorio {
 
     private static final String GUARDAR = """
-            INSERT INTO solicitud (id, dni_paciente, tipo_prueba, prioridad, estado)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE dni_paciente = VALUES(dni_paciente),
+            INSERT INTO solicitud (id, dni_paciente, dni_medico, tipo_prueba, prioridad, estado)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE dni_paciente = VALUES(dni_paciente), dni_medico = VALUES(dni_medico),
                 tipo_prueba = VALUES(tipo_prueba), prioridad = VALUES(prioridad),
                 estado = VALUES(estado)
             """;
     private static final String BUSCAR_POR_ID = """
-            SELECT id, dni_paciente, tipo_prueba, prioridad, estado
+            SELECT id, dni_paciente, dni_medico, tipo_prueba, prioridad, estado
             FROM solicitud WHERE id = ?
             """;
     private static final String BUSCAR_POR_ESTADO = """
-            SELECT id, dni_paciente, tipo_prueba, prioridad, estado
+            SELECT id, dni_paciente, dni_medico, tipo_prueba, prioridad, estado
             FROM solicitud WHERE estado = ?
             """;
     private static final String BUSCAR_POR_PACIENTE = """
-            SELECT id, dni_paciente, tipo_prueba, prioridad, estado
+            SELECT id, dni_paciente, dni_medico, tipo_prueba, prioridad, estado
             FROM solicitud WHERE dni_paciente = ?
+            """;
+    private static final String BUSCAR_POR_MEDICO = """
+            SELECT id, dni_paciente, dni_medico, tipo_prueba, prioridad, estado
+            FROM solicitud WHERE dni_medico = ?
+            """;
+    private static final String CANCELAR_PENDIENTE = """
+            UPDATE solicitud SET estado = ? WHERE id = ? AND dni_medico = ? AND estado = ?
             """;
 
     private final DataSource dataSource;
@@ -65,6 +72,11 @@ public class SolicitudRepositorioMySql implements SolicitudRepositorio {
         return buscar(BUSCAR_POR_PACIENTE, dniPaciente);
     }
 
+    @Override
+    public List<SolicitudPrueba> buscarPorMedico(String dniMedico) {
+        return buscar(BUSCAR_POR_MEDICO, dniMedico);
+    }
+
     private List<SolicitudPrueba> buscar(String consulta, String parametro) {
         List<SolicitudPrueba> resultado = new ArrayList<>();
         try (var connection = dataSource.getConnection();
@@ -88,17 +100,33 @@ public class SolicitudRepositorioMySql implements SolicitudRepositorio {
              PreparedStatement statement = connection.prepareStatement(GUARDAR)) {
             statement.setString(1, solicitud.id());
             statement.setString(2, solicitud.dniPaciente());
-            statement.setString(3, solicitud.tipoPrueba());
-            statement.setString(4, solicitud.prioridad().name());
-            statement.setString(5, solicitud.estado().name());
+            statement.setString(3, solicitud.dniMedico());
+            statement.setString(4, solicitud.tipoPrueba());
+            statement.setString(5, solicitud.prioridad().name());
+            statement.setString(6, solicitud.estado().name());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo guardar la solicitud.", e);
         }
     }
 
+    @Override
+    public boolean cancelarPendiente(String id, String dniMedico) {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CANCELAR_PENDIENTE)) {
+            statement.setString(1, EstadoSolicitud.CANCELADA.name());
+            statement.setString(2, id);
+            statement.setString(3, dniMedico);
+            statement.setString(4, EstadoSolicitud.PENDIENTE.name());
+            return statement.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo cancelar la solicitud.", e);
+        }
+    }
+
     private SolicitudPrueba convertir(ResultSet fila) throws SQLException {
         return new SolicitudPrueba(fila.getString("id"), fila.getString("dni_paciente"),
+                fila.getString("dni_medico"),
                 fila.getString("tipo_prueba"),
                 PrioridadSolicitud.valueOf(fila.getString("prioridad")),
                 EstadoSolicitud.valueOf(fila.getString("estado")));

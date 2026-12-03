@@ -30,7 +30,7 @@ class RutasSolicitudesTest {
 
             HttpRequest post = HttpRequest.newBuilder(uri(app, "/solicitudes"))
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString("{\"tipoPrueba\":\"TAC\",\"prioridad\":\"URGENTE\"}"))
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"dniMedico\":\"00000001R\",\"tipoPrueba\":\"TAC\",\"prioridad\":\"URGENTE\"}"))
                     .build();
             HttpResponse<String> respuesta = cliente.send(post, HttpResponse.BodyHandlers.ofString());
             assertEquals(201, respuesta.statusCode());
@@ -50,7 +50,7 @@ class RutasSolicitudesTest {
             HttpResponse<String> respuesta = HttpClient.newHttpClient().send(
                     HttpRequest.newBuilder(uri(app, "/solicitudes"))
                             .header("Content-Type", "application/json")
-                            .POST(HttpRequest.BodyPublishers.ofString("{\"tipoPrueba\":\"TAC\",\"prioridad\":\"URGENTE\"}"))
+                            .POST(HttpRequest.BodyPublishers.ofString("{\"dniMedico\":\"00000001R\",\"tipoPrueba\":\"TAC\",\"prioridad\":\"URGENTE\"}"))
                             .build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(401, respuesta.statusCode());
             assertTrue(respuesta.body().contains("autenticado"));
@@ -74,7 +74,7 @@ class RutasSolicitudesTest {
             HttpResponse<String> respuesta = HttpClient.newHttpClient().send(
                     HttpRequest.newBuilder(uri(app, "/solicitudes"))
                             .header("Content-Type", "application/json")
-                            .POST(HttpRequest.BodyPublishers.ofString("{\"tipoPrueba\":\"TAC\",\"prioridad\":\"URGENTE\"}"))
+                            .POST(HttpRequest.BodyPublishers.ofString("{\"dniMedico\":\"00000001R\",\"tipoPrueba\":\"TAC\",\"prioridad\":\"URGENTE\"}"))
                             .build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(500, respuesta.statusCode());
             assertTrue(respuesta.body().contains("No se pudo registrar"));

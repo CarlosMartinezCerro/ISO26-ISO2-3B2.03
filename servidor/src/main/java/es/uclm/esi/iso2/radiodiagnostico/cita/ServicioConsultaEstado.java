@@ -9,7 +9,7 @@ public interface ServicioConsultaEstado {
 
     /**
      * Solicitudes que ha pedido el médico, con su estado, ordenadas por fecha prevista.
-     * Por ahora solo las de seguimiento (CdU13): las diagnósticas del CdU12 no guardan el médico (D-019).
+     * Solicitudes diagnósticas (CdU12) y repeticiones de seguimiento (CdU13), filtradas por propietario.
      *
      * @param estado solo las que estén en ese estado, o todas si es null
      * @throws DatosConsultaInvalidosException si falta el DNI del médico

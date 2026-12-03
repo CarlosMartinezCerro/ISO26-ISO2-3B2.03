@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -50,8 +51,10 @@ class VentanaSolicitarPruebaCdU12Test {
                 ventana.mostrarPruebas(List.of("TAC"));
                 ((ComboBox<String>) ventana.lookup("#comboPrueba")).setValue("TAC");
                 ((ComboBox<String>) ventana.lookup("#comboPrioridad")).setValue("URGENTE");
+                ((TextField) ventana.lookup("#dniMedico")).setText("00000001R");
                 ventana.alPulsarSolicitar(() -> disparada.set(true));
                 assertEquals("TAC", ventana.obtenerTipoPrueba()); assertEquals("URGENTE", ventana.obtenerPrioridad());
+                assertEquals("00000001R", ventana.obtenerDniMedico());
                 ((Button) ventana.lookup("#botonSolicitar")).fire(); return null;
             });
             assertTrue(disparada.get());

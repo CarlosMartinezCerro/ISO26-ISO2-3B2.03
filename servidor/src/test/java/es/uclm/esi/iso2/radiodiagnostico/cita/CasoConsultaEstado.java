@@ -8,6 +8,7 @@ import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioE
 import es.uclm.esi.iso2.radiodiagnostico.prueba.UnidadPeriodicidad;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -35,13 +36,13 @@ final class CasoConsultaEstado {
 
     /** Repeticiones que puede devolver SS, tal como deben salir (tabla del apartado 4.1). */
     static final Map<String, SolicitudMedico> SOLICITUDES = Map.of(
-            "REP-1-1", resumen("REP-1-1", "FICTICIO-001", "Ecografía", PrioridadSolicitud.ORDINARIO,
+            "REP-1-1", resumen("REP-1-1", "SEG-1", "FICTICIO-001", "Ecografía", PrioridadSolicitud.ORDINARIO,
                     LocalDate.of(2026, 12, 15), EstadoSolicitud.PENDIENTE),
-            "REP-1-2", resumen("REP-1-2", "FICTICIO-001", "Ecografía", PrioridadSolicitud.ORDINARIO,
+            "REP-1-2", resumen("REP-1-2", "SEG-1", "FICTICIO-001", "Ecografía", PrioridadSolicitud.ORDINARIO,
                     LocalDate.of(2026, 11, 20), EstadoSolicitud.CITADA),
-            "REP-2-1", resumen("REP-2-1", "FICTICIO-002", "Resonancia", PrioridadSolicitud.URGENTE,
+            "REP-2-1", resumen("REP-2-1", "SEG-2", "FICTICIO-002", "Resonancia", PrioridadSolicitud.URGENTE,
                     LocalDate.of(2026, 12, 15), EstadoSolicitud.PENDIENTE),
-            "REP-3-1", resumen("REP-3-1", "FICTICIO-003", "TAC", PrioridadSolicitud.PREFERENTE,
+            "REP-3-1", resumen("REP-3-1", "SEG-3", "FICTICIO-003", "TAC", PrioridadSolicitud.PREFERENTE,
                     LocalDate.of(2026, 12, 10), EstadoSolicitud.CITADA));
 
     /** Citas de C1 (tabla del apartado 4.2). */
@@ -57,6 +58,7 @@ final class CasoConsultaEstado {
 
     private final Map<Character, Integer> codigos = new HashMap<>();
     final Seguimientos seguimientos;
+    final SolicitudRepositorioEnMemoria diagnosticas = new SolicitudRepositorioEnMemoria();
     final Citas citas;
 
     CasoConsultaEstado(String texto) {
@@ -93,9 +95,10 @@ final class CasoConsultaEstado {
         return codigos.get(variable);
     }
 
-    private static SolicitudMedico resumen(String id, String paciente, String prueba, PrioridadSolicitud prioridad,
-                                           LocalDate fecha, EstadoSolicitud estado) {
-        return new SolicitudMedico(id, SolicitudMedico.SEGUIMIENTO, paciente, prueba, prioridad, fecha, estado);
+    private static SolicitudMedico resumen(String id, String idSeguimiento, String paciente, String prueba,
+                                           PrioridadSolicitud prioridad, LocalDate fecha, EstadoSolicitud estado) {
+        return new SolicitudMedico(id, SolicitudMedico.SEGUIMIENTO, paciente, prueba, prioridad, fecha,
+                idSeguimiento, estado);
     }
 
     private static Cita cita(String id, LocalDateTime fechaHora, String sala, EstadoCita estado) {
