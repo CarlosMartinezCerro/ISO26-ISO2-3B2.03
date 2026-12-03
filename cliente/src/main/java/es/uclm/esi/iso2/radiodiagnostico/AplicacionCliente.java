@@ -5,6 +5,10 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConsultaEstadoHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstado;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteRealizacionPruebaHttp;
@@ -117,6 +121,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirHistorialPruebas(url)),
                 botonMenu("CdU27 · Cancelar cita solicitada",
                         () -> abrirCancelarCita(url)),
+                botonMenu("CdU14 · Consultar estado y agenda",
+                        () -> abrirConsultarEstado(url)),
                 botonMenu("CdU5 · Notificar",
                         () -> abrirNotificar(url)));
 
@@ -179,6 +185,15 @@ public class AplicacionCliente extends Application {
         vista.alPulsarBuscar(controlador::buscarCitas);
         vista.alPulsarReprogramar(controlador::reprogramarCita);
         abrir(VentanaReprogramarCita.TITULO, vista);
+    }
+
+    private static void abrirConsultarEstado(String url) {
+        VentanaConsultarEstado vista = new VentanaConsultarEstado();
+        ControladorConsultarEstado controlador =
+                new ControladorConsultarEstadoImpl(vista, new ClienteConsultaEstadoHttp(url));
+        vista.alPulsarSolicitudes(controlador::consultarSolicitudes);
+        vista.alPulsarAgenda(controlador::consultarAgenda);
+        abrir(VentanaConsultarEstado.TITULO, vista);
     }
 
     private static void abrirCrearInforme(String url) {
