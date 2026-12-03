@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.cita;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -106,6 +107,14 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
     public List<Cita> buscarPorDniPaciente(String dniPaciente) {
         return citas.stream()
                 .filter(cita -> cita.dniPaciente().equalsIgnoreCase(dniPaciente))
+                .toList();
+    }
+
+    @Override
+    public List<Cita> buscarEntreFechas(LocalDate desde, LocalDate hasta) {
+        return citas.stream()
+                .filter(cita -> !cita.fechaHora().toLocalDate().isBefore(desde)
+                        && !cita.fechaHora().toLocalDate().isAfter(hasta))
                 .toList();
     }
 

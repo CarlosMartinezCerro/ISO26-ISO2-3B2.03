@@ -17,6 +17,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -77,6 +78,12 @@ class RutasCitasErrorTest {
                     String dniPaciente) {
                 throw new IllegalStateException(
                         "Error simulado del repositorio");
+            }
+
+            @Override
+            public List<Cita> buscarEntreFechas(
+                    LocalDate desde, LocalDate hasta) {
+                return List.of();
             }
         };
 

@@ -1,0 +1,12 @@
+# CdU14, unidad SS: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU14-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU14-SS.pict.txt
+# Comprobar:  pict CdU14-SS.pict.txt /e:CdU14-SS.semilla.txt
+#             La semilla son los 36 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+dniMedico: D1, D2, D3, D4, D5, D6, D7, D8, D9
+estado: E1, E2, E3, E4
+repositorio: R1, R2, R3

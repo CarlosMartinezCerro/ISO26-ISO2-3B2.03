@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -276,6 +277,9 @@ class ServicioCambioCitasImplCdU3Test {
             throw new UnsupportedOperationException();
         }
         @Override public List<Cita> buscarPorDniPaciente(String dniPaciente) {
+            throw new UnsupportedOperationException();
+        }
+        @Override public List<Cita> buscarEntreFechas(LocalDate desde, LocalDate hasta) {
             throw new UnsupportedOperationException();
         }
     }
