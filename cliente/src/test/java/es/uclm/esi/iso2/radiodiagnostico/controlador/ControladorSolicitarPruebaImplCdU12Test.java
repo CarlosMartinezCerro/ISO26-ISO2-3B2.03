@@ -80,10 +80,11 @@ class ControladorSolicitarPruebaImplCdU12Test {
         return new ControladorSolicitarPruebaImpl(v, c, e, Runnable::run);
     }
     private static class VistaFalsa implements VistaSolicitarPrueba {
-        String tipo, prioridad, exito, error; boolean enviando; List<String> pruebas = List.of();
+        String tipo, prioridad, exito, error; String dniMedico = "00000001R"; boolean enviando; List<String> pruebas = List.of();
         public void mostrarPruebas(List<String> p) { pruebas = p; }
         public String obtenerTipoPrueba() { return tipo; }
         public String obtenerPrioridad() { return prioridad; }
+        public String obtenerDniMedico() { return dniMedico; }
         public void establecerEnviando(boolean b) { enviando = b; }
         public void mostrarExito(String s) { exito = s; }
         public void mostrarError(String s) { error = s; }

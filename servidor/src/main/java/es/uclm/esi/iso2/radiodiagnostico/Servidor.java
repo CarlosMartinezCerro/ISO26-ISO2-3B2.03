@@ -59,6 +59,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultaSeguimie
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConsultaSeguimientos;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasSolicitudes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionSolicitudes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasGestionSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ImagenRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioHistorialPruebasImpl;
@@ -82,11 +84,13 @@ import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioConsultaSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.sistemasexternos.HistorialClinicoSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioGestionSolicitudesImpl;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
 
@@ -120,7 +124,8 @@ public final class Servidor {
         // Un único repositorio de pacientes: los que se dan de alta (CdU22) son los que se notifican (CdU5).
         PacienteRepositorio pacientes = repositorioPacientes();
         // CdU14: el médico consulta las mismas solicitudes de seguimiento que crea el CdU13.
-        SolicitudSeguimientoRepositorio repositorioSeguimientos = new SolicitudSeguimientoRepositorioEnMemoria();
+        SolicitudSeguimientoRepositorio repositorioSeguimientos =
+        new SolicitudSeguimientoRepositorioEnMemoria();
         ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos(repositorioSeguimientos);
 
         // Un único repositorio de citas para todos los casos de uso de citas
@@ -152,6 +157,10 @@ public final class Servidor {
                 new RutasConsultaSeguimientos(new ControladorConsultaSeguimientos(
                         new ServicioConsultaSeguimientoImpl(seguimientos))),
 
+                new RutasGestionSolicitudes(new ControladorGestionSolicitudes(
+                        new ServicioGestionSolicitudesImpl(solicitudes, repositorioSeguimientos,
+                                new RegistroMedicosSimulado()))),
+
                 new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
 
                 new RutasCambioCitas(new ControladorCambioCitas(
@@ -172,11 +181,11 @@ public final class Servidor {
                         new ServicioRealizacionPruebaImpl(citas))),
                 // CdU14: mismas citas y mismas solicitudes de seguimiento que el resto de casos de uso.
                 new RutasConsultaEstado(new ControladorConsultaEstado(
-                        new ServicioConsultaEstadoImpl(repositorioSeguimientos, citas,
+                        new ServicioConsultaEstadoImpl(repositorioSeguimientos, solicitudes, citas,
                                 new RegistroMedicosSimulado()))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
-                        new ServicioSolicitudesImpl(solicitudes))),
+                        new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado()))),
 
                 new RutasHistorialPruebas(new ControladorHistorialPruebas(
                         new ServicioHistorialPruebasImpl(imagenes, solicitudes))),
@@ -194,12 +203,13 @@ public final class Servidor {
      * Servicio de seguimientos del CdU13. El CdU11 consulta esta misma instancia: si cada caso de
      * uso creara la suya, las solicitudes registradas no aparecerían en la consulta.
      */
-    private static ServicioSolicitudSeguimiento servicioSeguimientos(SolicitudSeguimientoRepositorio repositorio) {
+    private static ServicioSolicitudSeguimiento servicioSeguimientos(
+                SolicitudSeguimientoRepositorio repositorio) {
         return new ServicioSolicitudSeguimientoImpl(
                 repositorio,
                 new CatalogoTiposPruebaSimulado(),
                 new RegistroMedicosSimulado());
-    }
+        }
 
     /**
      * Crea la aplicación con pacientes e informes.

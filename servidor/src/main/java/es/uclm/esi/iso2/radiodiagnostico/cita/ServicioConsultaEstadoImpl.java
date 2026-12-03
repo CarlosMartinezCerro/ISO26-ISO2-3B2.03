@@ -6,6 +6,8 @@ import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.UsuarioNoMedicoException;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.EstadoSolicitud;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorio;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -24,17 +26,21 @@ public class ServicioConsultaEstadoImpl implements ServicioConsultaEstado {
     private static final Set<EstadoCita> ESTADOS_AGENDA = Set.of(EstadoCita.ASIGNADA, EstadoCita.CONFIRMADA);
 
     private static final Comparator<SolicitudMedico> ORDEN_SOLICITUDES = Comparator
-            .comparing(SolicitudMedico::fechaPrevista)
+            .comparing(SolicitudMedico::fechaPrevista, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(SolicitudMedico::id);
 
     private final SolicitudSeguimientoRepositorio seguimientos;
+    private final SolicitudRepositorio diagnosticas;
     private final CitaRepositorio citas;
     private final RegistroMedicos medicos;
 
-    public ServicioConsultaEstadoImpl(SolicitudSeguimientoRepositorio seguimientos, CitaRepositorio citas,
+    public ServicioConsultaEstadoImpl(SolicitudSeguimientoRepositorio seguimientos,
+                                      SolicitudRepositorio diagnosticas, CitaRepositorio citas,
                                       RegistroMedicos medicos) {
         this.seguimientos = Objects.requireNonNull(seguimientos,
                 "El repositorio de solicitudes de seguimiento es obligatorio");
+        this.diagnosticas = Objects.requireNonNull(diagnosticas,
+                "El repositorio de solicitudes diagnósticas es obligatorio");
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.medicos = Objects.requireNonNull(medicos, "El registro de médicos es obligatorio");
     }
@@ -50,10 +56,14 @@ public class ServicioConsultaEstadoImpl implements ServicioConsultaEstado {
         // El CdU13 guarda el DNI del médico en mayúsculas y sin espacios.
         String dni = dniMedico.trim().toUpperCase(Locale.ROOT);
 
-        // TODO(CdU12): añadir las solicitudes diagnósticas cuando SolicitudPrueba guarde el médico (D-019).
-        return seguimientos.buscarPorMedico(dni).stream()
+        List<SolicitudMedico> resultado = new java.util.ArrayList<>(diagnosticas.buscarPorMedico(dni).stream()
+                .map(ServicioConsultaEstadoImpl::resumir)
+                .toList());
+        resultado.addAll(seguimientos.buscarPorMedico(dni).stream()
                 .flatMap(solicitud -> solicitud.repeticiones().stream()
                         .map(repeticion -> resumir(solicitud, repeticion)))
+                .toList());
+        return resultado.stream()
                 .filter(solicitud -> estado == null || solicitud.estado() == estado)
                 .sorted(ORDEN_SOLICITUDES)
                 .toList();
@@ -79,8 +89,13 @@ public class ServicioConsultaEstadoImpl implements ServicioConsultaEstado {
 
     private static SolicitudMedico resumir(SolicitudSeguimiento solicitud, RepeticionSeguimiento repeticion) {
         return new SolicitudMedico(repeticion.id(), SolicitudMedico.SEGUIMIENTO, solicitud.dniPaciente(),
-                solicitud.tipoPrueba(), solicitud.prioridad(), repeticion.fechaPrevista(),
+                solicitud.tipoPrueba(), solicitud.prioridad(), repeticion.fechaPrevista(), solicitud.id(),
                 estadoDe(repeticion));
+    }
+
+    private static SolicitudMedico resumir(SolicitudPrueba solicitud) {
+        return new SolicitudMedico(solicitud.id(), SolicitudMedico.DIAGNOSTICA, solicitud.dniPaciente(),
+                solicitud.tipoPrueba(), solicitud.prioridad(), null, null, solicitud.estado());
     }
 
     /** Una repetición pendiente de cita es una solicitud PENDIENTE; una citada, CITADA. */
@@ -88,6 +103,7 @@ public class ServicioConsultaEstadoImpl implements ServicioConsultaEstado {
         return switch (repeticion.estado()) {
             case PENDIENTE_CITA -> EstadoSolicitud.PENDIENTE;
             case CITADA -> EstadoSolicitud.CITADA;
+            case CANCELADA -> EstadoSolicitud.CANCELADA;
         };
     }
 }

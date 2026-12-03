@@ -17,13 +17,27 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 class SolicitudRepositorioMySqlCdU12Test {
     @Nested class EachUse {
         @Test @DisplayName("RG-EU-01")
-        void guardaLosCincoCamposDeLaSolicitud() throws Exception {
+        void guardaLosSeisCamposDeLaSolicitud() throws Exception {
             DataSource ds = mock(DataSource.class); Connection c = mock(Connection.class); PreparedStatement p = mock(PreparedStatement.class);
             when(ds.getConnection()).thenReturn(c); when(c.prepareStatement(anyString())).thenReturn(p);
             new SolicitudRepositorioMySql(ds).guardar(solicitud());
             verify(p).setString(1, "SOL-1"); verify(p).setString(2, "12345678A");
-            verify(p).setString(3, "TAC"); verify(p).setString(4, "URGENTE"); verify(p).setString(5, "PENDIENTE");
+            verify(p).setString(3, "00000001R"); verify(p).setString(4, "TAC");
+            verify(p).setString(5, "URGENTE"); verify(p).setString(6, "PENDIENTE");
             verify(p).executeUpdate();
+        }
+
+        @Test @DisplayName("RG15-EU-02")
+        void cancelaSoloSiLaSolicitudSiguePendienteYEsPropia() throws Exception {
+            DataSource ds = mock(DataSource.class); Connection c = mock(Connection.class);
+            PreparedStatement p = mock(PreparedStatement.class);
+            when(ds.getConnection()).thenReturn(c); when(c.prepareStatement(anyString())).thenReturn(p);
+            when(p.executeUpdate()).thenReturn(1);
+
+            assertTrue(new SolicitudRepositorioMySql(ds).cancelarPendiente("SOL-1", "00000001R"));
+
+            verify(p).setString(1, "CANCELADA"); verify(p).setString(2, "SOL-1");
+            verify(p).setString(3, "00000001R"); verify(p).setString(4, "PENDIENTE");
         }
     }
 
@@ -50,5 +64,5 @@ class SolicitudRepositorioMySqlCdU12Test {
         }
     }
 
-    private static SolicitudPrueba solicitud() { return new SolicitudPrueba("SOL-1", "12345678A", "TAC", PrioridadSolicitud.URGENTE, EstadoSolicitud.PENDIENTE); }
+    private static SolicitudPrueba solicitud() { return new SolicitudPrueba("SOL-1", "12345678A", "00000001R", "TAC", PrioridadSolicitud.URGENTE, EstadoSolicitud.PENDIENTE); }
 }

@@ -104,9 +104,26 @@ class VentanaConsultarEstadoCdU14Test {
         }
 
         @Test
+        @DisplayName("VB-CdU15-01: habilita cancelar solo una solicitud pendiente seleccionada")
+        void habilitaCancelacionParaSolicitudPendiente() throws Exception {
+            AtomicInteger cancelaciones = new AtomicInteger();
+            enHiloFx(() -> {
+                ventana.alPulsarCancelarSolicitud(cancelaciones::incrementAndGet);
+                ventana.mostrarSolicitudes(List.of(SOLICITUD));
+                tabla("#tablaSolicitudes").getSelectionModel().select(0);
+                Button cancelar = (Button) ventana.lookup("#botonCancelarSolicitud");
+                assertEquals(false, cancelar.isDisabled());
+                cancelar.fire();
+                assertEquals(1, cancelaciones.get());
+                return null;
+            });
+        }
+
+        @Test
         @DisplayName("VS-EU-02 = VS-DC-02: una solicitud")
         void unaSolicitud() throws Exception {
-            assertEquals(List.of("REP-1-1", "FICTICIO-001", "Ecografía", "ORDINARIO", "15/12/2026", "PENDIENTE"),
+            assertEquals(List.of("REP-1-1", "SEGUIMIENTO", "FICTICIO-001", "Ecografía", "ORDINARIO",
+                            "15/12/2026", "PENDIENTE"),
                     fila("#tablaSolicitudes", () -> ventana.mostrarSolicitudes(List.of(SOLICITUD)), 0));
         }
 
@@ -116,7 +133,8 @@ class VentanaConsultarEstadoCdU14Test {
             SolicitudMedico sinFecha = new SolicitudMedico("REP-1-1", "SEGUIMIENTO", "FICTICIO-001", "Ecografía",
                     "ORDINARIO", null, "PENDIENTE");
 
-            assertEquals(List.of("REP-1-1", "FICTICIO-001", "Ecografía", "ORDINARIO", "", "PENDIENTE"),
+            assertEquals(List.of("REP-1-1", "SEGUIMIENTO", "FICTICIO-001", "Ecografía", "ORDINARIO", "",
+                            "PENDIENTE"),
                     fila("#tablaSolicitudes", () -> ventana.mostrarSolicitudes(List.of(sinFecha)), 0));
         }
 

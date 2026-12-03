@@ -7,6 +7,7 @@ public interface VistaSolicitarPrueba {
     void mostrarPruebas(List<String> pruebas);
     String obtenerTipoPrueba();
     String obtenerPrioridad();
+    String obtenerDniMedico();
     void establecerEnviando(boolean enviando);
     void mostrarExito(String mensaje);
     void mostrarError(String mensaje);

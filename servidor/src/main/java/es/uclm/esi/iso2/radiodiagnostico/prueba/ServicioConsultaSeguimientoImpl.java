@@ -57,6 +57,7 @@ public class ServicioConsultaSeguimientoImpl implements ServicioConsultaSeguimie
         List<RepeticionSeguimiento> repeticiones = solicitud.repeticiones();
 
         LocalDate proxima = repeticiones.stream()
+                .filter(r -> r.estado() != EstadoRepeticionSeguimiento.CANCELADA)
                 .map(RepeticionSeguimiento::fechaPrevista)
                 .filter(fecha -> !fecha.isBefore(hoy))
                 .min(Comparator.naturalOrder())

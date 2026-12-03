@@ -40,7 +40,7 @@ class ClienteConsultaEstadoHttpCdU14Test {
     private static final String ERROR_INTERNO =
             "No se han podido consultar las solicitudes. Inténtelo de nuevo más tarde.";
     private static final SolicitudMedico SOLICITUD = new SolicitudMedico("REP-1-1", "SEGUIMIENTO", "FICTICIO-001",
-            "Ecografía", "ORDINARIO", LocalDate.of(2026, 12, 15), "PENDIENTE");
+            "Ecografía", "ORDINARIO", LocalDate.of(2026, 12, 15), "SEG-1", "PENDIENTE");
     private static final CitaPaciente CITA = new CitaPaciente("A2", "SOL-A2", "FICTICIO-002", "Radiografía",
             LocalDateTime.of(2026, 12, 1, 8, 0), "SALA-RX-1", "ASIGNADA");
 
@@ -186,6 +186,7 @@ class ClienteConsultaEstadoHttpCdU14Test {
                         + "\"motivoCambio\":null,\"numReprogramaciones\":0}"
                 : "{\"id\":\"REP-1-1\",\"origen\":\"SEGUIMIENTO\",\"dniPaciente\":\"FICTICIO-001\","
                         + "\"tipoPrueba\":\"Ecografía\",\"prioridad\":\"ORDINARIO\",\"fechaPrevista\":\"2026-12-15\","
+                        + "\"idSeguimiento\":\"SEG-1\","
                         + "\"estado\":\"PENDIENTE\",\"otro\":1}";
         String correcto = agenda ? "Se ha encontrado 1 cita." : "Se ha encontrado 1 solicitud.";
         HttpClientFalso http = new HttpClientFalso();

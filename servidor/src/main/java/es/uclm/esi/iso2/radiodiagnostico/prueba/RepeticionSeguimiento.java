@@ -8,4 +8,8 @@ import java.time.LocalDate;
  */
 public record RepeticionSeguimiento(String id, String idSolicitudSeguimiento, int numero,
                                     LocalDate fechaPrevista, EstadoRepeticionSeguimiento estado) {
+
+    public RepeticionSeguimiento conEstado(EstadoRepeticionSeguimiento nuevoEstado) {
+        return new RepeticionSeguimiento(id, idSolicitudSeguimiento, numero, fechaPrevista, nuevoEstado);
+    }
 }

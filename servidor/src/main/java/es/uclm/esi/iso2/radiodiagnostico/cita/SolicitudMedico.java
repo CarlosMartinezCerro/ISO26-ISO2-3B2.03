@@ -7,17 +7,26 @@ import java.time.LocalDate;
 /**
  * Solicitud de un médico tal como la ve en el CdU14. Es un resumen para la consulta, como
  * {@code SeguimientoPeriodico} en el CdU11: no se guarda.
- * Por ahora cada una es una repetición de una prueba de seguimiento (CdU13), porque las
- * solicitudes diagnósticas del CdU12 no guardan el médico (D-019).
+ * Puede representar una repetición de seguimiento (CdU13) o una solicitud diagnóstica (CdU12).
  *
- * @param id            identificador de la repetición
- * @param origen        {@link #SEGUIMIENTO}
+ * @param id            identificador de la solicitud o repetición
+ * @param origen        {@link #SEGUIMIENTO} o {@link #DIAGNOSTICA}
+ * @param idSeguimiento identificador padre para poder cancelar una repetición desde CdU15; null
+ *                      para solicitudes diagnósticas
  * @param fechaPrevista fecha en la que está prevista la prueba
  */
 public record SolicitudMedico(String id, String origen, String dniPaciente, String tipoPrueba,
                               PrioridadSolicitud prioridad, LocalDate fechaPrevista,
+                              String idSeguimiento,
                               EstadoSolicitud estado) {
+
+    /** Compatibilidad con los resúmenes CdU14 anteriores, que no exponían el identificador padre. */
+    public SolicitudMedico(String id, String origen, String dniPaciente, String tipoPrueba,
+                           PrioridadSolicitud prioridad, LocalDate fechaPrevista, EstadoSolicitud estado) {
+        this(id, origen, dniPaciente, tipoPrueba, prioridad, fechaPrevista, null, estado);
+    }
 
     /** Repetición de una prueba de seguimiento periódica (CdU13). */
     public static final String SEGUIMIENTO = "SEGUIMIENTO";
+    public static final String DIAGNOSTICA = "DIAGNOSTICA";
 }

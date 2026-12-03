@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS paciente (
 CREATE TABLE IF NOT EXISTS solicitud (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
     dni_paciente VARCHAR(255) NOT NULL,
+    dni_medico VARCHAR(255) NULL,
     tipo_prueba VARCHAR(255) NOT NULL,
     prioridad VARCHAR(50) NOT NULL,
     estado VARCHAR(50) NOT NULL,
@@ -16,6 +17,10 @@ CREATE TABLE IF NOT EXISTS solicitud (
     CONSTRAINT fk_solicitud_paciente
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
 );
+
+-- CdU15: para instalaciones existentes, añadir la columna nullable sin atribuir propietario
+-- a solicitudes históricas cuyo médico responsable no puede determinarse.
+-- ALTER TABLE solicitud ADD COLUMN dni_medico VARCHAR(255) NULL;
 
 -- CdU26 Reprogramar cita: si la tabla cita ya estaba creada, hay que añadirle las columnas a mano:
 -- ALTER TABLE cita

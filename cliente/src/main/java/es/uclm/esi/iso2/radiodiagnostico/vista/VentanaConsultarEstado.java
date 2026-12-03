@@ -15,6 +15,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -28,7 +29,7 @@ import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /** Vista de escritorio (JavaFX, D-008) del CdU14. No contiene lógica: todo lo decide el controlador. */
-public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado {
+public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado, VistaGestionarSolicitudes {
 
     /** Opción del filtro que equivale a no filtrar por estado. */
     static final String TODOS = "Todos";
@@ -47,10 +48,13 @@ public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado
     private final ComboBox<String> campoEstado = new ComboBox<>();
     private final Button botonSolicitudes = new Button("Consultar solicitudes");
     private final TableView<SolicitudMedico> tablaSolicitudes = new TableView<>();
+    private final Button botonCancelarSolicitud = new Button("Cancelar solicitud seleccionada");
     private final DatePicker campoDesde = new DatePicker();
     private final DatePicker campoHasta = new DatePicker();
     private final Button botonAgenda = new Button("Consultar agenda");
     private final TableView<CitaPaciente> tablaAgenda = new TableView<>();
+    private Runnable accionCancelar = () -> { };
+    private Runnable accionActualizarSolicitudes = () -> { };
 
     public VentanaConsultarEstado() {
         super(10);
@@ -60,18 +64,25 @@ public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado
         campoEstado.setId("campoEstado");
         botonSolicitudes.setId("botonSolicitudes");
         tablaSolicitudes.setId("tablaSolicitudes");
+        botonCancelarSolicitud.setId("botonCancelarSolicitud");
         campoDesde.setId("campoDesde");
         campoHasta.setId("campoHasta");
         botonAgenda.setId("botonAgenda");
         tablaAgenda.setId("tablaAgenda");
 
         tablaSolicitudes.getColumns().add(columna("Solicitud", SolicitudMedico::id));
+        tablaSolicitudes.getColumns().add(columna("Origen", SolicitudMedico::origen));
         tablaSolicitudes.getColumns().add(columna("Paciente", SolicitudMedico::dniPaciente));
         tablaSolicitudes.getColumns().add(columna("Tipo de prueba", SolicitudMedico::tipoPrueba));
         tablaSolicitudes.getColumns().add(columna("Prioridad", SolicitudMedico::prioridad));
         tablaSolicitudes.getColumns().add(columna("Fecha prevista", solicitud -> solicitud.fechaPrevista() == null
                 ? "" : FORMATO_DIA.format(solicitud.fechaPrevista())));
         tablaSolicitudes.getColumns().add(columna("Estado", SolicitudMedico::estado));
+        tablaSolicitudes.getSelectionModel().selectedItemProperty().addListener((observable, anterior, seleccionada) ->
+                botonCancelarSolicitud.setDisable(seleccionada == null
+                        || !"PENDIENTE".equals(seleccionada.estado())));
+        botonCancelarSolicitud.setDisable(true);
+        botonCancelarSolicitud.setOnAction(evento -> accionCancelar.run());
         tablaSolicitudes.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tablaSolicitudes.setPrefHeight(200);
 
@@ -103,7 +114,7 @@ public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado
             fila.getChildren().forEach(nodo -> ((Region) nodo).setMinWidth(Region.USE_PREF_SIZE));
         }
 
-        getChildren().addAll(solicitudes, tablaSolicitudes, agenda, tablaAgenda);
+        getChildren().addAll(solicitudes, tablaSolicitudes, botonCancelarSolicitud, agenda, tablaAgenda);
     }
 
     /** El controlador se engancha aquí a los botones (la vista no lo conoce). */
@@ -113,6 +124,18 @@ public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado
 
     public void alPulsarAgenda(Runnable accion) {
         botonAgenda.setOnAction(evento -> accion.run());
+    }
+
+    public void alPulsarCancelarSolicitud(Runnable accion) {
+        accionCancelar = accion;
+    }
+
+    public SolicitudMedico solicitudSeleccionada() {
+        return tablaSolicitudes.getSelectionModel().getSelectedItem();
+    }
+
+    public void alActualizarSolicitudes(Runnable accion) {
+        accionActualizarSolicitudes = accion;
     }
 
     @Override
@@ -166,6 +189,31 @@ public class VentanaConsultarEstado extends VBox implements VistaConsultarEstado
     @Override
     public void mostrarError(String mensaje) {
         mostrarDialogo(Alert.AlertType.ERROR, "Consultar estado y agenda", mensaje);
+    }
+
+    @Override
+    public boolean confirmarCancelacion(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.YES, ButtonType.NO);
+        alerta.setTitle("Cancelar solicitud");
+        alerta.setHeaderText(null);
+        return alerta.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+    }
+
+    @Override
+    public void mostrarResultado(String mensaje) {
+        mostrarMensaje(mensaje);
+    }
+
+    @Override
+    public void actualizarSolicitudes() {
+        accionActualizarSolicitudes.run();
+    }
+
+    @Override
+    public void establecerCancelacionEnCurso(boolean enCurso) {
+        SolicitudMedico seleccionada = solicitudSeleccionada();
+        botonCancelarSolicitud.setDisable(enCurso || seleccionada == null
+                || !"PENDIENTE".equals(seleccionada.estado()));
     }
 
     private static <T> TableColumn<T, String> columna(String titulo, Function<T, String> valor) {

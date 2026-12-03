@@ -17,7 +17,7 @@ class ClienteSolicitudesHttpCdU12Test {
         @CsvFileSource(resources = "/cdu12/http-respuestas.csv", numLinesToSkip = 0)
         void parseaRespuestasDeRegistroAceptadas(int estado, String cuerpo, boolean correcto) throws Exception {
             try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
-                ResultadoSolicitud r = new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE"));
+                ResultadoSolicitud r = new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE"));
                 assertEquals(correcto, r.correcto());
                 if (correcto) { assertEquals("SOL-1", r.idSolicitud()); assertEquals("PENDIENTE", r.estado()); }
             }
@@ -36,7 +36,7 @@ class ClienteSolicitudesHttpCdU12Test {
         void estado401SeInformaComoErrorDeAutenticacion() throws Exception {
             try (ServidorLocal servidor = new ServidorLocal(401, "{}")) {
                 ErrorComunicacionException e = assertThrows(ErrorComunicacionException.class,
-                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE")));
                 assertTrue(e.getMessage().contains("autenticado"));
             }
         }
@@ -46,7 +46,7 @@ class ClienteSolicitudesHttpCdU12Test {
         void errorHttpONoJsonNoProduceResultadoExitoso(int estado, String cuerpo) throws Exception {
             try (ServidorLocal servidor = new ServidorLocal(estado, cuerpo)) {
                 assertThrows(ErrorComunicacionException.class,
-                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("TAC", "URGENTE")));
+                        () -> new ClienteSolicitudesHttp(servidor.url()).solicitar(new DatosSolicitudPrueba("00000001R", "TAC", "URGENTE")));
             }
         }
     }
