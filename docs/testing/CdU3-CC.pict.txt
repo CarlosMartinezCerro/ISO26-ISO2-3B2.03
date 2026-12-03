@@ -1,0 +1,8 @@
+# CdU3, CC (ControladorSolicitarCambioCitaImpl.cargarCitas).
+# "Fecha" y "Estado" representan la cita de respuesta; la consulta HTTP se reutiliza.
+# Comprobar: pict CdU3-CC.pict.txt /e:CdU3-CC.semilla.txt
+
+DNI: VALIDO, BLANCO
+Fecha: FUTURA, NO_APLICABLE
+Estado: PERMITIDO, NO_PERMITIDO
+Cliente: OK, ERROR_COM
