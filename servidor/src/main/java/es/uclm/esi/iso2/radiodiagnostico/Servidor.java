@@ -4,7 +4,11 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioAgendaMedicoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAgendaMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAgendaMedico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
@@ -182,6 +186,11 @@ public final class Servidor {
                 // CdU14: mismas citas y mismas solicitudes de seguimiento que el resto de casos de uso.
                 new RutasConsultaEstado(new ControladorConsultaEstado(
                         new ServicioConsultaEstadoImpl(repositorioSeguimientos, solicitudes, citas,
+                                new RegistroMedicosSimulado()))),
+
+                // CdU28: agendas de los médicos sobre las mismas citas, para ver y proteger las ya asignadas.
+                new RutasAgendaMedico(new ControladorAgendaMedico(
+                        new ServicioAgendaMedicoImpl(new AgendaMedicoRepositorioEnMemoria(), citas,
                                 new RegistroMedicosSimulado()))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(

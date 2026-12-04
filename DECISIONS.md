@@ -318,3 +318,38 @@ Fecha: 03/12 · It. 4 · Issue: #130 (#132, #133)
 - `EstadoRepeticionSeguimiento` incluye `CANCELADA`.
 - CdU14 muestra las solicitudes diagnósticas del médico y sus estados, además de conservar como historial las repeticiones canceladas.
 - No se modifican los POM en la rama del caso de uso; el responsable aplica D-017 manualmente al integrar CdU15.
+
+
+## D-021 · CdU28: agenda del médico para un día
+
+Fecha: 04/12 · It. 4 · Issue: #PADRE
+
+**Contexto:** el CdU28 (RF-19) pide que el personal administrativo gestione las agendas de los médicos para cada día. Hasta ahora el sistema no guarda ninguna agenda: las citas (CdU25) tienen sala y hora, pero no médico, y el CdU14 llama «agenda» a la lista de citas entre dos fechas.
+
+**Decisión:**
+
+1. La agenda de un médico para un día es su franja (hora de inicio y de fin) y la sala en la que pasa consulta. Un médico tiene como mucho una agenda por día: guardarla otra vez la modifica.
+2. El administrativo puede **definir** (crear o modificar), **consultar** y **cerrar** la agenda de un médico para un día.
+3. El médico se comprueba con `RegistroMedicos`, como en el CdU13, CdU14 y CdU15 (`UsuarioNoMedicoException` si no es médico). El DNI se compara sin espacios y en mayúsculas.
+4. La franja tiene que estar dentro del horario del servicio del CdU26 (`Cita.HORA_APERTURA` 08:00 y `Cita.HORA_CIERRE` 20:00, `FueraDeHorarioException`), con inicio antes que fin y en tramos de la duración de una cita (`Cita.DURACION`, 30 min).
+5. La sala es obligatoria y tiene como mucho 50 caracteres (se quitan los espacios de los extremos).
+6. No se pueden definir ni cerrar agendas de días pasados; sí se pueden consultar.
+7. Dos médicos no pueden tener el mismo día agendas solapadas en la misma sala (sin distinguir mayúsculas). Que una acabe cuando empieza la otra no es solaparse.
+8. Las citas de una agenda son las de su sala que empiezan y terminan dentro de su franja. Al modificar una agenda no se puede dejar fuera ninguna cita `ASIGNADA` o `CONFIRMADA` que estuviera dentro; tampoco se puede cerrar si tiene alguna. Las `CANCELADA` y `REALIZADA` no cuentan.
+9. Al consultar se devuelven la agenda y sus citas que no estén canceladas, ordenadas por hora.
+10. API REST: `GET`, `PUT` y `DELETE /medicos/{dniMedico}/agenda/{fecha}` (fecha `aaaa-mm-dd`; cuerpo del `PUT` `{"horaInicio","horaFin","sala"}` con horas `HH:mm`). Responde `200`, `400` (datos o formato), `403` (no es médico), `404` (sin agenda ese día), `409` (solapamiento o citas que quedarían fuera) o `500` (error interno), siempre con `{"correcto","mensaje","agenda","citas"}`, como en el CdU15 (D-020).
+11. Las agendas se guardan en memoria (`AgendaMedicoRepositorioEnMemoria`), como las cancelaciones del CdU27. No se cambia `schema.sql`.
+
+**Alternativas:**
+
+- Añadir el médico a cada cita (`dni_medico` en la tabla `cita`): descartada de momento porque obliga a cambiar el CdU25, el CdU26 y `schema.sql`.
+- Varias franjas por médico y día (mañana y tarde): descartada por ahora; se puede ampliar en el CdU31 (huecos de agenda).
+- Borrar las citas al cerrar la agenda: descartada; para eso están el CdU27 (cancelar) y el CdU26 (reprogramar).
+
+**Motivo:** cumplir RF-19 reutilizando lo que ya existe (horario y duración del CdU26, citas del CdU25, médicos del CdU13) sin romper los casos de uso anteriores, y dejar preparado el CdU31.
+
+**Consecuencias:**
+
+- El CdU31 (gestionar huecos de agenda) calculará los huecos como los tramos de la agenda sin cita.
+- Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
+- `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.

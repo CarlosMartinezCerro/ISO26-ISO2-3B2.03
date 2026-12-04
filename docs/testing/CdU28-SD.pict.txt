@@ -1,0 +1,7 @@
+D: D1, D2
+F: F1, F2
+I: I1, I3
+H: H1, H3, H6
+L: L1, L2, L6
+O: O1, O2, O3, O4, O5
+A: A1, A2, A3, A4, A5, A6
