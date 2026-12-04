@@ -1,0 +1,8 @@
+# Modelo pairwise para ClienteListaEsperaHttp.setPrioridad.
+
+url: U1, U2, U3, U4
+tipoRespuesta: A1, A2, A3, A4
+tipoSolicitud: T1, T2, T3
+id: I1, I2, I3, I4
+nuevaPrioridad: P1, P2, P3, P4
+transporte: X1, X2, X3

@@ -1,5 +1,6 @@
 package es.uclm.esi.iso2.radiodiagnostico.prueba;
 
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,4 +27,8 @@ public interface ServicioSolicitudSeguimiento {
     Optional<SolicitudSeguimiento> buscarPorId(String id);
 
     List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente);
+
+    List<SolicitudSeguimiento> listarSolicitudesPendientes();
+
+    SolicitudSeguimiento setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad);
 }

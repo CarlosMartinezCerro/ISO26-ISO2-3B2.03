@@ -1,0 +1,6 @@
+url	tipoRespuesta	tipoSolicitud	id	nuevaPrioridad	transporte
+U1	A1	T1	I1	P1	X1
+U1	A2	T2	I2	P2	X2
+U2	A3	T3	I3	P3	X3
+U3	A4	T1	I4	P4	X1
+U4	A1	T2	I1	P2	X2

@@ -319,6 +319,11 @@ class ServicioSolicitudSeguimientoImplCdU13Test {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarTodas() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
             dnisRecibidos.add(dniPaciente);
             return porPaciente;

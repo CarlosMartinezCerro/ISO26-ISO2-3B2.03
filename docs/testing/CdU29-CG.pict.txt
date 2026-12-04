@@ -1,0 +1,5 @@
+# Modelo pairwise para ControladorGestionarListaEsperaImpl.setPrioridad.
+
+fila: F1, F2
+prioridadNueva: N1, N2, N3
+resultadoCliente: C1, C2, C3, C4

@@ -1,0 +1,6 @@
+tipo	id	prioridad	existencia	resultadoRepositorio
+T1	I1	P1	E1	R1
+T2	I2	P2	E2	R1
+T3	I4	P4	E3	R2
+T1	I3	P3	E2	R1
+T2	I7	P1	E3	R2
