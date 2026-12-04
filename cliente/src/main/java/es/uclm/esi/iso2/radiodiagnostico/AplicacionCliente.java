@@ -43,6 +43,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearImagenImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCrearInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificar;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInforme;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ClienteNotificacionInformeHttp;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaNotificarInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarSeguimiento;
@@ -140,7 +144,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU4 · Cancelar mi cita",
                         () -> abrirCancelarCitaPaciente(url)),
                 botonMenu("CdU5 · Notificar",
-                        () -> abrirNotificar(url)));
+                        () -> abrirNotificar(url)),
+                botonMenu("CdU7 · Notificar informe",
+                        () -> abrirNotificarInforme(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -289,6 +295,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarHistorial(controlador::verHistorial);
 
         abrir(VentanaNotificar.TITULO, vista);
+    }
+
+    private static void abrirNotificarInforme(String url) {
+        VentanaNotificarInforme vista = new VentanaNotificarInforme();
+
+        ControladorNotificarInforme controlador =
+                new ControladorNotificarInformeImpl(
+                        vista,
+                        new ClienteNotificacionInformeHttp(url));
+
+        vista.alPulsarNotificar(controlador::notificar);
+
+        abrir(VentanaNotificarInforme.TITULO, vista);
     }
 
     private static void abrirConsultarInforme(String url) {

@@ -1,0 +1,81 @@
+@startuml CdU7-diseno
+' Modelo de diseño del CdU7 · Notificar informe
+title CdU7 · Notificar informe — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaNotificarInforme {
+      +obtenerIdInforme() : String
+      +obtenerCanal() : String
+      +mostrarExito(String)
+      +mostrarError(String)
+      +limpiar()
+    }
+    class VentanaNotificarInforme {
+      +alPulsarNotificar(Runnable)
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorNotificarInforme {
+      +notificar()
+    }
+    class ControladorNotificarInformeImpl
+  }
+  package "notificacion" as cn {
+    interface ClienteNotificacionInforme {
+      +notificarInforme(long, String) : ResultadoNotificacion
+    }
+    class ClienteNotificacionInformeHttp
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasNotificacionInforme {
+      +registrar(Javalin)
+    }
+    class ControladorNotificacionInforme {
+      +notificarInforme(long, CanalNotificacion) : ResultadoNotificacion
+    }
+  }
+  package "notificacion" as sn {
+    interface ServicioNotificacionInforme {
+      +notificarInforme(long, CanalNotificacion) : Notificacion
+    }
+    class ServicioNotificacionInformeImpl {
+      ~mensaje(long, Informe) : String
+    }
+    interface ServicioNotificaciones <<CdU5>> {
+      +notificar(DatosNotificacion, TipoNotificacion) : Notificacion
+    }
+    class PeticionNotificacionInforme <<record>> {
+      canal : CanalNotificacion
+    }
+  }
+  package "informe" as si {
+    interface ServicioInforme {
+      +obtenerInforme(long) : Informe
+    }
+    class Informe <<record>>
+  }
+}
+
+VentanaNotificarInforme ..|> VistaNotificarInforme
+ControladorNotificarInformeImpl ..|> ControladorNotificarInforme
+ControladorNotificarInformeImpl --> VistaNotificarInforme
+ControladorNotificarInformeImpl --> ClienteNotificacionInforme
+ClienteNotificacionInformeHttp ..|> ClienteNotificacionInforme
+ClienteNotificacionInformeHttp ..> RutasNotificacionInforme : HTTP + JSON
+RutasNotificacionInforme --> ControladorNotificacionInforme
+RutasNotificacionInforme ..> PeticionNotificacionInforme
+ControladorNotificacionInforme --> ServicioNotificacionInforme
+ServicioNotificacionInformeImpl ..|> ServicioNotificacionInforme
+ServicioNotificacionInformeImpl --> ServicioInforme
+ServicioNotificacionInformeImpl --> ServicioNotificaciones
+ServicioInforme ..> Informe
+@enduml

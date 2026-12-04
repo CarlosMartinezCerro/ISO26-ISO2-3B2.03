@@ -37,6 +37,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificaciones;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificacionInforme;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificacionInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
@@ -73,6 +75,8 @@ import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorioEnM
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.PasarelaNotificacionesSimulada;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificaciones;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
@@ -139,6 +143,11 @@ public final class Servidor {
         // mismas reglas (D-016) y sus cancelaciones queden en el mismo registro.
         ServicioCancelacionCitas cancelacion = new ServicioCancelacionCitasImpl(citas, solicitudes,
                 new CancelacionRepositorioEnMemoria());
+        // Los mismos informes para el CdU de informes y para el CdU7 (notificar informe).
+        ServicioInforme informes = new ServicioInformeImpl(new HistorialClinicoSimulado());
+        // Las mismas notificaciones para el CdU5 y el CdU7: el historial del CdU5 muestra los avisos de informe.
+        ServicioNotificaciones notificaciones = new ServicioNotificacionesImpl(
+                pacientes, repositorioNotificaciones(), new PasarelaNotificacionesSimulada());
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(pacientes))),
@@ -148,9 +157,7 @@ public final class Servidor {
                                 imagenes,
                                 new SistemaPacsSimulado()))),
 
-                new RutasInforme(new ControladorInforme(
-                        new ServicioInformeImpl(
-                                new HistorialClinicoSimulado()))),
+                new RutasInforme(new ControladorInforme(informes)),
 
                 new RutasSolicitudSeguimiento(new ControladorSolicitudSeguimiento(seguimientos)),
 
@@ -191,11 +198,11 @@ public final class Servidor {
                         new ServicioHistorialPruebasImpl(imagenes, solicitudes))),
 
                 // CdU5: mismo repositorio de pacientes que el CdU22.
-                new RutasNotificaciones(new ControladorNotificaciones(
-                        new ServicioNotificacionesImpl(
-                                pacientes,
-                                repositorioNotificaciones(),
-                                new PasarelaNotificacionesSimulada())))
+                new RutasNotificaciones(new ControladorNotificaciones(notificaciones)),
+
+                // CdU7: avisa al paciente de su informe con el servicio de notificaciones del CdU5.
+                new RutasNotificacionInforme(new ControladorNotificacionInforme(
+                        new ServicioNotificacionInformeImpl(informes, notificaciones)))
         ).start(puerto());
     }
 
