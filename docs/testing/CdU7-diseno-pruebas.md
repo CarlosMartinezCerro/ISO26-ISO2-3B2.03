@@ -240,7 +240,7 @@ En SM-VL-01 a 06 se comprueba también que el aviso no pasa de 500 caracteres.
 |---|---|---|
 | CI | CI-EU-01 a 09 | V1 → `(true, "Se ha avisado al paciente 12345678Z del informe 7 por SMS al 600111222 (NOT-003).", NOT-003)`; V2 → `"… en su aplicación (NOT-004)."`; V3, V4, V5 → `(false, mensaje de la excepción)`; V6 → PASARELA_NO_DISPONIBLE; V7 → HISTORIAL_NO_DISPONIBLE; V8 → ERROR_INTERNO; V9 → se propaga. Se comprueba que el número y el canal llegan tal cual |
 | CK / RK / SC | CK-EU-01, RK-EU-01, SC-EU-01 y 02 | dependencia `null` → `NullPointerException` |
-| RT | RT-EU-01 a 13 | `7`/SMS, `7`/APLICACION y `Long.MAX_VALUE` → 201; `-1` → 201 (lo decide el servicio); `abc`, `Long.MAX_VALUE + 1` y `7.5` → 400 INFORME_NO_VALIDO sin llamar al servicio; no JSON, `FAX` y `""` → 400 PETICION_MAL_FORMADA; `{}`, `null` y `{"canal":null}` → canal `null` al servicio y 400 «El campo canal es obligatorio.» |
+| RT | RT-EU-01 a 13 | `7`/SMS, `7`/APLICACION y `Long.MAX_VALUE` → 201; `-1` → 201 (lo decide el servicio); `abc`, `Long.MAX_VALUE + 1` y `7.5` → 400 INFORME_NO_VALIDO sin llamar al servicio; no JSON, `FAX` y `""` → 400 PETICION_MAL_FORMADA; `null` → 400 PETICION_MAL_FORMADA (Javalin no admite un cuerpo `null`); `{}` y `{"canal":null}` → canal `null` al servicio y 400 «El campo canal es obligatorio.» |
 | RT | RT-CJ-01 a 03 | `sms` en minúsculas → 400 PETICION_MAL_FORMADA; fallo no previsto → 500; GET → 404/405 |
 | CC | CC-EU-01 a 04 | T1 K1 S1, T2 K2 S1, T3 K1 S1, T4 K2 S1 → éxito, una llamada con el número y canal, se limpia |
 | CC | CC-EU-05 a 12 | T7, T8 → SIN_INFORME; T9, T10, T11, T5, T6 → INFORME_INVALIDO; K3 → SIN_CANAL. Sin llamar al servidor ni limpiar |
@@ -343,7 +343,7 @@ CI, RT, CC y HI tienen una sola variable que decide el resultado o dos con pocas
 | CI | d1 canal SMS | CI-DC-01 = CI-EU-01 | CI-DC-02 = CI-EU-02 |
 | RT | d1 número no válido | RT-DC-02 = RT-EU-04 | RT-DC-01 |
 | RT | d2 cuerpo no legible | RT-DC-03 = RT-EU-08 | RT-DC-01 |
-| RT | d3 cuerpo `null` | RT-EU-11 | RT-DC-01 |
+| RT | d3 cuerpo `null` | no alcanzable: Javalin ya rechaza el cuerpo `null` en d2 (RT-EU-11) | RT-DC-01 |
 | RT | d4 correcto | RT-DC-01 = RT-EU-01 | RT-EU-10 |
 | CC | d1 texto vacío | CC-DC-02 = CC-EU-05 | CC-DC-01 = CC-EU-01 |
 | CC | d2 no es un número | CC-DC-03 = CC-EU-07 | CC-DC-01 |
@@ -470,7 +470,7 @@ Tests nuevos contra el código sin corregir: servidor 94 (86 pasan, 8 fallan); c
 | PF-3 | CC-EU-16 y 17, CC-CJ-03 | Mostraba `ERROR(null)`, `EXITO(null)` o `EXITO(␣)` y limpiaba el formulario |
 | PF-4 | HI-CJ-01 | `NullPointerException` al preparar el cuerpo |
 
-SM-VL-03 y 04 tenían además una errata en el oráculo (49 letras en lugar de 57); se corrigió el test, sin cambiar el caso.
+SM-VL-03 y 04 tenían además una errata en el oráculo (49 letras en lugar de 57); se corrigió el test, sin cambiar el caso. Al ejecutar con el Javalin real del proyecto, RT-EU-11 (cuerpo `null`) devolvía PETICION_MAL_FORMADA y no «El campo canal es obligatorio.»: el oráculo suponía que Javalin entrega `null` al controlador. Se corrigió el oráculo, porque las dos respuestas son un 400 que rechaza la petición.
 
 ### Fallos corregidos
 
@@ -514,9 +514,9 @@ En total, 94 tests nuevos en el servidor y 60 en el cliente (los 3 de VT-EU-16 a
 |---|---|---|---|---|
 | servidor | `ServicioNotificacionInformeImpl` (crítica) | 22/22 (100 %) | 16/16 (100 %) | cumple |
 | servidor | `ControladorNotificacionInforme` | 18/18 (100 %) | 2/2 (100 %) | cumple |
-| servidor | `RutasNotificacionInforme` | 19/19 (100 %) | 4/4 (100 %) | cumple |
+| servidor | `RutasNotificacionInforme` | 19/19 (100 %) | 3/4 (75 %) | cumple |
 | cliente | `ControladorNotificarInformeImpl` (crítica) | 31/31 (100 %) | 16/16 (100 %) | cumple |
 | cliente | `ClienteNotificacionInformeHttp` | 30/30 (100 %) | 6/6 (100 %) | cumple |
 | cliente | `VentanaNotificarInforme` (con su celda) | 41/41 (100 %) | 5/6 (83 %) | cumple |
 
-La rama que falta en la ventana es la celda vacía de la lista desplegable abierta, que solo existe al abrirla con el ratón (apartado 2).
+La rama que falta en la ventana es la celda vacía de la lista desplegable abierta, que solo existe al abrirla con el ratón (apartado 2). En `RutasNotificacionInforme` falta la rama `peticion == null`, que no se alcanza porque Javalin rechaza antes el cuerpo `null`; se mantiene como defensa.
