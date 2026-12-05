@@ -18,7 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** Prueba la API REST de extremo a extremo, con el servidor arrancado en un puerto libre. */
-class RutasPacientesTest {
+class RutasPacientesCdU22Test {
 
     private static final String PACIENTE_VALIDO = """
             {"dni":"12345678Z","nombre":"Alex","apellidos":"Ejemplo",
