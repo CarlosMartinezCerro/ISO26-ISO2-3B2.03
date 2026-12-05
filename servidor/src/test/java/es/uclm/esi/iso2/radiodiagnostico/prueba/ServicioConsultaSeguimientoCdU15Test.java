@@ -28,6 +28,8 @@ class ServicioConsultaSeguimientoCdU15Test {
             public SolicitudSeguimiento solicitar(DatosSolicitudSeguimiento datos) { throw new UnsupportedOperationException(); }
             public Optional<SolicitudSeguimiento> buscarPorId(String id) { return Optional.of(solicitud); }
             public List<SolicitudSeguimiento> buscarPorPaciente(String dni) { return List.of(solicitud); }
+            public List<SolicitudSeguimiento> listarSolicitudesPendientes() { return List.of(); }
+            public SolicitudSeguimiento setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad) { throw new UnsupportedOperationException(); }
         };
 
         SeguimientoPeriodico resultado = new ServicioConsultaSeguimientoImpl(fuente,

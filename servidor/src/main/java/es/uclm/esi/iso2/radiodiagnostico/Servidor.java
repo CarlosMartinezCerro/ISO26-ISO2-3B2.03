@@ -4,7 +4,11 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioAgendaMedicoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAgendaMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAgendaMedico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
@@ -42,10 +46,12 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificacionInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorListaEspera;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitasPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasListaEspera;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
@@ -70,6 +76,7 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioImagenesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInforme;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ServicioInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.informe.SistemaPacsSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioListaEsperaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionRepositorioMySql;
@@ -94,6 +101,7 @@ import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioGestionSolicitudesImpl;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
@@ -136,6 +144,7 @@ public final class Servidor {
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
+        ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes);
         SolicitudCambioCitaRepositorio cambios = repositorioCambios();
         // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
         ImagenRepositorio imagenes = repositorioImagenes();
@@ -191,8 +200,16 @@ public final class Servidor {
                         new ServicioConsultaEstadoImpl(repositorioSeguimientos, solicitudes, citas,
                                 new RegistroMedicosSimulado()))),
 
+                // CdU28: agendas de los médicos sobre las mismas citas, para ver y proteger las ya asignadas.
+                new RutasAgendaMedico(new ControladorAgendaMedico(
+                        new ServicioAgendaMedicoImpl(new AgendaMedicoRepositorioEnMemoria(), citas,
+                                new RegistroMedicosSimulado()))),
+
                 new RutasSolicitudes(new ControladorSolicitudes(
                         new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado()))),
+
+                new RutasListaEspera(new ControladorListaEspera(
+                        new ServicioListaEsperaImpl(servicioSolicitudes, seguimientos))),
 
                 new RutasHistorialPruebas(new ControladorHistorialPruebas(
                         new ServicioHistorialPruebasImpl(imagenes, solicitudes))),

@@ -4,6 +4,7 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteListaEsperaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
@@ -14,7 +15,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarSolicit
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteAgendaMedicoHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarAgenda;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarAgendaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPacienteImpl;
@@ -23,6 +27,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebas
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHistorialPruebasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizarPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarPruebaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarListaEspera;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarListaEsperaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarCambioCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
@@ -60,6 +66,7 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ClienteSeguimientosHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteSolicitudesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCita;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarAgenda;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
@@ -76,6 +83,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarCambioCita;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarListaEspera;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRealizarPrueba;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -139,6 +147,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirHistorialPruebas(url)),
                 botonMenu("CdU27 · Cancelar cita solicitada",
                         () -> abrirCancelarCita(url)),
+                botonMenu("CdU28 · Gestionar agenda médico",
+                        () -> abrirGestionarAgenda(url)),
                 botonMenu("CdU14 · Consultar estado y agenda",
                         () -> abrirConsultarEstado(url)),
                 botonMenu("CdU4 · Cancelar mi cita",
@@ -147,6 +157,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirNotificar(url)),
                 botonMenu("CdU7 · Notificar informe",
                         () -> abrirNotificarInforme(url)));
+                botonMenu("CU29 · Gestionar lista de espera",
+                        () -> abrirGestionarListaEspera(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -198,6 +210,17 @@ public class AplicacionCliente extends Application {
         vista.alPulsarRecargar(controlador::cargarSolicitudes);
         abrir(VentanaAsignarCita.TITULO, vista);
         controlador.cargarSolicitudes();
+    }
+
+    private static void abrirGestionarListaEspera(String url) {
+        VentanaGestionarListaEspera vista = new VentanaGestionarListaEspera();
+        ControladorGestionarListaEspera controlador =
+                new ControladorGestionarListaEsperaImpl(vista, new ClienteListaEsperaHttp(url));
+        vista.alPulsarActualizar(controlador::setPrioridad);
+        vista.alPulsarRecargar(controlador::cargarSolicitudPendientes);
+        vista.alSeleccionarSolicitud(controlador::seleccionarSolicitud);
+        controlador.cargarSolicitudPendientes();
+        abrir(VentanaGestionarListaEspera.TITULO, vista);
     }
 
     private static void abrirReprogramarCita(String url) {
@@ -400,6 +423,21 @@ public class AplicacionCliente extends Application {
         vista.alPulsarCancelar(controlador::cancelarCita);
 
         abrir(VentanaCancelarCita.TITULO, vista);
+    }
+
+    private static void abrirGestionarAgenda(String url) {
+        VentanaGestionarAgenda vista = new VentanaGestionarAgenda();
+
+        ControladorGestionarAgenda controlador =
+                new ControladorGestionarAgendaImpl(
+                        vista,
+                        new ClienteAgendaMedicoHttp(url));
+
+        vista.alPulsarConsultar(controlador::consultarAgenda);
+        vista.alPulsarGuardar(controlador::guardarAgenda);
+        vista.alPulsarCerrar(controlador::cerrarAgenda);
+
+        abrir(VentanaGestionarAgenda.TITULO, vista);
     }
 
     private static void abrirCancelarCitaPaciente(String url) {

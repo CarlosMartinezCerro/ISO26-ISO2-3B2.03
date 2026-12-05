@@ -140,6 +140,9 @@ class ServicioGestionSolicitudesImplCdU15Test {
                         public java.util.Optional<SolicitudSeguimiento> buscarPorId(String id) {
                             return base.buscarPorId(id);
                         }
+                        public List<SolicitudSeguimiento> buscarTodas() {
+                            return base.buscarTodas();
+                        }
                         public List<SolicitudSeguimiento> buscarPorMedico(String dni) {
                             return base.buscarPorMedico(dni);
                         }

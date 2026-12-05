@@ -13,4 +13,8 @@ public record SolicitudPrueba(String id, String dniPaciente, String dniMedico, S
     public SolicitudPrueba conEstado(EstadoSolicitud nuevoEstado) {
         return new SolicitudPrueba(id, dniPaciente, dniMedico, tipoPrueba, prioridad, nuevoEstado);
     }
+
+    public SolicitudPrueba conPrioridad(PrioridadSolicitud nuevaPrioridad) {
+        return new SolicitudPrueba(id, dniPaciente, tipoPrueba, nuevaPrioridad, estado);
+    }
 }
