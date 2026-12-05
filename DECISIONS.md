@@ -353,3 +353,16 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - El CdU31 (gestionar huecos de agenda) calculará los huecos como los tramos de la agenda sin cita.
 - Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
+## D-021 · Alcance del CdU30 (Gestionar prioridades)
+
+- **Fecha:** 05/12/2026
+- **Responsable:** Roberto
+- **Contexto:** el CdU29 (lista de espera, RF-20) ya lista las solicitudes pendientes y cambia su prioridad, pero sin motivo, sin comprobar el estado y sin registro. Las solicitudes no guardan fecha, así que no se pueden ordenar por antigüedad.
+- **Decisión:**
+  - El CdU30 (RF-21) solo gestiona las solicitudes diagnósticas PENDIENTES. Los seguimientos siguen en el CdU29.
+  - Para cambiar la prioridad hace falta un motivo (máximo 200 caracteres, como en la D-016). Se rechaza si la solicitud no está PENDIENTE o si la prioridad es la misma.
+  - Cada cambio se guarda en `cambio_prioridad` (memoria y MySQL). La operación es todo o nada.
+  - Se añade `fechaSolicitud` a `SolicitudPrueba` (columna `fecha_solicitud` NULL). El listado se ordena por prioridad y antigüedad, y las solicitudes sin fecha van al final.
+  - Rutas: `GET /solicitudes/prioridades?prioridad=` y `PUT /solicitudes/{idSolicitud}/prioridad`. `/solicitudes/pendientes` ya la usa el CdU25.
+  - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico` (afectaba al CdU14 y al CdU15).
+- **Consecuencias:** las instalaciones MySQL existentes tienen que ejecutar el `ALTER TABLE` y crear la tabla `cambio_prioridad`. No se toca el resto del CdU29.
