@@ -106,5 +106,11 @@ final class CasoAlta {
             // CdU23 añadió actualizar a la interfaz; este test no lo usa.
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public boolean eliminar(String dni) {
+            // CdU24 añadió eliminar a la interfaz; el caso CdU22 no lo usa.
+            throw new UnsupportedOperationException();
+        }
     }
 }

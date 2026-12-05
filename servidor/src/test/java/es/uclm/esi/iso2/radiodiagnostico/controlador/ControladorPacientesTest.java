@@ -77,6 +77,12 @@ class ControladorPacientesTest {
                 // CdU23 añadió actualizar a la interfaz; este test no lo usa.
                 throw new UnsupportedOperationException();
             }
+
+            @Override
+            public boolean eliminar(String dni) {
+                // CdU24 añadió eliminar a la interfaz; este test no lo usa.
+                throw new UnsupportedOperationException();
+            }
         };
         controlador = new ControladorPacientes(new ServicioPacientesImpl(repositorioCaido));
 
