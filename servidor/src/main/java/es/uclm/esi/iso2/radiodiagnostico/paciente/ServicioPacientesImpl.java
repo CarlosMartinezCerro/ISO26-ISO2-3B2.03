@@ -60,6 +60,22 @@ public class ServicioPacientesImpl implements ServicioPacientes {
         return repositorio.buscarPorDni(dni.trim().toUpperCase(Locale.ROOT));
     }
 
+    @Override
+    public Paciente darDeBaja(String dni) {
+        if (dni == null || dni.trim().isEmpty()) {
+            throw new DatosInvalidosException("El campo dni es obligatorio.");
+        }
+        String dniNormalizado = dni.trim().toUpperCase(Locale.ROOT);
+        Paciente paciente = repositorio.buscarPorDni(dniNormalizado)
+                .orElseThrow(() -> new PacienteNoEncontradoException(
+                        "No existe ningún paciente con el DNI " + dniNormalizado + "."));
+        if (!repositorio.eliminar(dniNormalizado)) {
+            throw new PacienteNoEncontradoException(
+                    "No existe ningún paciente con el DNI " + dniNormalizado + ".");
+        }
+        return paciente;
+    }
+
     private void validarTexto(String valor, String campo) {
         if (valor == null || valor.trim().isBlank()) {
             throw new DatosInvalidosException("El campo " + campo + " es obligatorio.");

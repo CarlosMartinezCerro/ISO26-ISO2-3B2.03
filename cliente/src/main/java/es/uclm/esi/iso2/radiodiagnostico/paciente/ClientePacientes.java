@@ -9,4 +9,11 @@ public interface ClientePacientes {
      * @throws ErrorComunicacionException si no se puede contactar con el servidor
      */
     ResultadoAlta darDeAlta(DatosAltaPaciente datos);
+
+    /**
+     * Solicita la baja del paciente con el DNI indicado.
+     *
+     * @throws ErrorComunicacionException si no se puede contactar con el servidor
+     */
+    ResultadoBaja darDeBaja(String dni);
 }

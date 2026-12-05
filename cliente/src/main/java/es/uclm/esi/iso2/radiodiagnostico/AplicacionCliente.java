@@ -32,6 +32,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarListaEs
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarCambioCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorBajaPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorBajaPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorModificarPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorModificarPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAsignarCita;
@@ -72,6 +74,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarAgenda;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaBajaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaModificarPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfirmarCita;
@@ -123,6 +126,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirAltaPaciente(url)),
                 botonMenu("CdU23 · Modificar paciente",
                         () -> abrirModificarPaciente(url)),
+                botonMenu("CU24 · Dar de baja paciente",
+                        () -> abrirBajaPaciente(url)),
                 botonMenu("CdU17 · Crear imagen",
                         () -> abrirCrearImagen(url)),
                 botonMenu("CdU19 · Consultar imagen",
@@ -198,6 +203,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarGuardar(controlador::guardar);
 
         abrir(VentanaModificarPaciente.TITULO, vista);
+    }
+
+    private static void abrirBajaPaciente(String url) {
+        VentanaBajaPaciente vista = new VentanaBajaPaciente();
+        ControladorBajaPaciente controlador = new ControladorBajaPacienteImpl(
+                vista,
+                new ClienteModificacionPacientesHttp(url),
+                new ClientePacientesHttp(url));
+
+        vista.alPulsarBuscar(controlador::buscar);
+        vista.alPulsarDarDeBaja(controlador::darDeBaja);
+
+        abrir(VentanaBajaPaciente.TITULO, vista);
     }
 
     private static void abrirCrearImagen(String url) {
