@@ -42,7 +42,8 @@ final class CasoGestionPrioridades {
         }
         int r = codigos.getOrDefault('R', 0);
         solicitudes = new Solicitudes(r);
-        cambios = new Cambios(r == 3);
+        // R6 (añadido al corregir PX-1): falla el registro y, justo antes, otra operación cita la solicitud.
+        cambios = new Cambios(r == 3 || r == 5, r == 5 ? () -> solicitudes.citar(ID) : () -> { });
         if (codigos.containsKey('E')) {
             solicitudes.cargar(guardada());
         }
@@ -145,6 +146,12 @@ final class CasoGestionPrioridades {
             preparado = true;
         }
 
+        /** Otra operación (por ejemplo el CdU25) cita la solicitud tal como esté en ese momento. */
+        void citar(String id) {
+            super.guardar(super.buscarPorId(id).orElseThrow().conEstado(EstadoSolicitud.CITADA));
+            citadaPorOtraOperacion = true;
+        }
+
         /** Lee sin pasar por los fallos simulados, para comprobar las postcondiciones. */
         Optional<SolicitudPrueba> leer(String id) {
             return super.buscarPorId(id);
@@ -180,19 +187,33 @@ final class CasoGestionPrioridades {
             }
             super.guardar(solicitud);
         }
+
+        /** R3 también falla aquí: desde la corrección de PX-1 el servicio guarda con este método. */
+        @Override
+        public boolean cambiarPrioridadPendiente(String id, PrioridadSolicitud prioridadEsperada,
+                                                 PrioridadSolicitud nuevaPrioridad) {
+            if (preparado && r == 2) {
+                throw new IllegalStateException("No se pudo guardar la solicitud.");
+            }
+            return super.cambiarPrioridadPendiente(id, prioridadEsperada, nuevaPrioridad);
+        }
     }
 
     /** Registro de cambios que falla al guardar con R4. */
     static final class Cambios extends CambioPrioridadRepositorioEnMemoria {
         private final boolean falla;
 
-        Cambios(boolean falla) {
+        private final Runnable antesDeFallar;
+
+        Cambios(boolean falla, Runnable antesDeFallar) {
             this.falla = falla;
+            this.antesDeFallar = antesDeFallar;
         }
 
         @Override
         public void guardar(CambioPrioridad cambio) {
             if (falla) {
+                antesDeFallar.run();
                 throw new IllegalStateException("No se pudo registrar el cambio de prioridad.");
             }
             super.guardar(cambio);

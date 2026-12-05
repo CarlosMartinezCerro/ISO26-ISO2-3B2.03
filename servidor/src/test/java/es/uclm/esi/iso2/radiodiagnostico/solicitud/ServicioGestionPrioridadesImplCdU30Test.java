@@ -67,6 +67,22 @@ class ServicioGestionPrioridadesImplCdU30Test {
         }
 
         @Test
+        @DisplayName("SP-EU-25: falla el registro y otra operación cita la solicitud antes de restaurarla (PX-1)")
+        void restauracionCondicional() {
+            CasoGestionPrioridades caso = new CasoGestionPrioridades("I1 E1 A3 P1 M1 R6");
+            ServicioGestionPrioridades servicio =
+                    new ServicioGestionPrioridadesImpl(caso.solicitudes, caso.cambios, caso.reloj);
+
+            assertThrows(IllegalStateException.class, () -> servicio.cambiarPrioridad(caso.idSolicitud(),
+                    caso.nuevaPrioridad(), caso.motivo()));
+
+            // La restauración no deshace la cita: la solicitud se queda CITADA, con la prioridad que tenía al citarla.
+            assertEquals(Optional.of(caso.cambiada().conEstado(EstadoSolicitud.CITADA)),
+                    caso.solicitudes.leer(CasoGestionPrioridades.ID));
+            assertEquals(List.of(), caso.cambios.buscarPorSolicitud(CasoGestionPrioridades.ID));
+        }
+
+        @Test
         @DisplayName("SK-EU-01 = SK-PW-01: constructor correcto")
         void constructorCorrecto() {
             assertNotNull(new ServicioGestionPrioridadesImpl(new SolicitudRepositorioEnMemoria(),

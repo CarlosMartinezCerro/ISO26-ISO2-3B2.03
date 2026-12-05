@@ -100,6 +100,53 @@ class SolicitudRepositorioMySqlCdU30Test {
         }
     }
 
+    @Nested
+    @DisplayName("QP · Each use (añadida al corregir PX-1)")
+    class CambioAtomico {
+
+        @Test
+        @DisplayName("QP-EU-01 = QP-DC-02: una fila cambiada")
+        void unaFilaCambiada() throws Exception {
+            when(statement.executeUpdate()).thenReturn(1);
+
+            assertEquals(true, repositorio.cambiarPrioridadPendiente("SOL-001", PrioridadSolicitud.ORDINARIO,
+                    PrioridadSolicitud.URGENTE));
+            verify(statement).setString(1, "URGENTE");
+            verify(statement).setString(2, "SOL-001");
+            verify(statement).setString(3, "ORDINARIO");
+        }
+
+        @Test
+        @DisplayName("QP-EU-02 = QP-DC-01: ninguna fila (ya no está pendiente o ha cambiado)")
+        void ningunaFila() throws Exception {
+            when(statement.executeUpdate()).thenReturn(0);
+
+            assertEquals(false, repositorio.cambiarPrioridadPendiente("SOL-001", PrioridadSolicitud.ORDINARIO,
+                    PrioridadSolicitud.URGENTE));
+        }
+
+        @Test
+        @DisplayName("QP-EU-03: la base de datos falla")
+        void falloDeLaBaseDeDatos() throws Exception {
+            when(statement.executeUpdate()).thenThrow(new java.sql.SQLException("detalle interno"));
+
+            IllegalStateException error = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                    () -> repositorio.cambiarPrioridadPendiente("SOL-001", PrioridadSolicitud.ORDINARIO,
+                            PrioridadSolicitud.URGENTE));
+
+            assertEquals("No se pudo cambiar la prioridad de la solicitud.", error.getMessage());
+        }
+
+        @Test
+        @DisplayName("QP-EU-04: la comprobación y el cambio van en una sola sentencia")
+        void unaSolaSentencia() throws Exception {
+            repositorio.cambiarPrioridadPendiente("SOL-001", PrioridadSolicitud.ORDINARIO, PrioridadSolicitud.URGENTE);
+
+            verify(connection).prepareStatement(
+                    contains("UPDATE solicitud SET prioridad = ? WHERE id = ? AND estado = 'PENDIENTE' AND prioridad = ?"));
+        }
+    }
+
     private void prepararFila(Timestamp fecha) throws Exception {
         when(fila.next()).thenReturn(true);
         when(fila.getString("id")).thenReturn("SOL-001");

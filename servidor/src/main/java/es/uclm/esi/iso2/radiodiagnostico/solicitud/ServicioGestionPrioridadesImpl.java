@@ -80,16 +80,21 @@ public class ServicioGestionPrioridadesImpl implements ServicioGestionPrioridade
         }
 
         // TODO(permisos): cuando exista el inicio de sesión, permitirlo solo al personal administrativo.
-        SolicitudPrueba actualizada = solicitud.conPrioridad(nuevaPrioridad);
-        solicitudes.guardar(actualizada);
+        // PX-1: el repositorio comprueba y cambia en un solo paso. Si otra operación la ha citado,
+        // cancelado o cambiado entretanto, no se pisa su cambio.
+        if (!solicitudes.cambiarPrioridadPendiente(id, solicitud.prioridad(), nuevaPrioridad)) {
+            throw new SolicitudNoPendienteException("La solicitud " + id + " ha cambiado mientras se modificaba:"
+                    + " ya no está pendiente con la prioridad " + solicitud.prioridad() + ".");
+        }
         try {
             cambios.guardar(new CambioPrioridad(id, solicitud.prioridad(), nuevaPrioridad, motivoLimpio,
                     LocalDateTime.now(reloj)));
         } catch (RuntimeException e) {
-            // Todo o nada (SU-6): sin registro del cambio, la solicitud vuelve a su prioridad.
-            solicitudes.guardar(solicitud);
+            // Todo o nada (SU-6): sin registro del cambio, la solicitud vuelve a su prioridad, pero solo si
+            // sigue PENDIENTE con la nueva prioridad (PX-1): si otra operación la ha cambiado, se respeta.
+            solicitudes.cambiarPrioridadPendiente(id, nuevaPrioridad, solicitud.prioridad());
             throw e;
         }
-        return actualizada;
+        return solicitud.conPrioridad(nuevaPrioridad);
     }
 }

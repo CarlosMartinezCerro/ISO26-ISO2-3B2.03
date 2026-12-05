@@ -1,7 +1,7 @@
 # CdU30 · Gestionar prioridades: diseño de las pruebas
 
 Requisito: RF-21, el sistema debe permitir al personal administrativo gestionar prioridades. Actor: personal administrativo.
-Metodología: ISO II, T.4 Gestión de Testing. Diseño (fase 2) y resultados de la ejecución (fase 4, anexo C). Los apartados 1 a 10 describen el código anterior a las correcciones; lo que cambien las correcciones irá en el anexo C. Todos los datos de pacientes, médicos y solicitudes son ficticios (RGPD).
+Metodología: ISO II, T.4 Gestión de Testing. Diseño (fase 2) y resultados de la ejecución (fase 4, anexo C). Los apartados 1 a 10 describen el código anterior a las correcciones; lo que cambia la corrección está en el anexo C. Todos los datos de pacientes, médicos y solicitudes son ficticios (RGPD).
 
 **Estructura del código.** El diseño es el de la rama `feature/CdU30-Gestionar-prioridades`, con la estructura de paquetes de `develop`: el modelo está en `solicitud` (servidor y cliente), como el CdU12 y el CdU29; los controladores en `controlador` y las vistas en `vista`. El CdU30 gestiona solo las solicitudes diagnósticas (`SolicitudPrueba`, CdU12) PENDIENTES; las de seguimiento siguen en el CdU29 (SU-1). Para ordenar por antigüedad se añadió `fechaSolicitud` a `SolicitudPrueba` y la columna `fecha_solicitud` (SU-2), y cada cambio se registra con su motivo en `CambioPrioridadRepositorio` (SU-5), como las cancelaciones del CdU27. Al hacerlo se corrigió `SolicitudPrueba.conPrioridad`, que perdía el médico de la solicitud (código del CdU29).
 
@@ -196,7 +196,7 @@ Son pruebas unitarias: la unidad es la clase o el método. Lo que una unidad nec
 | cliente | `ClienteGestionPrioridadesHttp` | `consultarPendientes` / `cambiarPrioridad` / constructores | HQ / HP / HU |
 | cliente | `VentanaGestionarPrioridades` | `obtenerFiltro` / `obtenerDatosCambio` / `mostrarSolicitudes` / botones | VF / VD / VS / VB |
 
-Los métodos privados no se llaman directamente: sus entradas se controlan desde el método público que los usa.
+Los métodos privados no se llaman directamente: sus entradas se controlan desde el método público que los usa. Al corregir PX-1 se añadieron tres unidades más, MP, IP y QP (`cambiarPrioridadPendiente` en memoria, en la versión `default` de la interfaz y en MySQL); están en el anexo C.
 
 ### Exclusiones justificadas
 
@@ -1103,7 +1103,7 @@ El contrato (Javadoc de las interfaces) y RF-21 no fijan el resultado de estos c
 
 ## Anexo A. Posibles fallos
 
-PX-1 se encontró leyendo el código, al diseñar la conjetura de errores de los repositorios (R5). El resultado de la ejecución irá en el anexo C.
+PX-1 se encontró leyendo el código, al diseñar la conjetura de errores de los repositorios (R5). El resultado de la ejecución está en el anexo C.
 
 | Código | Posible fallo | Resultado correcto | Por qué es el correcto | Casos |
 |---|---|---|---|---|
@@ -1121,7 +1121,8 @@ PX-1 se encontró leyendo el código, al diseñar la conjetura de errores de los
 | `ServicioGestionPrioridadesImplCdU30Test` | servidor | SP, SC, SK | 122 |
 | `CambioPrioridadRepositorioEnMemoriaCdU30Test` | servidor | MC | 5 |
 | `CambioPrioridadRepositorioMySqlCdU30Test` | servidor | QC | 7 |
-| `SolicitudRepositorioMySqlCdU30Test` | servidor | QS | 6 |
+| `SolicitudRepositorioMySqlCdU30Test` | servidor | QS (y QP, anexo C) | 6 (+4) |
+| `SolicitudRepositorioEnMemoriaCdU30Test` (añadida al corregir PX-1) | servidor | MP e IP (anexo C) | 16 |
 | `SolicitudPruebaCdU30Test` | servidor | SR | 5 |
 | `ServicioSolicitudesImplCdU30Test` | servidor | SS | 3 |
 | `ControladorGestionPrioridadesCdU30Test` | servidor | KQ, KP, KK | 13 |
@@ -1136,10 +1137,168 @@ PX-1 se encontró leyendo el código, al diseñar la conjetura de errores de los
 
 ### JaCoCo en rutas con caracteres no ASCII
 
-Como en el CdU14 y el CdU26, en la carpeta local, cuya ruta contiene `3º`, JaCoCo no mide nada. Los datos de cobertura serán de una copia en una ruta sin `º`.
+Como en el CdU14 y el CdU26, en la carpeta local, cuya ruta contiene `3º`, JaCoCo no mide nada. Los datos de cobertura son de una copia en una ruta sin `º`.
 
 ---
 
 ## Anexo C. Resultados de la ejecución
 
-Se rellena en la fase 4: primera ejecución y fallos encontrados, fallos corregidos, fallos sin corregir (tests desactivados), qué cambian las correcciones en el diseño, Surefire y JaCoCo.
+### Primera ejecución: fallos encontrados
+
+Con el código tal como quedó en la fase 1, `mvn test -Dmaven.test.failure.ignore=true` ejecuta los dos módulos:
+
+| Módulo | Ejecutados | Pasan | Fallan | Omitidos |
+|---|---|---|---|---|
+| servidor | 3.258 (3.084 anteriores y 174 nuevos) | 3.239 | 2 | 17 (anteriores, de otros casos de uso) |
+| cliente | 2.449 (2.314 anteriores y 135 nuevos) | 2.449 | 0 | 0 |
+| **Total** | **5.707** (5.398 anteriores y **309** nuevos) | **5.688** | **2** | **17** |
+
+Los 309 tests nuevos implementan los 297 casos ✘ y los 13 casos de integración RT (VB-EU-01 y 02 van en un solo test). Los 2 que fallan son exactamente los casos ⚠ de PX-1. No falla ningún otro caso, ni ningún test anterior del proyecto:
+
+| Código | Casos que fallaron | Qué hacía el código |
+|---|---|---|
+| PX-1 | 2: SP-EU-24 y SP-PW-13 | Cambiaba la prioridad y la dejaba PENDIENTE aunque otra operación la hubiera citado entre la lectura y el guardado; además registraba el cambio |
+
+### Fallos corregidos
+
+Las entradas y los oráculos de los tests no se han cambiado.
+
+| Código | Por qué se corrige | Corrección | Casos que ahora pasan |
+|---|---|---|---|
+| PX-1 | Incumple el contrato de `ServicioGestionPrioridades` («Cambia la prioridad de una solicitud PENDIENTE»; `SolicitudNoPendienteException` «si la solicitud no está PENDIENTE») | `SolicitudRepositorio` tiene un método nuevo, `cambiarPrioridadPendiente(id, prioridadEsperada, nuevaPrioridad)`, que solo cambia la prioridad si la solicitud sigue PENDIENTE y con la prioridad que se leyó, y devuelve si lo ha hecho. Es `default`, como `cancelarPendiente` del CdU15, así que ningún doble de otros casos de uso cambia; `SolicitudRepositorioEnMemoria` lo hace en un método `synchronized` y `SolicitudRepositorioMySql` con una sola sentencia: `UPDATE solicitud SET prioridad = ? WHERE id = ? AND estado = 'PENDIENTE' AND prioridad = ?`. `ServicioGestionPrioridadesImpl` lo usa en lugar de `guardar`: si devuelve false, lanza `SolicitudNoPendienteException` y no registra nada. La restauración de la SU-6 también usa ese método (de la nueva prioridad a la anterior), así que solo vuelve atrás si nadie ha cambiado la solicitud entretanto | SP-EU-24 y SP-PW-13 |
+
+### Fallos sin corregir: tests desactivados
+
+Ninguno. El CdU30 no tiene ningún test con `@Disabled`.
+
+### Qué cambia la corrección en el diseño
+
+Los apartados 1 a 10 describen el código anterior a la corrección. Lo que cambia es esto:
+
+**SP.** En el pseudocódigo de 1.1, `solicitudes.guardar(actualizada)` pasa a ser:
+
+```
+d10: si !solicitudes.cambiarPrioridadPendiente(id, prioridad leída, nuevaPrioridad) -> SolicitudNoPendienteException
+...
+d8: si falla el registro -> solicitudes.cambiarPrioridadPendiente(id, nuevaPrioridad, prioridad leída); se relanza
+```
+
+| Decisión | true | false |
+|---|---|---|
+| d10 (nueva): la solicitud ya no está PENDIENTE con la prioridad leída | SP-EU-24 y SP-PW-13 | SP-EU-01 |
+
+- **R3** («falla el guardado de la solicitud») ahora falla en `cambiarPrioridadPendiente`, que es donde se guarda. El doble de `CasoGestionPrioridades` falla en los dos métodos.
+- **R5** sigue simulando la otra operación en `buscarPorId`: cita la solicitud después de que el servicio la lea, así que el método atómico la encuentra CITADA y devuelve false.
+- **Valor nuevo R6** (CJ): falla el registro y, justo antes, otra operación cita la solicitud. Comprueba que la restauración de la SU-6 es condicional.
+
+| Id | Objetivo | Entradas y precondiciones | Resultado esperado | Post. | Test actual |
+|---|---|---|---|---|---|
+| SP-EU-25 | Falla el registro y otra operación cita la solicitud antes de restaurarla | I1 E1 A3 P1 M1 R6 | ISE | SOL-001 queda CITADA con la prioridad URGENTE (la restauración no deshace la cita) y no se registra ningún cambio | ✔ `ServicioGestionPrioridadesImplCdU30Test.restauracionCondicional` |
+
+**Unidades nuevas.** El método atómico tiene tres implementaciones, y cada una es una unidad:
+
+| Módulo | Clase | Método | Código |
+|---|---|---|---|
+| servidor | `SolicitudRepositorioEnMemoria` | `cambiarPrioridadPendiente` | MP |
+| servidor | `SolicitudRepositorio` (versión `default`, la de los dobles) | `cambiarPrioridadPendiente` | IP |
+| servidor | `SolicitudRepositorioMySql` | `cambiarPrioridadPendiente` | QP |
+
+Valores de MP e IP (SOL-001 guardada con ORDINARIO, médico `00000001R` y fecha 01/12/2026 09:00; nueva prioridad URGENTE):
+
+| Variable | Clase de equivalencia | Valor | Técnica |
+|---|---|---|---|
+| estado guardado (E) | PENDIENTE / CITADA / CANCELADA / no existe | **E1** / **E2** / **E3** / **E4** | CE, CJ |
+| prioridad esperada (X) | la guardada / otra | **X1** ORDINARIO / **X2** PREFERENTE | CE, CJ |
+
+Salidas: true (la solicitud queda con URGENTE y el resto igual) o false (el repositorio no cambia). Dos variables: pairwise coincide con el producto cartesiano (4 × 2 = 8); each use son MP-PW-01, 02, 03, 05 y 07 (igual en IP).
+
+| Id (MP / IP) | E | X | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| MP-PW-01 / IP-PW-01 | E1 | X1 | true | ✔ |
+| MP-PW-02 / IP-PW-02 | E1 | X2 | false | ✔ |
+| MP-PW-03 / IP-PW-03 | E2 | X1 | false | ✔ |
+| MP-PW-04 / IP-PW-04 | E2 | X2 | false | ✔ |
+| MP-PW-05 / IP-PW-05 | E3 | X1 | false | ✔ |
+| MP-PW-06 / IP-PW-06 | E3 | X2 | false | ✔ |
+| MP-PW-07 / IP-PW-07 | E4 | X1 | false | ✔ |
+| MP-PW-08 / IP-PW-08 | E4 | X2 | false | ✔ |
+
+Decisión de MP e IP: `solicitud == null || estado != PENDIENTE || prioridad != esperada`, con tres condiciones (A no existe, B no está PENDIENTE, C otra prioridad). Decisiones: MP-DC-01 / IP-DC-01 true (= PW-07) y MP-DC-02 / IP-DC-02 false (= PW-01). MC/DC, con `n + 1` = 4 casos:
+
+| Id (MP / IP) | Fila (A, B, C) | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| MP-MC-01 / IP-MC-01 | (true, –, –): domina A | E4 X1 | false | = PW-07 |
+| MP-MC-02 / IP-MC-02 | (false, true, –): domina B | E2 X1 | false | = PW-03 |
+| MP-MC-03 / IP-MC-03 | (false, false, true): domina C | E1 X2 | false | = PW-02 |
+| MP-MC-04 / IP-MC-04 | (false, false, false) | E1 X1 | true | = PW-01 |
+
+QP (con dobles de JDBC; la sentencia SQL no se ejecuta):
+
+| Id | Objetivo | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| QP-EU-01 = QP-DC-02 | Se cambia una fila | `executeUpdate` = 1 | true; parámetros `URGENTE`, `SOL-001` y `ORDINARIO` | ✔ |
+| QP-EU-02 = QP-DC-01 | No se cambia ninguna (ya no está pendiente o ha cambiado) | `executeUpdate` = 0 | false | ✔ |
+| QP-EU-03 | La base de datos falla | `SQLException("detalle interno")` | ISE «No se pudo cambiar la prioridad de la solicitud.» | ✔ |
+| QP-EU-04 | La comprobación y el cambio van en una sola sentencia | — | la consulta es `UPDATE solicitud SET prioridad = ? WHERE id = ? AND estado = 'PENDIENTE' AND prioridad = ?` | ✔ |
+
+Con esto, el diseño suma 1 caso each use en SP, 16 pairwise (8 de MP y 8 de IP), 4 each use de QP, 6 casos de decisiones y 8 de MC/DC, que repiten entradas de los anteriores. Los tests están en `SolicitudRepositorioEnMemoriaCdU30Test` (MP e IP, clase nueva) y en `SolicitudRepositorioMySqlCdU30Test` (QP, en un `@Nested` nuevo).
+
+### Surefire (segunda ejecución)
+
+`mvn verify` termina en **BUILD SUCCESS**, sin ignorar fallos de test.
+
+| Módulo | Ejecutados | Pasan | Fallan | Omitidos |
+|---|---|---|---|---|
+| servidor | 3.279 (3.084 anteriores y 195 nuevos) | 3.262 | 0 | 17 (anteriores) |
+| cliente | 2.449 (2.314 anteriores y 135 nuevos) | 2.449 | 0 | 0 |
+| **Total** | **5.728** (5.398 anteriores y **330** nuevos) | **5.711** | **0** | **17** |
+
+Los 330 nuevos son los 309 de la primera ejecución y los 21 añadidos al corregir PX-1 (SP-EU-25, 16 de MP e IP y 4 de QP).
+
+| Clase nueva | Primera ejecución | Fallan | Ejecución final | Fallan |
+|---|---|---|---|---|
+| `ServicioGestionPrioridadesImplCdU30Test` | 122 | 2 (PX-1) | 123 | 0 |
+| `CambioPrioridadRepositorioEnMemoriaCdU30Test` | 5 | 0 | 5 | 0 |
+| `CambioPrioridadRepositorioMySqlCdU30Test` | 7 | 0 | 7 | 0 |
+| `SolicitudRepositorioMySqlCdU30Test` | 6 | 0 | 10 | 0 |
+| `SolicitudRepositorioEnMemoriaCdU30Test` | — | — | 16 | 0 |
+| `SolicitudPruebaCdU30Test` | 5 | 0 | 5 | 0 |
+| `ServicioSolicitudesImplCdU30Test` | 3 | 0 | 3 | 0 |
+| `ControladorGestionPrioridadesCdU30Test` | 13 | 0 | 13 | 0 |
+| `RutasGestionPrioridadesTest` (integración) | 13 | 0 | 13 | 0 |
+| `ControladorGestionarPrioridadesImplCdU30Test` | 47 | 0 | 47 | 0 |
+| `ClienteGestionPrioridadesHttpCdU30Test` | 68 | 0 | 68 | 0 |
+| `VentanaGestionarPrioridadesCdU30Test` | 20 | 0 | 20 | 0 |
+| **Total** | **309** | **2** | **330** | **0** |
+
+### JaCoCo (segunda ejecución, copia sin `º`)
+
+Cobertura que dan **solo los tests del CdU30** (`-Dtest='*CdU30Test,RutasGestionPrioridadesTest'`).
+
+| Módulo | Clase | LINE | BRANCH |
+|---|---|---|---|
+| servidor | `ServicioGestionPrioridadesImpl` (crítica) | 42/42 (100 %) | 22/22 (100 %) |
+| servidor | `ControladorGestionPrioridades` | 15/15 (100 %) | 4/4 (100 %) |
+| servidor | `RutasGestionPrioridades` (excluida; la cubre `RutasGestionPrioridadesTest`) | 36/36 (100 %) | 7/8 (88 %) |
+| servidor | `CambioPrioridadRepositorioEnMemoria` | 7/7 (100 %) | sin ramas |
+| servidor | `CambioPrioridadRepositorioMySql`: `guardar` y `buscarPorSolicitud` | 13/13 y 14/14 (100 %) | 2/2 (100 %) |
+| servidor | `CambioPrioridadRepositorioMySql` (clase entera) | 30/41 (73 %) | 2/6 (33 %) |
+| servidor | `SolicitudRepositorioEnMemoria.cambiarPrioridadPendiente` | 6/6 (100 %) | 6/6 (100 %) |
+| servidor | `SolicitudRepositorio.cambiarPrioridadPendiente` (`default`) | 6/6 (100 %) | 6/6 (100 %) |
+| servidor | `SolicitudRepositorioMySql`: `cambiarPrioridadPendiente`, `convertir` y `fecha` | 8/8, 6/6 y 1/1 (100 %) | 2/2 y 2/2 (100 %) |
+| servidor | `SolicitudRepositorioMySql.guardar` | 14/16 (88 %) | 2/2 (100 %) |
+| servidor | `SolicitudPrueba` | 7/7 (100 %) | sin ramas |
+| cliente | `ControladorGestionarPrioridadesImpl` | 41/41 (100 %) | 14/14 (100 %) |
+| cliente | `ClienteGestionPrioridadesHttp` | 38/40 (95 %) | 4/4 (100 %) |
+| cliente | `VentanaGestionarPrioridades` | 61/72 (85 %) | 13/14 (93 %) |
+| ambos | records del CdU30 (`CambioPrioridad`, `DatosCambioPrioridad`, `Resultado...`, `SolicitudPrueba` del cliente) | 100 % | 1/2 en los `ResultadoConsultaPrioridades` |
+
+Lo que falta está excluido en el apartado 2:
+- **`CambioPrioridadRepositorioMySql`:** el constructor sin parámetros y la lectura de las variables de entorno (11 líneas y 4 ramas).
+- **`SolicitudRepositorioMySql.guardar`:** el `catch` de `SQLException`, que es del CdU12 y tiene sus propios tests. `solicitar` de `ServicioSolicitudesImpl` también tiene sin cubrir aquí las validaciones del CdU12 (14/21 líneas con los tests del CdU30); con todos los tests del proyecto se cubren.
+- **`VentanaGestionarPrioridades`:** los diálogos (`mostrarMensaje`, `mostrarExito`, `mostrarError` y `mostrarDialogo`, 11 líneas) y la fila imposible de 9.5 (`e == null` en `obtenerFiltro`).
+- **`ClienteGestionPrioridadesHttp`:** el constructor de un parámetro (2 líneas), que crea un `HttpClient` real; HU prueba el que recibe el `HttpClient`.
+- **`RutasGestionPrioridades`:** la rama «prioridad en blanco» (`?prioridad=`), que no está entre los casos RT.
+- **`ResultadoConsultaPrioridades`:** la rama de la lista null del constructor compacto (records excluidos).
+
+Módulo completo, con todos los tests del proyecto: servidor, 90,5 % de LINE y 81,8 % de BRANCH; cliente, 86,9 % y 88,5 %. `mvn verify` en la copia termina con «All coverage checks have been met»: las reglas del `pom.xml` se cumplen.

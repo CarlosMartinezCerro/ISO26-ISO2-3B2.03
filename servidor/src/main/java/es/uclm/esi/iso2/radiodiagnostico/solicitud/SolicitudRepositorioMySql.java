@@ -40,6 +40,10 @@ public class SolicitudRepositorioMySql implements SolicitudRepositorio {
     private static final String CANCELAR_PENDIENTE = """
             UPDATE solicitud SET estado = ? WHERE id = ? AND dni_medico = ? AND estado = ?
             """;
+    /** CdU30 (PX-1): una sola sentencia, así la comprobación y el cambio no se pueden separar. */
+    private static final String CAMBIAR_PRIORIDAD_PENDIENTE = """
+            UPDATE solicitud SET prioridad = ? WHERE id = ? AND estado = 'PENDIENTE' AND prioridad = ?
+            """;
 
     private final DataSource dataSource;
 
@@ -126,6 +130,20 @@ public class SolicitudRepositorioMySql implements SolicitudRepositorio {
             return statement.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo cancelar la solicitud.", e);
+        }
+    }
+
+    @Override
+    public boolean cambiarPrioridadPendiente(String id, PrioridadSolicitud prioridadEsperada,
+                                             PrioridadSolicitud nuevaPrioridad) {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CAMBIAR_PRIORIDAD_PENDIENTE)) {
+            statement.setString(1, nuevaPrioridad.name());
+            statement.setString(2, id);
+            statement.setString(3, prioridadEsperada.name());
+            return statement.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo cambiar la prioridad de la solicitud.", e);
         }
     }
 
