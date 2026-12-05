@@ -20,6 +20,7 @@ import java.util.Objects;
 public class ClienteConsultaImagenesHttp implements ClienteConsultaImagenes {
 
     static final String CABECERA_MEDICO = "X-Medico";
+    static final String RESPUESTA_NO_VALIDA = "El servidor no ha enviado una respuesta válida";
     private static final Duration TIEMPO_CONEXION = Duration.ofSeconds(10);
     /** Más margen que en otros casos de uso: las imágenes pueden ocupar varios MB. */
     private static final Duration TIEMPO_MAXIMO = Duration.ofSeconds(60);
@@ -44,27 +45,47 @@ public class ClienteConsultaImagenesHttp implements ClienteConsultaImagenes {
 
     @Override
     public RespuestaListadoImagenes obtenerImagenesPaciente(String idMedico, String dniPaciente) {
-        return get("/pacientes/" + segmento(dniPaciente) + "/imagenes", idMedico, RespuestaListadoImagenes.class);
+        RespuestaListadoImagenes respuesta =
+                get("/pacientes/" + segmento(dniPaciente) + "/imagenes", idMedico, RespuestaListadoImagenes.class);
+        // PF-4: una respuesta correcta sin la lista está incompleta.
+        if (respuesta.correcto() && respuesta.imagenes() == null) {
+            throw new ErrorComunicacionException(RESPUESTA_NO_VALIDA, null);
+        }
+        return respuesta;
     }
 
     @Override
     public RespuestaConsultaImagen obtenerImagen(String idMedico, String idImagen) {
-        return get("/imagenes/" + segmento(idImagen), idMedico, RespuestaConsultaImagen.class);
+        RespuestaConsultaImagen respuesta =
+                get("/imagenes/" + segmento(idImagen), idMedico, RespuestaConsultaImagen.class);
+        // PF-4: una respuesta correcta sin la imagen está incompleta.
+        if (respuesta.correcto() && respuesta.imagen() == null) {
+            throw new ErrorComunicacionException(RESPUESTA_NO_VALIDA, null);
+        }
+        return respuesta;
     }
 
     private <T> T get(String ruta, String idMedico, Class<T> tipo) {
-        HttpRequest.Builder peticion = HttpRequest.newBuilder(URI.create(urlServidor + ruta))
-                .timeout(TIEMPO_MAXIMO)
-                .GET();
-        if (idMedico != null) {
-            peticion.header(CABECERA_MEDICO, idMedico);
-        }
         try {
+            HttpRequest.Builder peticion = HttpRequest.newBuilder(URI.create(urlServidor + ruta))
+                    .timeout(TIEMPO_MAXIMO)
+                    .GET();
+            if (idMedico != null) {
+                peticion.header(CABECERA_MEDICO, idMedico);
+            }
             HttpResponse<String> respuesta = http.send(peticion.build(), HttpResponse.BodyHandlers.ofString());
             // El servidor responde con el resultado tanto si acepta (200) como si rechaza (400).
-            return json.readValue(respuesta.body(), tipo);
+            T valor = json.readValue(respuesta.body(), tipo);
+            // PF-4: el cuerpo "null" no es una respuesta.
+            if (valor == null) {
+                throw new ErrorComunicacionException(RESPUESTA_NO_VALIDA, null);
+            }
+            return valor;
         } catch (IOException e) {
             throw new ErrorComunicacionException("No se pudo contactar con el servidor", e);
+        } catch (IllegalArgumentException e) {
+            // PF-5: la dirección del servidor no es una URL válida (sin http://, con espacios...).
+            throw new ErrorComunicacionException("La dirección del servidor no es válida: " + urlServidor, e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new ErrorComunicacionException("Se interrumpió la petición al servidor", e);

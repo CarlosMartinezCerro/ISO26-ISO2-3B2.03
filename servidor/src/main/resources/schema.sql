@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS paciente (
 CREATE TABLE IF NOT EXISTS solicitud (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
     dni_paciente VARCHAR(255) NOT NULL,
+    dni_medico VARCHAR(255) NULL,
     tipo_prueba VARCHAR(255) NOT NULL,
     prioridad VARCHAR(50) NOT NULL,
     estado VARCHAR(50) NOT NULL,
@@ -17,6 +18,14 @@ CREATE TABLE IF NOT EXISTS solicitud (
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
 );
 
+-- CdU15: para instalaciones existentes, añadir la columna nullable sin atribuir propietario
+-- a solicitudes históricas cuyo médico responsable no puede determinarse.
+-- ALTER TABLE solicitud ADD COLUMN dni_medico VARCHAR(255) NULL;
+
+-- CdU26 Reprogramar cita: si la tabla cita ya estaba creada, hay que añadirle las columnas a mano:
+-- ALTER TABLE cita
+--     ADD COLUMN motivo_cambio TEXT,
+--     ADD COLUMN num_reprogramaciones INT NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS cita (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
     id_solicitud VARCHAR(255) NOT NULL UNIQUE,
@@ -25,9 +34,46 @@ CREATE TABLE IF NOT EXISTS cita (
     fecha_hora DATETIME NOT NULL,
     sala VARCHAR(255) NOT NULL,
     estado VARCHAR(50) NOT NULL,
+    motivo_cambio TEXT,
+    num_reprogramaciones INT NOT NULL DEFAULT 0,
 
     CONSTRAINT fk_cita_paciente
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
+);
+
+CREATE TABLE IF NOT EXISTS solicitud_cambio_cita (
+    id VARCHAR(255) NOT NULL PRIMARY KEY,
+    id_cita VARCHAR(255) NOT NULL,
+    dni_paciente VARCHAR(255) NOT NULL,
+    fecha_hora_actual DATETIME NOT NULL,
+    fecha_hora_propuesta DATETIME NOT NULL,
+    motivo VARCHAR(500) NOT NULL,
+    estado VARCHAR(50) NOT NULL,
+    fecha_solicitud DATETIME NOT NULL,
+    CONSTRAINT fk_cambio_cita FOREIGN KEY (id_cita) REFERENCES cita(id),
+    CONSTRAINT fk_cambio_paciente FOREIGN KEY (dni_paciente) REFERENCES paciente(dni),
+    INDEX idx_cambio_cita (id_cita),
+    INDEX idx_cambio_estado (estado)
+);
+
+-- CdU5 Notificar (también CdU6 y CdU7, con otro tipo)
+CREATE TABLE IF NOT EXISTS notificacion (
+    id VARCHAR(20) NOT NULL PRIMARY KEY,
+    dni_paciente VARCHAR(255) NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    canal VARCHAR(20) NOT NULL,
+    destino VARCHAR(255) NOT NULL,
+    asunto VARCHAR(100) NOT NULL,
+    mensaje VARCHAR(500) NOT NULL,
+    fecha_envio DATETIME(6) NOT NULL,
+    INDEX idx_notificacion_paciente (dni_paciente)
+);
+
+CREATE TABLE IF NOT EXISTS realizacion_prueba (
+    id_cita VARCHAR(255) NOT NULL PRIMARY KEY,
+    incidencias TEXT,
+    CONSTRAINT fk_realizacion_cita
+        FOREIGN KEY (id_cita) REFERENCES cita(id)
 );
 -- CdU17 Crear imagen / CdU19 Consultar imagen
 CREATE TABLE IF NOT EXISTS imagen (

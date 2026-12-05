@@ -1,0 +1,21 @@
+# CdU4, unidad SP (ServicioCancelacionCitasPacienteImpl.cancelarCita): modelo de entrada para PICT.
+# Codigos del apartado 4.1 de CdU4-diseno-pruebas.md.
+#
+# Generar:    pict CdU4-SP.pict.txt
+# Comprobar:  pict CdU4-SP.pict.txt /e:CdU4-SP.semilla.txt
+#
+# idCita:      I1 CITA-SOL-001, I2 CITA-SOL-999, I3 con espacios, I4 vacio, I5 un espacio, I6 null
+# dni:         D1 12345678Z, D2 minuscula, D3 con espacios, D4 00000000T (otro), D5 vacio, D6 espacio, D7 null
+# motivo:      M1 texto, M2 1 car., M3 2 car., M4 199, M5 200, M6 201, M7 vacio, M8 espacio, M9 null,
+#              M10 200 con espacios en los extremos
+# estado:      E1 ASIGNADA, E2 CONFIRMADA, E3 REALIZADA, E4 CANCELADA
+# fecha:       H1 2099, H2 ahora, H3 un minuto antes, H4 un minuto despues
+# repositorio: R1 normal, R2 sin solicitud, R3 falla buscar, R4 falla actualizar, R5 falla solicitud,
+#              R6 falla registro, R7 cita sin DNI
+
+motivo: M1, M2, M3, M4, M5, M6, M7, M8, M9, M10
+dni: D1, D2, D3, D4, D5, D6, D7
+repositorio: R1, R2, R3, R4, R5, R6, R7
+idCita: I1, I2, I3, I4, I5, I6
+estado: E1, E2, E3, E4
+fecha: H1, H2, H3, H4

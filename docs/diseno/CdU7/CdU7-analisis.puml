@@ -1,0 +1,33 @@
+@startuml CdU7-analisis
+' Modelo de análisis del CdU7 · Notificar informe (clases de interfaz, control y entidad)
+title CdU7 · Notificar informe — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Personal sanitario" as Usuario
+actor "Historial clínico" as Historial
+actor "Pasarela de\nnotificaciones" as Pasarela
+
+boundary "VentanaNotificarInforme" as Ventana
+control "ControladorNotificarInforme" as CtrlCliente
+control "ControladorNotificacionInforme" as CtrlServidor
+control "ServicioNotificacionInforme" as Servicio
+control "ServicioInforme\n(CdU de informes)" as Informes
+control "ServicioNotificaciones\n(CdU5)" as Notificaciones
+entity "Informe" as Informe
+entity "Paciente" as Paciente
+entity "Notificacion" as Notificacion
+
+Usuario -- Ventana : número de informe\ny canal
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : POST /informes/{id}/notificaciones
+CtrlServidor -- Servicio
+Servicio -- Informes : obtiene el informe
+Informes -- Historial
+Informes -- Informe
+Servicio -- Notificaciones : aviso de tipo INFORME
+Notificaciones -- Paciente : teléfono del paciente
+Notificaciones -- Notificacion : la guarda en\nel historial
+Notificaciones -- Pasarela : entrega por SMS\no en la aplicación
+@enduml

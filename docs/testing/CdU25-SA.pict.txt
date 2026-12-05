@@ -1,0 +1,14 @@
+# CdU25, unidad SA (ServicioCitasImpl.asignarCita): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU25-diseno-pruebas.md.
+# 
+# Generar:    pict CdU25-SA.pict.txt
+# Comprobar:  pict CdU25-SA.pict.txt /e:CdU25-SA.semilla.txt
+#             La semilla son los 80 casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+I: I1, I2, I3, I4, I5, I6, I7
+E: E1, E2
+F: F1, F2, F3, F4, F5, F6, F7, F8
+S: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10
+O: O1, O2, O3, O4
+R: R1, R2, R3, R4, R5

@@ -1,0 +1,12 @@
+# CdU16, obtener antecedentes en ServicioInformeImpl.obtenerAntecedentes.
+# V = entrada valida; I = entrada invalida; respuestaHistorial distingue respuesta
+# correcta de HistorialClinicoNoDisponibleException.
+# El caso valido+FALLA se anade como SA-E01 porque pairwise no garantiza la
+# combinacion de tres factores.
+#
+# Generar:   pict CdU16-CA.pict.txt
+# Comprobar: pict CdU16-CA.pict.txt /e:CdU16-CA.semilla.txt
+
+dniPaciente: V, I
+especialidad: V, I
+respuestaHistorial: OK, FALLA

@@ -1,0 +1,8 @@
+# Modelo pairwise para ServicioListaEsperaImpl.setPrioridad.
+# Codigos del apartado 4.
+
+tipo: T1, T2, T3
+id: I1, I2, I3, I4, I5, I6, I7
+prioridad: P1, P2, P3, P4
+existencia: E1, E2, E3
+resultadoRepositorio: R1, R2

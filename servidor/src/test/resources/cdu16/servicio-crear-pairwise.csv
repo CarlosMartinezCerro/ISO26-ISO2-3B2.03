@@ -1,0 +1,9 @@
+caseId,dniPaciente,especialidad,consultaActual,diagnostico,fecha,archivado,esperado
+CI-PW01,V,V,V,V,V,OK,OK
+CI-PW02,V,V,I,V,I,FALLA,DATOS
+CI-PW03,V,I,V,I,V,FALLA,DATOS
+CI-PW04,V,I,I,I,I,OK,DATOS
+CI-PW05,I,V,V,I,I,OK,DNI
+CI-PW06,I,V,I,I,V,FALLA,DNI
+CI-PW07,I,I,V,V,I,OK,DNI
+CI-PW08,I,I,I,V,V,FALLA,DNI

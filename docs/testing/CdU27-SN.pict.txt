@@ -1,0 +1,24 @@
+# CdU27, unidad SN (ServicioCancelacionCitasImpl.cancelarCita): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU27-diseno-pruebas.md. No se usa el prefijo ~:
+# tambien cuentan los pares con un valor invalido.
+#
+# Generar:    pict CdU27-SN.pict.txt
+# Comprobar:  pict CdU27-SN.pict.txt /e:CdU27-SN.semilla.txt
+#             La semilla son los casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+#
+# codigo:     I1 CITA-SOL-001, I2 con espacios, I3 null, I4 vacio, I5 un espacio,
+#             I6 CITA-SOL-999 (no existe), I7 cita-sol-001 (minusculas)
+# motivo:     M1 texto normal, M2 con espacios, M3 null, M4 vacio, M5 un tabulador,
+#             M6 1 caracter, M7 200 caracteres, M8 201 caracteres, M9 200 caracteres con espacios
+# estado:     E1 ASIGNADA, E2 CONFIRMADA, E3 CANCELADA
+# fecha:      T1 ahora-1min, T2 ahora, T3 ahora+1min, T4 ahora+30 dias
+# solicitud:  S1 existe y esta CITADA, S2 no existe, S3 falla al guardarla
+# registro:   G1 se guarda, G2 falla al guardar la cancelacion
+
+codigo: I1, I2, I3, I4, I5, I6, I7
+motivo: M1, M2, M3, M4, M5, M6, M7, M8, M9
+estado: E1, E2, E3
+fecha: T1, T2, T3, T4
+solicitud: S1, S2, S3
+registro: G1, G2

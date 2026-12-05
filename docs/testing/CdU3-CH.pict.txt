@@ -1,0 +1,8 @@
+# CdU3, CH (ClienteCambioCitasHttp.solicitarCambio).
+# Transporte e interrupción se complementan con casos each use/PF.
+# Comprobar: pict CdU3-CH.pict.txt /e:CdU3-CH.semilla.txt
+
+URL: VALIDA, INVALIDA
+Estado: CREATED, BAD_REQUEST, OTRO
+Cuerpo: VALIDO, VACIO, MALFORMADO
+Id: SIMPLE, ESPACIO

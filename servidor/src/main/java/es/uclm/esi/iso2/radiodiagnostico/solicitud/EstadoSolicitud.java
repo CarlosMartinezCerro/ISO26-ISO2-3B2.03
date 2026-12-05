@@ -5,5 +5,7 @@ public enum EstadoSolicitud {
     /** El médico la ha pedido y aún no tiene cita. */
     PENDIENTE,
     /** Ya tiene una cita asignada (CdU25). */
-    CITADA
+    CITADA,
+    /** Su cita se ha cancelado (CdU27): ya no se cita ni aparece como pendiente. */
+    CANCELADA
 }

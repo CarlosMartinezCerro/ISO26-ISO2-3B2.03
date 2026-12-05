@@ -5,5 +5,7 @@ public enum EstadoRepeticionSeguimiento {
     /** Generada automáticamente; el personal de admisión aún no le ha dado cita. */
     PENDIENTE_CITA,
     /** Ya tiene una cita asignada. */
-    CITADA
+    CITADA,
+    /** Cancelada por el médico antes de que se le asigne cita (CdU15). */
+    CANCELADA
 }

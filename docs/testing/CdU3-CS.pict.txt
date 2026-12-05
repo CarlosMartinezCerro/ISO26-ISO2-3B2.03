@@ -1,0 +1,9 @@
+# CdU3, CS (ControladorSolicitarCambioCitaImpl.solicitarCambio).
+# El estado OCUPADO se prepara dejando pendiente la publicación del primer resultado.
+# Comprobar: pict CdU3-CS.pict.txt /e:CdU3-CS.semilla.txt
+
+Cita: SELECCIONADA, NULA
+Datos: VALIDOS, NULOS
+DNI: IGUAL, DISTINTO
+Respuesta: OK, RECHAZO, NULA, ERROR_COM
+Envio: LIBRE, OCUPADO

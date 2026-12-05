@@ -38,23 +38,33 @@ public class ServicioCitasImpl implements ServicioCitas {
     @Override
     public Cita asignarCita(DatosAsignacionCita datos) {
         validar(datos);
+        // PF-1: se recortan los textos, para que " SALA-RX-1 " sea la misma sala que "SALA-RX-1".
+        String idSolicitud = datos.idSolicitud().trim();
+        String sala = datos.sala().trim();
 
-        SolicitudPrueba solicitud = solicitudes.buscarPorId(datos.idSolicitud())
+        SolicitudPrueba solicitud = solicitudes.buscarPorId(idSolicitud)
                 .orElseThrow(() -> new SolicitudNoEncontradaException(
-                        "No existe la solicitud " + datos.idSolicitud() + "."));
+                        "No existe la solicitud " + idSolicitud + "."));
         if (solicitud.estado() != EstadoSolicitud.PENDIENTE) {
             throw new SolicitudNoPendienteException(
                     "La solicitud " + solicitud.id() + " ya tiene una cita asignada.");
         }
-        if (citas.existeCitaEn(datos.sala(), datos.fechaHora())) {
-            throw new HuecoOcupadoException("La sala " + datos.sala()
+        if (citas.existeCitaEn(sala, datos.fechaHora())) {
+            throw new HuecoOcupadoException("La sala " + sala
                     + " ya está ocupada el " + datos.fechaHora() + ".");
         }
 
         Cita cita = new Cita("CITA-" + solicitud.id(), solicitud.id(), solicitud.dniPaciente(),
-                solicitud.tipoPrueba(), datos.fechaHora(), datos.sala(), EstadoCita.ASIGNADA);
-        citas.guardar(cita);
+                solicitud.tipoPrueba(), datos.fechaHora(), sala, EstadoCita.ASIGNADA);
+        // PF-3: o se guardan las dos cosas o ninguna. Primero se marca la solicitud; si después
+        // falla guardar la cita, se deja la solicitud como estaba.
         solicitudes.guardar(solicitud.conEstado(EstadoSolicitud.CITADA));
+        try {
+            citas.guardar(cita);
+        } catch (RuntimeException e) {
+            solicitudes.guardar(solicitud);
+            throw e;
+        }
         return cita;
     }
 

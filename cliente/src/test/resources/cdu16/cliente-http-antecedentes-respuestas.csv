@@ -1,0 +1,4 @@
+caseId,estado,correcto,mensaje,antecedentes,historial
+HA-R01,200,true,OK,A,H
+HA-R02,400,false,Datos_invalidos,NULL,NULL
+HA-R03,503,false,Historial_no_disponible,NULL,NULL

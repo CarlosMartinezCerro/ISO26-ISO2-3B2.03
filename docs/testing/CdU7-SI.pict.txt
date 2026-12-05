@@ -1,0 +1,16 @@
+# CdU7, unidad SI (ServicioNotificacionInformeImpl.notificarInforme): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU7-diseno-pruebas.md.
+#
+# Generar:    pict CdU7-SI.pict.txt
+# Comprobar:  pict CdU7-SI.pict.txt /e:CdU7-SI.semilla.txt
+#             La semilla son los 39 casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+C: C1, C2, C3
+D: D1, D2, D3, D4, D5
+X: X1, X2, X3, X4
+E: E1, E2, E3, E4, E5, E6
+F: F1, F2
+P: P1, P2, P3
+G: G1, G2
+R: R1, R2

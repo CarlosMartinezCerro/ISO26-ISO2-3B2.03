@@ -1,0 +1,5 @@
+id|longitud|esperado
+SC-VL-01a|1|OK
+SC-VL-01b|499|OK
+SC-VL-01c|500|OK
+SC-VL-02|501|INVALID

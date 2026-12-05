@@ -1,0 +1,13 @@
+# CdU13, unidad SC: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU13-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU13-SC.pict.txt
+# Comprobar:  pict CdU13-SC.pict.txt /e:CdU13-SC.semilla.txt
+#             La semilla son los 6 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+solicitudes: S1, S2
+catalogo: C1, C2
+medicos: M1, M2
+reloj: R1, R2

@@ -1,0 +1,16 @@
+# CdU01, unidad CH (ClienteCitasHttp.consultarCitas): modelo de entrada para PICT.
+# Estado HTTP y cuerpo solo existen si el transporte termina con una respuesta HTTP.
+# Los nombres de valores se corresponden con las clases CE-CH del diseño.
+#
+# Generar:    pict CdU01-CH.pict.txt
+# Comprobar:  pict CdU01-CH.pict.txt /e:CdU01-CH.semilla.txt
+# La semilla fija los escenarios funcionales descritos en el apartado de casos.
+
+estado: N_A, HTTP_200, HTTP_401, HTTP_500
+cuerpo: N_A, CITAS, LISTA_VACIA, VACIO, MALFORMADO, JSON_NULL
+transporte: HTTP, IO_EXCEPTION, INTERRUPTED
+
+IF [transporte] <> "HTTP" THEN [estado] = "N_A";
+IF [transporte] <> "HTTP" THEN [cuerpo] = "N_A";
+IF [transporte] = "HTTP" THEN [estado] <> "N_A";
+IF [transporte] = "HTTP" THEN [cuerpo] <> "N_A";

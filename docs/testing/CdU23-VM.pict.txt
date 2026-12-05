@@ -1,0 +1,11 @@
+# CdU23, unidad VM (VentanaModificarPaciente.obtenerDatos): modelo de entrada para PICT.
+# X1 texto, X2 vacio, X3 con espacios, X4 solo espacios; fecha Z1 10/05/1990, Z2 vacia, Z3 1990-05-10,
+# Z4 31/02/1990, Z5 con espacios.
+#
+# Generar:    pict CdU23-VM.pict.txt
+# Comprobar:  pict CdU23-VM.pict.txt /e:CdU23-VM.semilla.txt
+
+fecha: Z1, Z2, Z3, Z4, Z5
+nombre: X1, X2, X3, X4
+apellidos: X1, X2, X3, X4
+telefono: X1, X2, X3, X4

@@ -1,0 +1,20 @@
+# CdU10, unidad SH (ServicioHistorialPruebasImpl.consultarPruebasHistoricas): modelo de entrada
+# para PICT. Los codigos son los del apartado 4.1 de CdU10-diseno-pruebas.md. No se usa el
+# prefijo ~: tambien cuentan los pares con un valor invalido.
+#
+# Generar:    pict CdU10-SH.pict.txt
+# Comprobar:  pict CdU10-SH.pict.txt /e:CdU10-SH.semilla.txt
+#             La semilla son los casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+#
+# dni:          D1 12345678Z, D2 con espacios y minuscula, D3 null, D4 vacio, D5 un espacio,
+#               D6 un tabulador, D7 X1234567L (NIE, sin pruebas)
+# imagenes:     I0 ninguna, I1 una, I2 dos de fechas distintas, I3 una sin fecha
+# solicitudes:  S0 ninguna, S1 una PENDIENTE, S2 una CITADA, S3 dos (PENDIENTE y CITADA)
+# repositorio:  R1 responden los dos, R2 falla el de imagenes, R3 falla el de solicitudes
+# En todos los casos hay ademas una imagen y una solicitud de otro paciente.
+
+dni: D1, D2, D3, D4, D5, D6, D7
+imagenes: I0, I1, I2, I3
+solicitudes: S0, S1, S2, S3
+repositorio: R1, R2, R3

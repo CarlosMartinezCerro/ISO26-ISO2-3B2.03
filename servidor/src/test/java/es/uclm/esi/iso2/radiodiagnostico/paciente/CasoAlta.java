@@ -100,5 +100,11 @@ final class CasoAlta {
             }
             return Optional.ofNullable(pacientes.get(dni));
         }
+
+        @Override
+        public void actualizar(Paciente paciente) {
+            // CdU23 añadió actualizar a la interfaz; este test no lo usa.
+            throw new UnsupportedOperationException();
+        }
     }
 }

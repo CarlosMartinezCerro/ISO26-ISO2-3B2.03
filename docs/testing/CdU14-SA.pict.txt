@@ -1,0 +1,12 @@
+# CdU14, unidad SA: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU14-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU14-SA.pict.txt
+# Comprobar:  pict CdU14-SA.pict.txt /e:CdU14-SA.semilla.txt
+#             La semilla son los 35 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+desde: F1, F2, F3, F4, F5
+hasta: T1, T2, T3, T4, T5, T6, T7
+citas: C1, C2, C3
