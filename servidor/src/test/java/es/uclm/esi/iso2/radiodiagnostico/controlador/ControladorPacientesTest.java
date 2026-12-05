@@ -71,6 +71,12 @@ class ControladorPacientesTest {
             public Optional<Paciente> buscarPorDni(String dni) {
                 return Optional.empty();
             }
+
+            @Override
+            public void actualizar(Paciente paciente) {
+                // CdU23 añadió actualizar a la interfaz; este test no lo usa.
+                throw new UnsupportedOperationException();
+            }
         };
         controlador = new ControladorPacientes(new ServicioPacientesImpl(repositorioCaido));
 

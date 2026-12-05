@@ -315,6 +315,12 @@ class ServicioNotificacionesImplCdU5Test {
                 public Optional<Paciente> buscarPorDni(String dni) {
                     throw new IllegalStateException("MySQL caído");
                 }
+
+                @Override
+                public void actualizar(Paciente paciente) {
+                    // CdU23 añadió actualizar a la interfaz; este test no lo usa.
+                    throw new UnsupportedOperationException();
+                }
             } : memoria;
             notificaciones = new RepositorioNotificacionesFalso(r);
             previas = switch (n) {
