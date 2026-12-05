@@ -43,6 +43,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificacionInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificacionInforme;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorModificacionPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudes;
@@ -65,6 +66,7 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHistorialPruebas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificaciones;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasModificacionPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
@@ -94,6 +96,7 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
+import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioModificacionPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
@@ -166,6 +169,9 @@ public final class Servidor {
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(pacientes))),
+                // CdU23: consultar y modificar un paciente.
+                new RutasModificacionPacientes(new ControladorModificacionPacientes(
+                        new ServicioModificacionPacientesImpl(pacientes))),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(

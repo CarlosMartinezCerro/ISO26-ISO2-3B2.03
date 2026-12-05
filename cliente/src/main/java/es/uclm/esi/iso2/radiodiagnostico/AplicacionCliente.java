@@ -36,6 +36,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarListaEs
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitarCambioCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAltaPacienteImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorModificarPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorModificarPacienteImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAsignarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmarCita;
@@ -66,6 +68,7 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteHistorialPruebasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteImagenesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.informe.ClienteInformesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ClienteNotificacionesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.paciente.ClienteModificacionPacientesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ClienteSeguimientosHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteSolicitudesHttp;
@@ -73,6 +76,7 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarAgenda;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaModificarPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfirmarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarCitas;
@@ -121,6 +125,8 @@ public class AplicacionCliente extends Application {
         VBox menu = new VBox(10,
                 botonMenu("CdU22 · Dar de alta paciente",
                         () -> abrirAltaPaciente(url)),
+                botonMenu("CdU23 · Modificar paciente",
+                        () -> abrirModificarPaciente(url)),
                 botonMenu("CdU17 · Crear imagen",
                         () -> abrirCrearImagen(url)),
                 botonMenu("CdU19 · Consultar imagen",
@@ -184,6 +190,20 @@ public class AplicacionCliente extends Application {
         vista.alPulsarAlta(controlador::darDeAlta);
 
         abrir(VentanaAltaPaciente.TITULO, vista);
+    }
+
+    private static void abrirModificarPaciente(String url) {
+        VentanaModificarPaciente vista = new VentanaModificarPaciente();
+
+        ControladorModificarPaciente controlador =
+                new ControladorModificarPacienteImpl(
+                        vista,
+                        new ClienteModificacionPacientesHttp(url));
+
+        vista.alPulsarBuscar(controlador::buscar);
+        vista.alPulsarGuardar(controlador::guardar);
+
+        abrir(VentanaModificarPaciente.TITULO, vista);
     }
 
     private static void abrirCrearImagen(String url) {

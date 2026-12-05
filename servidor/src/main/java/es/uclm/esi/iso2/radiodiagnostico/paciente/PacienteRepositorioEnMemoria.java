@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.radiodiagnostico.paciente;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public class PacienteRepositorioEnMemoria implements PacienteRepositorio {
@@ -16,5 +17,14 @@ public class PacienteRepositorioEnMemoria implements PacienteRepositorio {
     @Override
     public Optional<Paciente> buscarPorDni(String dni) {
         return Optional.ofNullable(pacientes.get(dni));
+    }
+
+    @Override
+    public void actualizar(Paciente paciente) {
+        Objects.requireNonNull(paciente, "El paciente es obligatorio");
+        if (pacientes.replace(paciente.dni(), paciente) == null) {
+            throw new PacienteNoEncontradoException(
+                    "No existe ningún paciente con el DNI " + paciente.dni() + ".");
+        }
     }
 }
