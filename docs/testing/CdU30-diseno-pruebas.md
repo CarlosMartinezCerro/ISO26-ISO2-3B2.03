@@ -1080,7 +1080,7 @@ Hay 2 casos marcados con ⚠ (los de PX-1).
 
 ## 11. Suposiciones del equipo
 
-El contrato (Javadoc de las interfaces) y RF-21 no fijan el resultado de estos casos. En las tablas figura el resultado propuesto. Las «Acordadas» son decisiones tomadas en la fase 0; las «Propuestas» están pendientes de confirmar. Las suposiciones SU no destapan un fallo: dejan escrito lo que se ha supuesto para poder escribir el oráculo.
+El contrato (Javadoc de las interfaces) y RF-21 no fijan el resultado de estos casos. En las tablas figura el resultado propuesto. Las «Acordadas» son decisiones tomadas en la fase 0; SU-9 a SU-14 se propusieron al diseñar y el equipo las ha acordado después. Las suposiciones SU no destapan un fallo: dejan escrito lo que se ha supuesto para poder escribir el oráculo.
 
 | Código | Qué no fija el contrato | Resultado propuesto | Motivo | Estado |
 |---|---|---|---|---|
@@ -1092,12 +1092,12 @@ El contrato (Javadoc de las interfaces) y RF-21 no fijan el resultado de estos c
 | SU-6 | Qué pasa si falla el registro del cambio | La solicitud vuelve a su prioridad y se propaga el error (todo o nada) | Como en el CdU27 (D-016) | Acordada |
 | SU-7 | Dónde van las solicitudes sin fecha | Al final de su prioridad | Son las históricas, anteriores a guardar la fecha | Acordada |
 | SU-8 | Quién puede cambiar prioridades | Cualquiera: no hay inicio de sesión; queda un `TODO(permisos)` | Como en el CdU26 | Acordada |
-| SU-9 | Orden de dos solicitudes con la misma prioridad y la misma fecha | Por id (S3 antes que S6) | Sin un último criterio el orden dependería del repositorio y el oráculo no sería exacto | Propuesta |
-| SU-10 | Precisión de la antigüedad en MySQL | Al segundo: `DATETIME` sin fracciones redondea los segundos, así que dos solicitudes del mismo segundo se ordenan por id | Es lo que hace la columna; no tiene caso unitario (la consulta SQL está excluida) | Propuesta |
-| SU-11 | Cómo se escribe la prioridad | En la URL de la consulta, sin distinguir mayúsculas (RT-02); en el cuerpo del `PUT`, en mayúsculas, como el resto de enumerados del proyecto: `urgente` es una petición mal formada (RT-11) | El cliente siempre la envía en mayúsculas | Propuesta |
-| SU-12 | Qué hace el cliente HTTP con el id null | Lanza `NullPointerException` sin enviar nada (HP con Y4) | Es una precondición: el controlador solo envía datos de una fila seleccionada. Como en el CdU14 | Propuesta |
-| SU-13 | Qué se muestra si el cambio sale bien y falla el refresco | El éxito y después el error de conexión | La prioridad sí ha cambiado. Como la SU-2 del CdU26 | Propuesta |
-| SU-14 | Si la longitud del motivo cuenta los espacios de los extremos | No: se cuenta el motivo recortado, que es el que se guarda (M11 es válido) | Se valida el mismo texto que se guarda | Propuesta |
+| SU-9 | Orden de dos solicitudes con la misma prioridad y la misma fecha | Por id (S3 antes que S6) | Sin un último criterio el orden dependería del repositorio y el oráculo no sería exacto | Acordada |
+| SU-10 | Precisión de la antigüedad en MySQL | Al segundo: `DATETIME` sin fracciones redondea los segundos, así que dos solicitudes del mismo segundo se ordenan por id | Es lo que hace la columna; no tiene caso unitario (la consulta SQL está excluida) | Acordada |
+| SU-11 | Cómo se escribe la prioridad | En la URL de la consulta, sin distinguir mayúsculas (RT-02); en el cuerpo del `PUT`, en mayúsculas, como el resto de enumerados del proyecto: `urgente` es una petición mal formada (RT-11) | El cliente siempre la envía en mayúsculas | Acordada |
+| SU-12 | Qué hace el cliente HTTP con el id null | Lanza `NullPointerException` sin enviar nada (HP con Y4) | Es una precondición: el controlador solo envía datos de una fila seleccionada. Como en el CdU14 | Acordada |
+| SU-13 | Qué se muestra si el cambio sale bien y falla el refresco | El éxito y después el error de conexión | La prioridad sí ha cambiado. Como la SU-2 del CdU26 | Acordada |
+| SU-14 | Si la longitud del motivo cuenta los espacios de los extremos | No: se cuenta el motivo recortado, que es el que se guarda (M11 es válido) | Se valida el mismo texto que se guarda | Acordada |
 
 ---
 
