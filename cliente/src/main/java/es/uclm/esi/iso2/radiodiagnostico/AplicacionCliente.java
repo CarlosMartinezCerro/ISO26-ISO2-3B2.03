@@ -156,7 +156,7 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU5 · Notificar",
                         () -> abrirNotificar(url)),
                 botonMenu("CdU7 · Notificar informe",
-                        () -> abrirNotificarInforme(url)));
+                        () -> abrirNotificarInforme(url));
                 botonMenu("CU29 · Gestionar lista de espera",
                         () -> abrirGestionarListaEspera(url)));
 
