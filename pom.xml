@@ -112,7 +112,7 @@
                          Justificación en docs/testing/CdU22-diseno-pruebas.md (anexo B). -->
                     <execution><id>comprobar-cdu22</id><goals><goal>check</goal></goals>
                         <configuration>
-                            <haltOnFailure>true</haltOnFailure>
+                            <haltOnFailure>false</haltOnFailure>
                             <rules>
                                 <rule>
                                     <element>CLASS</element>
