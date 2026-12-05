@@ -1,0 +1,15 @@
+# CdU30, unidad SP: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU30-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU30-SP.pict.txt
+# Comprobar:  pict CdU30-SP.pict.txt /e:CdU30-SP.semilla.txt
+#             La semilla son los 78 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+idSolicitud: I1, I2, I3, I4, I5, I6, I7
+estado: E1, E2, E3
+prioridadActual: A1, A2, A3
+nuevaPrioridad: P1, P2, P3, P4
+motivo: M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11
+repositorios: R1, R2, R3, R4, R5
