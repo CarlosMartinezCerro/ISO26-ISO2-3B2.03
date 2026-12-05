@@ -52,6 +52,12 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCancelacionCitasPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasListaEspera;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionPrioridades;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasGestionPrioridades;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.CambioPrioridadRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.CambioPrioridadRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.CambioPrioridadRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioGestionPrioridadesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRealizacionPrueba;
@@ -210,6 +216,10 @@ public final class Servidor {
 
                 new RutasListaEspera(new ControladorListaEspera(
                         new ServicioListaEsperaImpl(servicioSolicitudes, seguimientos))),
+
+                // CdU30: las mismas solicitudes que crea el CdU12 y cita el CdU25.
+                new RutasGestionPrioridades(new ControladorGestionPrioridades(
+                        new ServicioGestionPrioridadesImpl(solicitudes, repositorioCambiosPrioridad()))),
 
                 new RutasHistorialPruebas(new ControladorHistorialPruebas(
                         new ServicioHistorialPruebasImpl(imagenes, solicitudes))),
@@ -374,6 +384,19 @@ public final class Servidor {
         }
 
         return new SolicitudCambioCitaRepositorioMySql();
+    }
+
+    /** CdU30: el registro de cambios de prioridad va a MySQL (D-010) si está configurado. */
+    private static CambioPrioridadRepositorio repositorioCambiosPrioridad() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: los cambios de prioridad se guardarán en memoria.");
+            return new CambioPrioridadRepositorioEnMemoria();
+        }
+
+        return new CambioPrioridadRepositorioMySql();
     }
 
     private static int puerto() {
