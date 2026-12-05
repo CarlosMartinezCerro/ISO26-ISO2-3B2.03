@@ -1,0 +1,15 @@
+# CdU17, unidad VI (VentanaCrearImagen.obtenerDatos): modelo de entrada para PICT.
+# Codigos del apartado 4.7 de CdU17-diseno-pruebas.md.
+#
+# Generar:    pict CdU17-VI.pict.txt
+# Comprobar:  pict CdU17-VI.pict.txt /e:CdU17-VI.semilla.txt
+#
+# informe, paciente, medico: X1 con texto, X2 vacio, X3 con espacios en los extremos
+# tipo:     Q1 Radiografia (primero), Q2 Resonancia magnetica (ultimo)
+# fichero:  Z1 ninguno, Z2 torax.dcm de 3 bytes, Z3 vacio.png de 0 bytes, Z4 borrado tras seleccionarlo
+
+fichero: Z1, Z2, Z3, Z4
+informe: X1, X2, X3
+paciente: X1, X2, X3
+medico: X1, X2, X3
+tipo: Q1, Q2

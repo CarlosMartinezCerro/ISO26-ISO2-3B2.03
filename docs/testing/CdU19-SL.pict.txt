@@ -1,0 +1,12 @@
+# CdU19, unidad SL (ServicioImagenesImpl.listarImagenesPaciente): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU19-diseno-pruebas.md.
+#
+# Generar:    pict CdU19-SL.pict.txt
+# Comprobar:  pict CdU19-SL.pict.txt /e:CdU19-SL.semilla.txt
+#             La semilla son los 72 casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+P: P1, P2, P3, P4, P5, P6, P7, P8, P9
+M: M1, M2, M3, M4, M5, M6, M7, M8
+O: O1, O2, O3
+R: R1, R2

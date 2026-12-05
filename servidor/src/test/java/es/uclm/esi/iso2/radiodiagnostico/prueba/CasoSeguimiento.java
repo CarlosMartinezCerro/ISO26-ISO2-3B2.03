@@ -104,7 +104,17 @@ final class CasoSeguimiento {
         }
 
         @Override
+        public List<SolicitudSeguimiento> buscarTodas() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
             throw new UnsupportedOperationException();
         }
     }

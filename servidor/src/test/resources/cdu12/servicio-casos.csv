@@ -1,0 +1,12 @@
+"12345678A","TAC","URGENTE",false,true
+"12345678A","TAC","",true,false
+"12345678A","","URGENTE",true,false
+"12345678A","","",false,false
+"12345678A","Prueba inventada","URGENTE",false,false
+"12345678A","Prueba inventada","",true,false
+"   ","TAC","URGENTE",true,false
+"   ","TAC","",false,false
+"   ","","URGENTE",false,false
+"   ","","",true,false
+"   ","Prueba inventada","URGENTE",true,false
+"   ","Prueba inventada","",false,false

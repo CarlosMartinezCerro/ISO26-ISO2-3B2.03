@@ -141,5 +141,15 @@ class ControladorSolicitudSeguimientoCdU13Test {
         public List<SolicitudSeguimiento> buscarPorPaciente(String dniPaciente) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public List<SolicitudSeguimiento> listarSolicitudesPendientes() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public SolicitudSeguimiento setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad) {
+            throw new UnsupportedOperationException();
+        }
     }
 }

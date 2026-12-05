@@ -10,26 +10,46 @@ public class SolicitudRepositorioEnMemoria implements SolicitudRepositorio {
     private final Map<String, SolicitudPrueba> solicitudes = new LinkedHashMap<>();
 
     @Override
-    public Optional<SolicitudPrueba> buscarPorId(String id) {
+    public synchronized Optional<SolicitudPrueba> buscarPorId(String id) {
         return Optional.ofNullable(solicitudes.get(id));
     }
 
     @Override
-    public List<SolicitudPrueba> buscarPorEstado(EstadoSolicitud estado) {
+    public synchronized List<SolicitudPrueba> buscarPorEstado(EstadoSolicitud estado) {
         return solicitudes.values().stream()
                 .filter(solicitud -> solicitud.estado() == estado)
                 .toList();
     }
 
     @Override
-    public List<SolicitudPrueba> buscarPorPaciente(String dniPaciente) {
+    public synchronized List<SolicitudPrueba> buscarPorPaciente(String dniPaciente) {
         return solicitudes.values().stream()
                 .filter(solicitud -> solicitud.dniPaciente().equalsIgnoreCase(dniPaciente))
                 .toList();
     }
 
     @Override
-    public void guardar(SolicitudPrueba solicitud) {
+    public synchronized List<SolicitudPrueba> buscarPorMedico(String dniMedico) {
+        return solicitudes.values().stream()
+                .filter(solicitud -> solicitud.dniMedico() != null
+                        && solicitud.dniMedico().equalsIgnoreCase(dniMedico))
+                .toList();
+    }
+
+    @Override
+    public synchronized void guardar(SolicitudPrueba solicitud) {
         solicitudes.put(solicitud.id(), solicitud);
+    }
+
+    @Override
+    public synchronized boolean cancelarPendiente(String id, String dniMedico) {
+        SolicitudPrueba solicitud = solicitudes.get(id);
+        if (solicitud == null || solicitud.estado() != EstadoSolicitud.PENDIENTE
+                || solicitud.dniMedico() == null
+                || !solicitud.dniMedico().equalsIgnoreCase(dniMedico)) {
+            return false;
+        }
+        solicitudes.put(id, solicitud.conEstado(EstadoSolicitud.CANCELADA));
+        return true;
     }
 }

@@ -1,0 +1,4 @@
+# Modelo pairwise para ControladorListaEspera.setPrioridad.
+
+datos: D1, D2
+respuestaServicio: J1, J2, J3, J4

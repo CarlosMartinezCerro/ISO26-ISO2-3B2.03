@@ -1,0 +1,11 @@
+# CdU12, unidad SP (ServicioSolicitudesImpl.solicitar).
+# Modelo pairwise de las variables de entrada y persistencia. Los casos dirigidos
+# (null de datos, límites y MC/DC) se mantienen fuera del modelo.
+# PICT: pict CdU12-SP.pict.txt
+# La semilla de casos está en CdU12-SP.semilla.txt.
+paciente: P1, P3
+datos: D1
+tipo: T1, T3, T6
+prioridad: R1, R2
+repositorio: B1, B2
+

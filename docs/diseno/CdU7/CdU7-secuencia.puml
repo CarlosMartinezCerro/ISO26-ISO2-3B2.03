@@ -1,0 +1,45 @@
+@startuml CdU7-secuencia
+' Diagrama de secuencia del flujo principal del CdU7 · Notificar informe
+title CdU7 · Notificar informe — Flujo principal
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Personal sanitario" as U
+participant "VentanaNotificarInforme" as V
+participant "ControladorNotificarInformeImpl" as CC
+participant "ClienteNotificacionInformeHttp" as H
+participant "RutasNotificacionInforme" as R
+participant "ControladorNotificacionInforme" as CS
+participant "ServicioNotificacionInformeImpl" as S
+participant "ServicioInforme" as I
+participant "ServicioNotificaciones\n(CdU5)" as N
+
+U -> V : número de informe y canal; pulsa «Avisar al paciente»
+V -> CC : notificar()
+CC -> V : obtenerIdInforme(), obtenerCanal()
+alt número vacío, no válido o ≤ 0, o sin canal
+  CC -> V : mostrarError(motivo)
+else datos correctos
+  CC -> H : notificarInforme(id, canal)
+  H -> R : POST /informes/{id}/notificaciones {"canal": ...}
+  R -> CS : notificarInforme(id, canal)
+  CS -> S : notificarInforme(id, canal)
+  S -> I : obtenerInforme(id)
+  I --> S : informe (DNI, especialidad, fecha)
+  S -> S : mensaje(id, informe)
+  S -> N : notificar(datos, INFORME)
+  N --> S : Notificacion NOT-nnn
+  S --> CS : Notificacion
+  CS --> R : ResultadoNotificacion(true, ...)
+  R --> H : 201 Created
+  H --> CC : ResultadoNotificacion
+  CC -> V : mostrarExito(mensaje)
+  CC -> V : limpiar()
+end
+note over S, N
+  Errores: informe inexistente o historial no disponible,
+  paciente no dado de alta, SMS sin teléfono,
+  pasarela caída o fallo de BD → 400 con el motivo
+end note
+@enduml

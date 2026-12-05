@@ -1,0 +1,15 @@
+# CdU26, unidad SR (ServicioReprogramacionCitasImpl.reprogramar): modelo de entrada para PICT.
+# Los codigos son los del apartado 4.1 de CdU26-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU26-SR.pict.txt
+# Comprobar:  pict CdU26-SR.pict.txt /e:CdU26-SR.semilla.txt
+#             La semilla son los 186 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+nuevaFechaHora: F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18
+otraCita: O1, O2, O3, O4, O5, O6, O7, O8, O9, O10
+motivo: M1, M2, M3, M4, M5, M6, M7, M8, M9
+idCita: I1, I2, I3, I4, I5, I6
+estado: E1, E2, E3, E4
+historial: N1, N2

@@ -45,15 +45,18 @@ public class ControladorSolicitarPruebaImpl implements ControladorSolicitarPrueb
         }
         String tipo = vista.obtenerTipoPrueba();
         String prioridad = vista.obtenerPrioridad();
-        if (tipo == null || tipo.isBlank() || prioridad == null || prioridad.isBlank()) {
-            vista.mostrarError("Selecciona el tipo de prueba y la prioridad.");
+        String dniMedico = vista.obtenerDniMedico();
+        if (dniMedico == null || dniMedico.isBlank() || tipo == null || tipo.isBlank()
+                || prioridad == null || prioridad.isBlank()) {
+            vista.mostrarError("Indica el DNI del médico y selecciona el tipo de prueba y la prioridad.");
             return;
         }
         enviando = true;
         vista.establecerEnviando(true);
         ejecutor.execute(() -> {
             try {
-                var resultado = cliente.solicitar(new DatosSolicitudPrueba(tipo, prioridad));
+                var resultado = cliente.solicitar(new DatosSolicitudPrueba(
+                        dniMedico.trim(), tipo, prioridad));
                 publicarEnVista.accept(() -> {
                     if (resultado.correcto()) {
                         vista.mostrarExito(resultado.mensaje() + " Identificador: "

@@ -21,6 +21,12 @@ public class PacienteRepositorioMySql implements PacienteRepositorio {
             WHERE dni = ?
             """;
 
+    private static final String ACTUALIZAR_PACIENTE = """
+            UPDATE paciente
+            SET nombre = ?, apellidos = ?, fecha_nacimiento = ?, telefono = ?
+            WHERE dni = ?
+            """;
+
     private final DataSource dataSource;
 
     public PacienteRepositorioMySql() {
@@ -69,6 +75,27 @@ public class PacienteRepositorioMySql implements PacienteRepositorio {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo buscar el paciente.", e);
+        }
+    }
+
+    @Override
+    public void actualizar(Paciente paciente) {
+        Objects.requireNonNull(paciente, "El paciente es obligatorio");
+        int filas;
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(ACTUALIZAR_PACIENTE)) {
+            statement.setString(1, paciente.nombre());
+            statement.setString(2, paciente.apellidos());
+            statement.setDate(3, Date.valueOf(paciente.fechaNacimiento()));
+            statement.setString(4, paciente.telefono());
+            statement.setString(5, paciente.dni());
+            filas = statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo modificar el paciente.", e);
+        }
+        if (filas == 0) {
+            throw new PacienteNoEncontradoException(
+                    "No existe ningún paciente con el DNI " + paciente.dni() + ".");
         }
     }
 

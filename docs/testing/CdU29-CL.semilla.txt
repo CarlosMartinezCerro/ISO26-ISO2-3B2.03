@@ -1,0 +1,9 @@
+datos	respuestaServicio
+D1	J1
+D1	J2
+D1	J3
+D1	J4
+D2	J1
+D2	J2
+D2	J3
+D2	J4

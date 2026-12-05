@@ -14,5 +14,13 @@ public interface ClienteCitas {
 
     /** Consulta las citas de un paciente. */
     List<CitaPaciente> consultarCitas();
+
+    /**
+     * Consulta las citas del paciente indicado. Implementaciones anteriores pueden seguir usando
+     * la operación sin parámetros.
+     */
+    default List<CitaPaciente> consultarCitas(String dniPaciente) {
+        return consultarCitas();
+    }
 }
 

@@ -1,0 +1,9 @@
+dniPaciente	especialidad	consultaActual	diagnostico	fecha
+V	V	V	V	V
+V	V	I	V	I
+V	I	V	I	V
+V	I	I	I	I
+I	V	V	I	I
+I	V	I	I	V
+I	I	V	V	I
+I	I	I	V	V

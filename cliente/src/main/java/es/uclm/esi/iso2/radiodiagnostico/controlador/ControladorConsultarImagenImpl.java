@@ -35,7 +35,10 @@ public class ControladorConsultarImagenImpl implements ControladorConsultarImage
         }
         try {
             RespuestaListadoImagenes respuesta = cliente.obtenerImagenesPaciente(idMedico, dni);
-            if (respuesta.correcto()) {
+            if (respuesta == null) {
+                // PF-4: sin respuesta no se sabe qué ha pasado en el servidor.
+                vista.mostrarError(MENSAJE_SIN_CONEXION);
+            } else if (respuesta.correcto()) {
                 vista.mostrarImagenes(respuesta.imagenes(), respuesta.mensaje());
             } else {
                 vista.mostrarError(respuesta.mensaje());
@@ -48,13 +51,17 @@ public class ControladorConsultarImagenImpl implements ControladorConsultarImage
     @Override
     public void verImagen() {
         String idImagen = vista.obtenerImagenSeleccionada();
-        if (idImagen == null) {
+        // PF-6: un id en blanco tampoco es una selección.
+        if (idImagen == null || idImagen.isBlank()) {
             vista.mostrarError(MENSAJE_SIN_SELECCION);
             return;
         }
         try {
             RespuestaConsultaImagen respuesta = cliente.obtenerImagen(idMedico, idImagen);
-            if (respuesta.correcto()) {
+            if (respuesta == null) {
+                // PF-4: sin respuesta no se sabe qué ha pasado en el servidor.
+                vista.mostrarError(MENSAJE_SIN_CONEXION);
+            } else if (respuesta.correcto()) {
                 vista.mostrarImagen(respuesta.imagen());
             } else {
                 vista.mostrarError(respuesta.mensaje());
