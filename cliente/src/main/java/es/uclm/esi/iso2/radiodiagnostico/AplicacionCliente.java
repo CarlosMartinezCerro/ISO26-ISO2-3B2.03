@@ -5,6 +5,10 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteListaEsperaHttp;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteGestionPrioridadesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridades;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridadesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarPrioridades;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
@@ -164,7 +168,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU7 · Notificar informe",
                         () -> abrirNotificarInforme(url)),
                 botonMenu("CU29 · Gestionar lista de espera",
-                        () -> abrirGestionarListaEspera(url)));
+                        () -> abrirGestionarListaEspera(url)),
+                botonMenu("CdU30 · Gestionar prioridades",
+                        () -> abrirGestionarPrioridades(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -230,6 +236,16 @@ public class AplicacionCliente extends Application {
         vista.alPulsarRecargar(controlador::cargarSolicitudes);
         abrir(VentanaAsignarCita.TITULO, vista);
         controlador.cargarSolicitudes();
+    }
+
+    private static void abrirGestionarPrioridades(String url) {
+        VentanaGestionarPrioridades vista = new VentanaGestionarPrioridades();
+        ControladorGestionarPrioridades controlador =
+                new ControladorGestionarPrioridadesImpl(vista, new ClienteGestionPrioridadesHttp(url));
+        vista.alPulsarConsultar(controlador::consultarPendientes);
+        vista.alPulsarCambiar(controlador::cambiarPrioridad);
+        controlador.consultarPendientes();
+        abrir(VentanaGestionarPrioridades.TITULO, vista);
     }
 
     private static void abrirGestionarListaEspera(String url) {
