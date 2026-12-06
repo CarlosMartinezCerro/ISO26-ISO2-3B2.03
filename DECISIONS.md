@@ -355,7 +355,37 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
 
 
-## D-023· CdU34: roles y permisos
+## D-023 · CdU8: incidencias comunicadas por el paciente
+
+Fecha: 06/12 · It. 5 · Issue: #169
+
+**Contexto:** el CdU8 (RF-05) pide que los pacientes puedan comunicar incidencias. Hasta ahora el sistema no guarda ninguna incidencia, y el paciente no tiene inicio de sesión: en los demás casos de uso del paciente (CdU1, CdU2, CdU4) se identifica con su DNI.
+
+**Decisión:**
+
+1. Una incidencia tiene un código (`INC-1`, `INC-2`...), el DNI del paciente, un tipo, una descripción, opcionalmente el código de la cita a la que se refiere, la fecha y hora en que se comunica y un estado. Toda incidencia nueva queda `ABIERTA`.
+2. Los tipos son `CITA`, `PRUEBA`, `ATENCION` y `OTRA` (sin distinguir mayúsculas). Para el tipo `CITA` el código de la cita es obligatorio; para los demás es opcional.
+3. La descripción es obligatoria y tiene como mucho 500 caracteres (se quitan los espacios de los extremos).
+4. El paciente tiene que estar dado de alta (`PacienteRepositorio`, CdU22; `PacienteNoEncontradoException`, CdU23). El DNI se compara sin espacios y en mayúsculas.
+5. Si se indica una cita, tiene que existir y ser del paciente. Una cita de otro paciente se trata igual que una que no existe (`CitaNoEncontradaException`), como en el CdU2 y el CdU4.
+6. Primero se comprueban todos los datos y después el paciente y la cita, para no revelar si un DNI está registrado a quien manda datos incompletos.
+7. El paciente puede consultar sus incidencias, de la más reciente a la más antigua.
+8. API REST: `POST /pacientes/{dniPaciente}/incidencias` con `{"tipo","descripcion","idCita"}` (idCita opcional) y `GET /pacientes/{dniPaciente}/incidencias`. Responde `200`, `400` (datos), `404` (paciente o cita no encontrados) o `500` (error interno), siempre con `{"correcto","mensaje","incidencias"}`, como el CdU15 (D-020) y el CdU28 (D-021).
+9. Las incidencias se guardan en memoria (`IncidenciaRepositorioEnMemoria`), como las cancelaciones del CdU27 y las agendas del CdU28. No se cambia `schema.sql`.
+
+**Alternativas:**
+
+- Texto libre sin tipo: descartada, porque el tipo permite clasificar las incidencias y exigir la cita cuando hace falta.
+- Que el personal revise y cierre las incidencias en este mismo caso de uso: descartada, porque RF-05 solo habla de que el paciente las comunique; queda para otro caso de uso.
+
+**Motivo:** cumplir RF-05 reutilizando los pacientes y las citas que ya existen, con las mismas reglas de privacidad que el CdU2 y el CdU4.
+
+**Consecuencias:**
+
+- Pendiente de decisión del equipo: guardar las incidencias en MySQL y que el personal pueda revisarlas y cerrarlas.
+- `Servidor.main` usa para el CdU8 los mismos repositorios de pacientes y citas que el resto de casos de uso.
+  
+## D-024 · CdU34: roles y permisos
 
 Fecha: 06/12 · It. 5 · Issue: #164
 

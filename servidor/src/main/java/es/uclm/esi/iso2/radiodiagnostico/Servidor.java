@@ -95,6 +95,10 @@ import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionesImpl
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.incidencia.IncidenciaRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.incidencia.ServicioIncidenciasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorIncidencias;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasIncidencias;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
@@ -173,6 +177,10 @@ public final class Servidor {
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(pacientes))),
+                // CdU8: el paciente comunica incidencias; se comprueban los mismos pacientes (CdU22)
+                // y las mismas citas (CdU25) que usa el resto de casos de uso.
+                new RutasIncidencias(new ControladorIncidencias(new ServicioIncidenciasImpl(
+                        new IncidenciaRepositorioEnMemoria(), pacientes, citas))),
                 // CdU23: consultar y modificar un paciente.
                 new RutasModificacionPacientes(new ControladorModificacionPacientes(
                         new ServicioModificacionPacientesImpl(pacientes))),

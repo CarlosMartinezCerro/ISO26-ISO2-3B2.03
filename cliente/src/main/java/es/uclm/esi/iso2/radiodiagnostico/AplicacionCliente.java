@@ -21,7 +21,11 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoI
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteAgendaMedicoHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidencia;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidenciaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarAgenda;
+import es.uclm.esi.iso2.radiodiagnostico.incidencia.ClienteIncidenciasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaComunicarIncidencia;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarAgendaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCitaPaciente;
@@ -169,6 +173,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirConsultarEstado(url)),
                 botonMenu("CdU4 · Cancelar mi cita",
                         () -> abrirCancelarCitaPaciente(url)),
+                botonMenu("CdU8 · Comunicar incidencia",
+                        () -> abrirComunicarIncidencia(url)),
                 botonMenu("CdU5 · Notificar",
                         () -> abrirNotificar(url)),
                 botonMenu("CdU7 · Notificar informe",
@@ -481,6 +487,20 @@ public class AplicacionCliente extends Application {
         vista.alPulsarCancelar(controlador::cancelarCita);
 
         abrir(VentanaCancelarCita.TITULO, vista);
+    }
+
+    private static void abrirComunicarIncidencia(String url) {
+        VentanaComunicarIncidencia vista = new VentanaComunicarIncidencia();
+
+        ControladorComunicarIncidencia controlador =
+                new ControladorComunicarIncidenciaImpl(
+                        vista,
+                        new ClienteIncidenciasHttp(url));
+
+        vista.alPulsarEnviar(controlador::comunicarIncidencia);
+        vista.alPulsarConsultar(controlador::consultarIncidencias);
+
+        abrir(VentanaComunicarIncidencia.TITULO, vista);
     }
 
     private static void abrirGestionarAgenda(String url) {
