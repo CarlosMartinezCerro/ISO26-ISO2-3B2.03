@@ -354,6 +354,37 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
 
+
+## D-023· CdU34: roles y permisos
+
+Fecha: 06/12 · It. 5 · Issue: #164
+
+**Contexto:** el CdU34 (RF-25) pide que los administradores gestionen roles y permisos. Hasta ahora el sistema no tiene usuarios con rol: cada caso de uso comprueba lo suyo (por ejemplo, `RegistroMedicos` en el CdU13, CdU14, CdU15 y CdU28). El inicio de sesión es el CdU38 (It. 7).
+
+**Decisión:**
+
+1. Los roles son los actores del diagrama de casos de uso: `PACIENTE`, `MEDICO`, `PERSONAL_ADMINISTRATIVO` y `ADMINISTRADOR`. Son fijos: no se crean ni se borran roles.
+2. Un permiso agrupa los casos de uso de un bloque funcional, por ejemplo `GESTIONAR_PACIENTES` (CdU22, CdU23 y baja), `GESTIONAR_CITAS` (CdU25, CdU26 y CdU27) o `GESTIONAR_ROLES_Y_PERMISOS` (CdU34). Hay 17 permisos.
+3. Cada rol arranca con los permisos de sus casos de uso (`PermisosPorDefecto`). El médico tiene también los del paciente, porque en el diagrama hereda de él.
+4. El administrador puede **consultar** todos los roles, **sustituir** los permisos de un rol y **restablecer** un rol a sus permisos por defecto.
+5. El rol y los permisos se indican por su código, sin distinguir mayúsculas y sin los espacios de los extremos. Los permisos repetidos cuentan una vez. Un rol puede quedarse sin permisos.
+6. El administrador no puede perder el permiso `GESTIONAR_ROLES_Y_PERMISOS`, porque nadie podría volver a dárselo.
+7. API REST: `GET /roles`, `PUT /roles/{rol}/permisos` (cuerpo `{"permisos": [...]}`) y `DELETE /roles/{rol}/permisos`. Responde `200`, `400` (datos o formato), `404` (el rol no existe), `409` (el administrador perdería la gestión de roles) o `500` (error interno), siempre con `{"correcto","mensaje","roles","permisos"}`, como el CdU28 (D-021).
+8. Los permisos se guardan en memoria (`RolRepositorioEnMemoria`), como las agendas del CdU28. No se cambia `schema.sql`.
+9. `ServicioRoles.tienePermiso(rol, permiso)` queda disponible para que el CdU38 compruebe los permisos al iniciar sesión.
+
+**Alternativas:**
+
+- Roles que el administrador pueda crear y borrar: descartada; los roles salen de los actores y el resto de casos de uso cuentan con ellos.
+- Un permiso por cada caso de uso (unos 40): descartada; la ventana quedaría demasiado larga y los casos de uso de un mismo bloque siempre van juntos.
+- Guardar los permisos en MySQL: pendiente de decisión del equipo, igual que las agendas del CdU28.
+
+**Motivo:** cumplir RF-25 sin tocar los casos de uso anteriores y dejar preparado el CdU38.
+
+**Consecuencias:**
+
+- El CdU38 asignará un rol a cada usuario al iniciar sesión y usará `tienePermiso` para dejarle entrar a cada caso de uso.
+- Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
 ## D-022 · CdU6: notificación asociada a la reprogramación de una cita
 
 Fecha: 06/12 · It. 5 · Acta: 8 · Issue: #158 (#159, #160)
