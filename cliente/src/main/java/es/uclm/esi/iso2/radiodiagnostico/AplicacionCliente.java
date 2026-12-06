@@ -77,6 +77,10 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarAgenda;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCancelarCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaModificarPaciente;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfigurarRoles;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarRoles;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarRolesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.rol.ClienteRolesHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAsignarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfirmarCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarCitas;
@@ -127,6 +131,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirAltaPaciente(url)),
                 botonMenu("CdU23 · Modificar paciente",
                         () -> abrirModificarPaciente(url)),
+                botonMenu("CdU34 · Configurar roles y permisos",
+                        () -> abrirConfigurarRoles(url)),
                 botonMenu("CdU17 · Crear imagen",
                         () -> abrirCrearImagen(url)),
                 botonMenu("CdU19 · Consultar imagen",
@@ -190,6 +196,22 @@ public class AplicacionCliente extends Application {
         vista.alPulsarAlta(controlador::darDeAlta);
 
         abrir(VentanaAltaPaciente.TITULO, vista);
+    }
+
+    private static void abrirConfigurarRoles(String url) {
+        VentanaConfigurarRoles vista = new VentanaConfigurarRoles();
+
+        ControladorConfigurarRoles controlador =
+                new ControladorConfigurarRolesImpl(
+                        vista,
+                        new ClienteRolesHttp(url));
+
+        vista.alCambiarRol(controlador::seleccionarRol);
+        vista.alPulsarGuardar(controlador::guardar);
+        vista.alPulsarRestablecer(controlador::restablecer);
+
+        abrir(VentanaConfigurarRoles.TITULO, vista);
+        controlador.cargar();
     }
 
     private static void abrirModificarPaciente(String url) {
