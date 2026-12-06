@@ -67,6 +67,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasModificacionPacientes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRoles;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRoles;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
@@ -101,6 +103,8 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioModificacionPacientesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
@@ -180,6 +184,9 @@ public final class Servidor {
                 // CdU23: consultar y modificar un paciente.
                 new RutasModificacionPacientes(new ControladorModificacionPacientes(
                         new ServicioModificacionPacientesImpl(pacientes))),
+                // CdU34: configurar roles y permisos.
+                new RutasRoles(new ControladorRoles(
+                        new ServicioRolesImpl(new RolRepositorioEnMemoria()))),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
