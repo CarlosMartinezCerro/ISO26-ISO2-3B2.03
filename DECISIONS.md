@@ -353,3 +353,4 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - El CdU31 (gestionar huecos de agenda) calculará los huecos como los tramos de la agenda sin cita.
 - Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
+

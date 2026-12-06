@@ -16,8 +16,9 @@ import java.util.Objects;
  *   respuesta: lista de citas con 200 (vacía si no hay ninguna)
  *
  * POST /citas/{idCita}/reprogramacion
- *   cuerpo:    {"nuevaFechaHora": "aaaa-mm-ddThh:mm", "motivo"}
- *   respuesta: {"correcto", "mensaje"}  con 200 si se reprograma y 400 si se rechaza
+ *   cuerpo:    {"nuevaFechaHora": "aaaa-mm-ddThh:mm", "motivo", "canal": "SMS|APLICACION"}
+ *   respuesta: {"correcto", "mensaje", "estadoNotificacion"}; 200 si la cita se reprogramó,
+ *              incluso si el aviso no pudo enviarse o confirmarse; 400 si la cita se rechazó
  * </pre>
  */
 public class RutasReprogramacionCitas implements Rutas {
