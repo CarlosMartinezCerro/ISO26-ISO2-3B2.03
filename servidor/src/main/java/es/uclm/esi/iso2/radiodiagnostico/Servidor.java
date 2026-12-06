@@ -34,6 +34,12 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitasPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.ServicioEncuestasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
@@ -250,7 +256,11 @@ public final class Servidor {
 
                 // CdU7: avisa al paciente de su informe con el servicio de notificaciones del CdU5.
                 new RutasNotificacionInforme(new ControladorNotificacionInforme(
-                        new ServicioNotificacionInformeImpl(informes, notificaciones)))
+                        new ServicioNotificacionInformeImpl(informes, notificaciones))),
+
+                // CdU9: el paciente responde la encuesta de una de sus citas realizadas (mismas citas que el CdU20).
+                new RutasEncuestas(new ControladorEncuestas(
+                        new ServicioEncuestasImpl(citas, repositorioEncuestas())))
         ).start(puerto());
     }
 
@@ -418,6 +428,20 @@ public final class Servidor {
         }
 
         return new CambioPrioridadRepositorioMySql();
+    }
+
+    /** CdU9: las encuestas van a MySQL (D-010) si está configurado. */
+    private static EncuestaRepositorio repositorioEncuestas() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: las encuestas se guardarán en memoria."
+            );
+            return new EncuestaRepositorioEnMemoria();
+        }
+
+        return new EncuestaRepositorioMySql();
     }
 
     private static int puerto() {

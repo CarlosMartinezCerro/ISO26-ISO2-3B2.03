@@ -61,6 +61,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificar;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorResponderEncuesta;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorResponderEncuestaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.ClienteEncuestasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaResponderEncuesta;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ClienteNotificacionInformeHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaNotificarInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorReprogramarCita;
@@ -179,6 +183,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirNotificar(url)),
                 botonMenu("CdU7 · Notificar informe",
                         () -> abrirNotificarInforme(url)),
+                botonMenu("CdU9 · Responder encuesta de satisfacción",
+                        () -> abrirResponderEncuesta(url)),
                 botonMenu("CU29 · Gestionar lista de espera",
                         () -> abrirGestionarListaEspera(url)),
                 botonMenu("CdU30 · Gestionar prioridades",
@@ -529,6 +535,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarCancelar(controlador::cancelarCita);
 
         abrir(VentanaCancelarCitaPaciente.TITULO, vista);
+    }
+
+    private static void abrirResponderEncuesta(String url) {
+        VentanaResponderEncuesta vista = new VentanaResponderEncuesta();
+
+        ControladorResponderEncuesta controlador =
+                new ControladorResponderEncuestaImpl(
+                        vista,
+                        new ClienteEncuestasHttp(url));
+
+        vista.alPulsarEnviar(controlador::enviar);
+
+        abrir(VentanaResponderEncuesta.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {
