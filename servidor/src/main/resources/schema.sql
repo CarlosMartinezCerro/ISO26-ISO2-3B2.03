@@ -108,3 +108,19 @@ CREATE TABLE IF NOT EXISTS imagen (
     INDEX idx_imagen_paciente (dni_paciente),
     INDEX idx_imagen_informe (id_informe)
 );
+
+-- CdU9: una encuesta de satisfacción como mucho por cita realizada.
+CREATE TABLE IF NOT EXISTS encuesta (
+    id VARCHAR(20) NOT NULL PRIMARY KEY,
+    id_cita VARCHAR(255) NOT NULL UNIQUE,
+    dni_paciente VARCHAR(255) NOT NULL,
+    atencion TINYINT NOT NULL,
+    puntualidad TINYINT NOT NULL,
+    instalaciones TINYINT NOT NULL,
+    informacion TINYINT NOT NULL,
+    comentario VARCHAR(500),
+    fecha_respuesta DATETIME(6) NOT NULL,
+    CONSTRAINT fk_encuesta_cita FOREIGN KEY (id_cita) REFERENCES cita(id),
+    CONSTRAINT chk_encuesta_valoraciones CHECK (atencion BETWEEN 1 AND 5 AND puntualidad BETWEEN 1 AND 5
+        AND instalaciones BETWEEN 1 AND 5 AND informacion BETWEEN 1 AND 5)
+);
