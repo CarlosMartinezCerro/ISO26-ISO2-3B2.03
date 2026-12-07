@@ -14,4 +14,13 @@ public interface PacienteRepositorio {
      * @throws PacienteNoEncontradoException si no existe ningún paciente con ese DNI
      */
     void actualizar(Paciente paciente);
+
+    /**
+     * Elimina el paciente identificado por su DNI.
+     *
+     * @return true si se ha eliminado una fila; false si el DNI no existía
+     * @throws PacienteConDatosAsociadosException si una clave foránea impide el borrado
+     * @throws IllegalStateException si falla la persistencia
+     */
+    boolean eliminar(String dni);
 }

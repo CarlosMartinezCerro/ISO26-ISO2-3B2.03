@@ -1,0 +1,11 @@
+# CdU24 · CB: ControladorBajaPacienteImpl.darDeBaja
+# Modelo pairwise. Confirmacion y resultado no se consumen cuando un guarda anterior
+# detiene el flujo; esos casos comprueban que no se llama al cliente de baja.
+#
+# Generar: pict CdU24-CB.pict.txt
+# Comprobar la semilla: pict CdU24-CB.pict.txt /e:CdU24-CB.semilla.txt
+
+paciente: NO_BUSCADO, ENCONTRADO
+dni: COINCIDE, CAMBIADO
+confirmacion: ACEPTA, CANCELA
+resultado: CORRECTO, RECHAZO

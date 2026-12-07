@@ -27,4 +27,10 @@ public class PacienteRepositorioEnMemoria implements PacienteRepositorio {
                     "No existe ningún paciente con el DNI " + paciente.dni() + ".");
         }
     }
+
+    @Override
+    public boolean eliminar(String dni) {
+        Objects.requireNonNull(dni, "El DNI es obligatorio");
+        return pacientes.remove(dni) != null;
+    }
 }

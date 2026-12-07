@@ -110,5 +110,10 @@ class ControladorPacientesCdU22Test {
         public Optional<Paciente> buscarPorDni(String dni) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public Paciente darDeBaja(String dni) {
+            throw new UnsupportedOperationException();
+        }
     }
 }

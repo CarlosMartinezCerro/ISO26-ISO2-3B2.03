@@ -5,6 +5,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.Objects;
 import java.util.Optional;
 import javax.sql.DataSource;
@@ -26,6 +27,7 @@ public class PacienteRepositorioMySql implements PacienteRepositorio {
             SET nombre = ?, apellidos = ?, fecha_nacimiento = ?, telefono = ?
             WHERE dni = ?
             """;
+    private static final String ELIMINAR_PACIENTE = "DELETE FROM paciente WHERE dni = ?";
 
     private final DataSource dataSource;
 
@@ -96,6 +98,21 @@ public class PacienteRepositorioMySql implements PacienteRepositorio {
         if (filas == 0) {
             throw new PacienteNoEncontradoException(
                     "No existe ningún paciente con el DNI " + paciente.dni() + ".");
+        }
+    }
+
+    @Override
+    public boolean eliminar(String dni) {
+        Objects.requireNonNull(dni, "El DNI es obligatorio");
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(ELIMINAR_PACIENTE)) {
+            statement.setString(1, dni);
+            return statement.executeUpdate() > 0;
+        } catch (SQLIntegrityConstraintViolationException e) {
+            throw new PacienteConDatosAsociadosException(
+                    "No se ha podido dar de baja al paciente porque tiene datos asociados.", e);
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo eliminar el paciente.", e);
         }
     }
 

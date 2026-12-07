@@ -5,9 +5,11 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -45,6 +47,32 @@ public class ClientePacientesHttp implements ClientePacientes {
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoAlta tanto si acepta (201) como si rechaza (400).
             ResultadoAlta resultado = json.readValue(respuesta.body(), ResultadoAlta.class);
+            if (resultado == null) {
+                throw new ErrorComunicacionException("El servidor ha enviado una respuesta vacía", null);
+            }
+            return resultado;
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ErrorComunicacionException("No se pudo contactar con el servidor", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ErrorComunicacionException("Se interrumpió la petición al servidor", e);
+        }
+    }
+
+    @Override
+    public ResultadoBaja darDeBaja(String dni) {
+        if (dni == null) {
+            throw new IllegalArgumentException("Falta el DNI del paciente.");
+        }
+        try {
+            URI uriPaciente = URI.create(urlPacientes + "/"
+                    + URLEncoder.encode(dni, StandardCharsets.UTF_8).replace("+", "%20"));
+            HttpRequest peticion = HttpRequest.newBuilder(uriPaciente)
+                    .timeout(TIEMPO_MAXIMO)
+                    .DELETE()
+                    .build();
+            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            ResultadoBaja resultado = json.readValue(respuesta.body(), ResultadoBaja.class);
             if (resultado == null) {
                 throw new ErrorComunicacionException("El servidor ha enviado una respuesta vacía", null);
             }

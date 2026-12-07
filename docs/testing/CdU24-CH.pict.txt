@@ -1,0 +1,10 @@
+# CdU24 · CH: ClientePacientesHttp.darDeBaja
+# Modelo para cubrir por pares DNI, status y cuerpo JSON.
+# Los errores de transporte y cuerpos no JSON se prueban aparte (CdU24-diseno-pruebas.md).
+#
+# Generar: pict CdU24-CH.pict.txt
+# Comprobar la semilla: pict CdU24-CH.pict.txt /e:CdU24-CH.semilla.txt
+
+dni: SIMPLE, CODIFICADO
+status: DOSXX, NO_DOSXX
+cuerpo: CORRECTO, RECHAZO
