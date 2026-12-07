@@ -1,0 +1,19 @@
+# CdU9, unidad SE (ServicioEncuestasImpl.responder): modelo de entrada para PICT.
+# Solo valores validos de las entradas y todos los estados del sistema (X, Y, R); los invalidos van en each use.
+# Los codigos son los del apartado 4.1 de CdU9-diseno-pruebas.md.
+#
+# Generar:    pict CdU9-SE.pict.txt
+# Comprobar:  pict CdU9-SE.pict.txt /e:CdU9-SE.semilla.txt
+#             La semilla son los 40 casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+I: I1, I2
+D: D1, D2
+A: V1, V2, V4, V5
+P: V1, V2, V4, V5
+N: V1, V2, V4, V5
+F: V1, V2, V4, V5
+C: C1, C2, C3, C4, C5, C6, C8, C9
+X: X1, X2, X3, X4, X5
+Y: Y1, Y2
+R: R1, R2

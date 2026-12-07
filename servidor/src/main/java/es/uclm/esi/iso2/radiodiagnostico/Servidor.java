@@ -34,6 +34,12 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitasPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.ServicioEncuestasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
@@ -67,6 +73,8 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasImagenes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInforme;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasModificacionPacientes;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRoles;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasRoles;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorSolicitudSeguimiento;
@@ -94,10 +102,16 @@ import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.incidencia.IncidenciaRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.incidencia.ServicioIncidenciasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorIncidencias;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasIncidencias;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioModificacionPacientesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
@@ -170,9 +184,16 @@ public final class Servidor {
         crear(
                 new RutasPacientes(new ControladorPacientes(
                         new ServicioPacientesImpl(pacientes))),
+                // CdU8: el paciente comunica incidencias; se comprueban los mismos pacientes (CdU22)
+                // y las mismas citas (CdU25) que usa el resto de casos de uso.
+                new RutasIncidencias(new ControladorIncidencias(new ServicioIncidenciasImpl(
+                        new IncidenciaRepositorioEnMemoria(), pacientes, citas))),
                 // CdU23: consultar y modificar un paciente.
                 new RutasModificacionPacientes(new ControladorModificacionPacientes(
                         new ServicioModificacionPacientesImpl(pacientes))),
+                // CdU34: configurar roles y permisos.
+                new RutasRoles(new ControladorRoles(
+                        new ServicioRolesImpl(new RolRepositorioEnMemoria()))),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
@@ -237,7 +258,11 @@ public final class Servidor {
 
                 // CdU7: avisa al paciente de su informe con el servicio de notificaciones del CdU5.
                 new RutasNotificacionInforme(new ControladorNotificacionInforme(
-                        new ServicioNotificacionInformeImpl(informes, notificaciones)))
+                        new ServicioNotificacionInformeImpl(informes, notificaciones))),
+
+                // CdU9: el paciente responde la encuesta de una de sus citas realizadas (mismas citas que el CdU20).
+                new RutasEncuestas(new ControladorEncuestas(
+                        new ServicioEncuestasImpl(citas, repositorioEncuestas())))
         ).start(puerto());
     }
 
@@ -405,6 +430,20 @@ public final class Servidor {
         }
 
         return new CambioPrioridadRepositorioMySql();
+    }
+
+    /** CdU9: las encuestas van a MySQL (D-010) si está configurado. */
+    private static EncuestaRepositorio repositorioEncuestas() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: las encuestas se guardarán en memoria."
+            );
+            return new EncuestaRepositorioEnMemoria();
+        }
+
+        return new EncuestaRepositorioMySql();
     }
 
     private static int puerto() {
