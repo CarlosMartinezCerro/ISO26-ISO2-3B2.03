@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS solicitud (
     tipo_prueba VARCHAR(255) NOT NULL,
     prioridad VARCHAR(50) NOT NULL,
     estado VARCHAR(50) NOT NULL,
+    fecha_solicitud DATETIME NULL,
 
     CONSTRAINT fk_solicitud_paciente
         FOREIGN KEY (dni_paciente) REFERENCES paciente(dni)
@@ -21,6 +22,24 @@ CREATE TABLE IF NOT EXISTS solicitud (
 -- CdU15: para instalaciones existentes, añadir la columna nullable sin atribuir propietario
 -- a solicitudes históricas cuyo médico responsable no puede determinarse.
 -- ALTER TABLE solicitud ADD COLUMN dni_medico VARCHAR(255) NULL;
+
+-- CdU30: para instalaciones existentes, añadir la fecha de la solicitud. Las solicitudes históricas
+-- se quedan sin fecha (NULL) y van al final de su prioridad al ordenar por antigüedad.
+-- ALTER TABLE solicitud ADD COLUMN fecha_solicitud DATETIME NULL;
+
+-- CdU30 Gestionar prioridades: registro de cada cambio de prioridad, con su motivo.
+CREATE TABLE IF NOT EXISTS cambio_prioridad (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_solicitud VARCHAR(255) NOT NULL,
+    prioridad_anterior VARCHAR(50) NOT NULL,
+    prioridad_nueva VARCHAR(50) NOT NULL,
+    motivo VARCHAR(200) NOT NULL,
+    fecha_cambio DATETIME NOT NULL,
+
+    CONSTRAINT fk_cambio_prioridad_solicitud
+        FOREIGN KEY (id_solicitud) REFERENCES solicitud(id),
+    INDEX idx_cambio_prioridad_solicitud (id_solicitud)
+);
 
 -- CdU26 Reprogramar cita: si la tabla cita ya estaba creada, hay que añadirle las columnas a mano:
 -- ALTER TABLE cita
@@ -88,4 +107,20 @@ CREATE TABLE IF NOT EXISTS imagen (
     referencia_pacs VARCHAR(255),
     INDEX idx_imagen_paciente (dni_paciente),
     INDEX idx_imagen_informe (id_informe)
+);
+
+-- CdU9: una encuesta de satisfacción como mucho por cita realizada.
+CREATE TABLE IF NOT EXISTS encuesta (
+    id VARCHAR(20) NOT NULL PRIMARY KEY,
+    id_cita VARCHAR(255) NOT NULL UNIQUE,
+    dni_paciente VARCHAR(255) NOT NULL,
+    atencion TINYINT NOT NULL,
+    puntualidad TINYINT NOT NULL,
+    instalaciones TINYINT NOT NULL,
+    informacion TINYINT NOT NULL,
+    comentario VARCHAR(500),
+    fecha_respuesta DATETIME(6) NOT NULL,
+    CONSTRAINT fk_encuesta_cita FOREIGN KEY (id_cita) REFERENCES cita(id),
+    CONSTRAINT chk_encuesta_valoraciones CHECK (atencion BETWEEN 1 AND 5 AND puntualidad BETWEEN 1 AND 5
+        AND instalaciones BETWEEN 1 AND 5 AND informacion BETWEEN 1 AND 5)
 );

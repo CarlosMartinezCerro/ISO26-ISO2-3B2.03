@@ -52,4 +52,17 @@ public class SolicitudRepositorioEnMemoria implements SolicitudRepositorio {
         solicitudes.put(id, solicitud.conEstado(EstadoSolicitud.CANCELADA));
         return true;
     }
+
+    /** CdU30 (PX-1): comprueba y cambia en un solo paso, sin que otra operación pueda colarse en medio. */
+    @Override
+    public synchronized boolean cambiarPrioridadPendiente(String id, PrioridadSolicitud prioridadEsperada,
+                                                          PrioridadSolicitud nuevaPrioridad) {
+        SolicitudPrueba solicitud = solicitudes.get(id);
+        if (solicitud == null || solicitud.estado() != EstadoSolicitud.PENDIENTE
+                || solicitud.prioridad() != prioridadEsperada) {
+            return false;
+        }
+        solicitudes.put(id, solicitud.conPrioridad(nuevaPrioridad));
+        return true;
+    }
 }

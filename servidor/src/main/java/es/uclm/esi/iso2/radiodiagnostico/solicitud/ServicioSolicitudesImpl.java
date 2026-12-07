@@ -1,5 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.solicitud;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -10,15 +12,22 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
 
     private final SolicitudRepositorio solicitudes;
     private final RegistroMedicos medicos;
+    private final Clock reloj;
 
     public ServicioSolicitudesImpl(SolicitudRepositorio solicitudes) {
         this(solicitudes, new RegistroMedicosSimulado());
     }
 
     public ServicioSolicitudesImpl(SolicitudRepositorio solicitudes, RegistroMedicos medicos) {
+        this(solicitudes, medicos, Clock.systemDefaultZone());
+    }
+
+    /** CdU30: el reloj fija la fecha de la solicitud, que se usa para ordenar por antigüedad. */
+    public ServicioSolicitudesImpl(SolicitudRepositorio solicitudes, RegistroMedicos medicos, Clock reloj) {
         this.solicitudes = Objects.requireNonNull(solicitudes,
                 "El repositorio de solicitudes es obligatorio");
         this.medicos = Objects.requireNonNull(medicos, "El registro de médicos es obligatorio");
+        this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
     }
 
     @Override
@@ -54,7 +63,7 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
 
         SolicitudPrueba solicitud = new SolicitudPrueba(
                 "SOL-" + UUID.randomUUID(), dniPaciente.trim(), dniMedico, tipoPrueba,
-                datos.prioridad(), EstadoSolicitud.PENDIENTE);
+                datos.prioridad(), EstadoSolicitud.PENDIENTE, LocalDateTime.now(reloj));
         solicitudes.guardar(solicitud);
         return solicitud;
     }
