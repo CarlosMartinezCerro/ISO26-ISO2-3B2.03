@@ -17,8 +17,8 @@ import java.util.Objects;
 
 /**
  * Controlador del servidor para el CdU26 · Reprogramar cita.
- * Recibe las peticiones del cliente, llama al modelo y convierte sus
- * excepciones en respuestas con un mensaje que el cliente puede mostrar.
+ * Convierte los rechazos funcionales en resultados para el cliente; los fallos
+ * internos de persistencia se propagan para que la ruta responda HTTP 500.
  */
 public class ControladorReprogramacionCitas {
 
@@ -62,9 +62,6 @@ public class ControladorReprogramacionCitas {
         } catch (DatosReprogramacionInvalidosException | CitaNoEncontradaException
                  | CitaNoReprogramableException | FueraDeHorarioException | HuecoOcupadoException e) {
             return new ResultadoReprogramacion(false, e.getMessage(), EstadoNotificacionReprogramacion.NO_APLICA);
-        } catch (IllegalStateException e) {
-            // Fallo de la base de datos: no se muestran detalles internos al cliente.
-            return new ResultadoReprogramacion(false, ERROR_GUARDAR_CITA, EstadoNotificacionReprogramacion.NO_APLICA);
         }
     }
 }

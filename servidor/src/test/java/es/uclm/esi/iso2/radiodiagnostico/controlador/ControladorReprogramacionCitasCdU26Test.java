@@ -81,6 +81,21 @@ class ControladorReprogramacionCitasCdU26Test {
         }
 
         @Test
+        @DisplayName("CdU6-CR-02: el fallo de persistencia se propaga para que la ruta responda HTTP 500")
+        void falloPersistenciaSePropaga() {
+            IllegalStateException fallo = new IllegalStateException("detalle interno");
+            ServicioFalso servicio = new ServicioFalso(() -> {
+                throw fallo;
+            });
+
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> new ControladorReprogramacionCitas(servicio)
+                            .reprogramarCita("CITA-SOL-001", DATOS));
+
+            assertSame(fallo, error);
+        }
+
+        @Test
         @DisplayName("CR-EU-08: un fallo no previsto se propaga")
         void falloNoPrevisto() {
             ServicioFalso servicio = new ServicioFalso(() -> {

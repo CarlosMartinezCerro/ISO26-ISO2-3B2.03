@@ -142,6 +142,32 @@ class ServicioReprogramacionCitasImplCdU6Test {
     class Rechazos {
 
         @Test
+        @DisplayName("CdU6-SR-10: fallo al persistir la cita se propaga y no se intenta notificar")
+        void falloAlPersistirCita() {
+            CitaRepositorioEnMemoria citas = new CitaRepositorioEnMemoria() {
+                @Override
+                public void actualizar(Cita cita) {
+                    throw new IllegalStateException("detalle interno de persistencia");
+                }
+            };
+            citas.guardar(new Cita(ID_CITA, "SOL-FICTICIA-006", DNI, "TAC",
+                    AHORA.plusDays(14).withHour(9).withMinute(0), "SALA-FICTICIA-6", EstadoCita.CONFIRMADA));
+            PacienteRepositorioEnMemoria pacientes = new PacienteRepositorioEnMemoria();
+            pacientes.guardar(new Paciente(DNI, "Paciente", "Ficticio", LocalDate.of(1990, 1, 1), "600000006"));
+            NotificacionRepositorioEnMemoria notificaciones = new NotificacionRepositorioEnMemoria();
+            PasarelaFalsa pasarela = new PasarelaFalsa(false);
+            var servicioNotificaciones = new ServicioNotificacionesImpl(pacientes, notificaciones, pasarela, RELOJ);
+            ServicioReprogramacionCitasImpl servicio = new ServicioReprogramacionCitasImpl(
+                    citas, RELOJ, new ServicioNotificacionCitaImpl(servicioNotificaciones));
+
+            assertThrows(IllegalStateException.class, () -> servicio.reprogramarYNotificar(
+                    ID_CITA, NUEVA_FECHA, "Avería", CanalNotificacion.SMS));
+
+            assertEquals(0, pasarela.envios);
+            assertTrue(notificaciones.buscarPorPaciente(DNI).isEmpty());
+        }
+
+        @Test
         @DisplayName("CdU6-SR-07: canal ausente rechaza antes de modificar la cita")
         void canalAusente() {
             Fixture f = new Fixture(CanalNotificacion.SMS, new NotificacionRepositorioEnMemoria(), false, true);

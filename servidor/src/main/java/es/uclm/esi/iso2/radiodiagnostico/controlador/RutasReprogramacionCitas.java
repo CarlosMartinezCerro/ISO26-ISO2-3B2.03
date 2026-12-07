@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosReprogramacionCita;
+import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoNotificacionReprogramacion;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ResultadoReprogramacion;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -63,7 +64,14 @@ public class RutasReprogramacionCitas implements Rutas {
             ctx.status(HttpStatus.BAD_REQUEST).json(new ResultadoReprogramacion(false, PETICION_MAL_FORMADA));
             return;
         }
-        ResultadoReprogramacion resultado = controlador.reprogramarCita(ctx.pathParam("idCita"), datos);
-        ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
+        try {
+            ResultadoReprogramacion resultado = controlador.reprogramarCita(ctx.pathParam("idCita"), datos);
+            ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
+        } catch (IllegalStateException e) {
+            // Los fallos de persistencia son internos; no se clasifican como petición inválida.
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(new ResultadoReprogramacion(false,
+                    ControladorReprogramacionCitas.ERROR_GUARDAR_CITA,
+                    EstadoNotificacionReprogramacion.NO_APLICA));
+        }
     }
 }

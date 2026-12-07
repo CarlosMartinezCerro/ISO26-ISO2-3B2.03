@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.radiodiagnostico.Servidor;
@@ -31,6 +32,7 @@ class RutasReprogramacionCitasCdU6Test {
     private Javalin app;
     private CanalNotificacion canalRecibido;
     private boolean citaRechazada;
+    private boolean persistenciaFalla;
 
     @BeforeEach
     void arrancar() {
@@ -49,6 +51,9 @@ class RutasReprogramacionCitasCdU6Test {
             public ResultadoReprogramacionConNotificacion reprogramarYNotificar(
                     String idCita, LocalDateTime nuevaFechaHora, String motivo, CanalNotificacion canal) {
                 canalRecibido = canal;
+                if (persistenciaFalla) {
+                    throw new IllegalStateException("detalle interno de persistencia");
+                }
                 if (citaRechazada) {
                     throw new CitaNoReprogramableException("La cita no se puede reprogramar.");
                 }
@@ -102,6 +107,21 @@ class RutasReprogramacionCitasCdU6Test {
         assertEquals(400, respuesta.statusCode());
         assertTrue(respuesta.body().contains("\"correcto\":false"));
         assertTrue(respuesta.body().contains("\"estadoNotificacion\":\"NO_APLICA\""));
+    }
+
+    @Test
+    @DisplayName("CdU6-RT-04: fallo de persistencia responde HTTP 500 y oculta el detalle interno")
+    void falloPersistenciaEsErrorInterno() throws Exception {
+        persistenciaFalla = true;
+
+        HttpResponse<String> respuesta = post("{\"nuevaFechaHora\":\"2027-02-01T10:00:00\","
+                + "\"motivo\":\"Avería\",\"canal\":\"SMS\"}");
+
+        assertEquals(500, respuesta.statusCode());
+        assertTrue(respuesta.body().contains("\"correcto\":false"));
+        assertTrue(respuesta.body().contains(ControladorReprogramacionCitas.ERROR_GUARDAR_CITA));
+        assertFalse(respuesta.body().contains("detalle interno de persistencia"));
+        assertEquals(CanalNotificacion.SMS, canalRecibido);
     }
 
     private HttpResponse<String> post(String cuerpo) throws Exception {
