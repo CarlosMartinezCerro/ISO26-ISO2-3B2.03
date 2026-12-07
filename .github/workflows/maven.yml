@@ -21,6 +21,13 @@ jobs:
           cache: maven            # guarda las dependencias
       - name: Compilar y pasar los tests
         run: mvn -B verify        # -B: sin preguntas
+      - name: Instalar pantalla virtual para JavaFX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
+      - name: Compilar y pasar los tests
+        run: xvfb-run -a mvn -B verify
 
       # Opción: empaquetar SIN pasar los tests
       # - name: Compilar sin tests
