@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -82,10 +83,19 @@ public class ClienteReprogramacionCitasHttp implements ClienteReprogramacionCita
                     .timeout(TIEMPO_MAXIMO)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(
-                            new CuerpoReprogramacion(datos.nuevaFechaHora(), datos.motivo()))))
+                            new CuerpoReprogramacion(datos.nuevaFechaHora(), datos.motivo(), datos.canal()))))
                     .build();
-            // El servidor responde con un ResultadoReprogramacion tanto si reprograma (200) como si rechaza (400).
-            return leer(enviar(peticion).body(), ResultadoReprogramacion.class);
+            HttpResponse<String> respuestaHttp = enviar(peticion);
+            ResultadoReprogramacion resultado = leer(respuestaHttp.body(), ResultadoReprogramacion.class);
+            if (resultado.mensaje() == null || resultado.mensaje().isBlank()) {
+                throw new ErrorComunicacionException("El servidor ha devuelto una respuesta incompleta", null);
+            }
+            boolean respuestaCoherente = (respuestaHttp.statusCode() == 200 && resultado.correcto())
+                    || (respuestaHttp.statusCode() == 400 && !resultado.correcto());
+            if (!respuestaCoherente) {
+                throw new ErrorComunicacionException("El servidor ha devuelto una respuesta incoherente", null);
+            }
+            return resultado;
         } catch (IOException | IllegalArgumentException e) {
             throw new ErrorComunicacionException("No se pudo contactar con el servidor", e);
         }
@@ -114,6 +124,7 @@ public class ClienteReprogramacionCitasHttp implements ClienteReprogramacionCita
     }
 
     /** Lo que va en el cuerpo: el id de la cita va en la URL. */
-    private record CuerpoReprogramacion(LocalDateTime nuevaFechaHora, String motivo) {
+    private record CuerpoReprogramacion(
+            LocalDateTime nuevaFechaHora, String motivo, CanalNotificacion canal) {
     }
 }

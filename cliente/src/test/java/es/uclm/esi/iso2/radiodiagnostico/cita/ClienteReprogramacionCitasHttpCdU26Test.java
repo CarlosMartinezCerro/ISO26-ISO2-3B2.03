@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,6 +24,38 @@ class ClienteReprogramacionCitasHttpCdU26Test {
 
     private static final String URL = "http://localhost:7070";
     private static final LocalDateTime FECHA = LocalDateTime.of(2026, 11, 20, 12, 0);
+
+    @Nested
+    @DisplayName("CH · Each use")
+    class EachUse {
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("CdU6-CH-01: conserva el resultado parcial comunicado por el servidor")
+        void resultadoParcial() throws Exception {
+            HttpClientFalso http = servidor("H1", "{\"correcto\":true,\"mensaje\":\"Cita reprogramada; aviso no enviado.\","
+                    + "\"estadoNotificacion\":\"NO_ENVIADA\"}");
+            DatosReprogramacionCita datos = new DatosReprogramacionCita(
+                    "CITA-SOL-001", FECHA, "Avería", CanalNotificacion.APLICACION);
+
+            ResultadoReprogramacion resultado = new ClienteReprogramacionCitasHttp(URL, http)
+                    .reprogramarCita(datos);
+
+            assertEquals(EstadoNotificacionReprogramacion.NO_ENVIADA, resultado.estadoNotificacion());
+            assertEquals("APLICACION", new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(http.cuerpos.get(0)).get("canal").asText());
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("CdU6-CH-02: cuerpo de respuesta incompleto es un error de comunicación")
+        void respuestaIncompleta() {
+            HttpClientFalso http = servidor("H1", "{}");
+            DatosReprogramacionCita datos = new DatosReprogramacionCita(
+                    "CITA-SOL-001", FECHA, "Avería", CanalNotificacion.SMS);
+
+            assertThrows(ErrorComunicacionException.class,
+                    () -> new ClienteReprogramacionCitasHttp(URL, http).reprogramarCita(datos));
+        }
+    }
 
     @Nested
     @DisplayName("CH, HB y CU · Pairwise")
@@ -124,27 +157,35 @@ class ClienteReprogramacionCitasHttpCdU26Test {
     private static void comprobarReprogramacion(String id, String entradas, String esperado) {
         String[] codigos = entradas.trim().split(" ");
         DatosReprogramacionCita datos = switch (codigos[0]) {
-            case "Y1" -> new DatosReprogramacionCita("CITA-SOL-001", FECHA, "Avería del equipo");
-            case "Y2" -> new DatosReprogramacionCita("CITA/1 A", FECHA, "Avería del equipo");
-            default -> new DatosReprogramacionCita("CITA-SOL-001", FECHA, "Cambio \"urgente\" de año");
+            case "Y1" -> new DatosReprogramacionCita(
+                    "CITA-SOL-001", FECHA, "Avería del equipo", CanalNotificacion.SMS);
+            case "Y2" -> new DatosReprogramacionCita(
+                    "CITA/1 A", FECHA, "Avería del equipo", CanalNotificacion.APLICACION);
+            default -> new DatosReprogramacionCita(
+                    "CITA-SOL-001", FECHA, "Cambio \"urgente\" de año", CanalNotificacion.SMS);
         };
-        HttpClientFalso http = servidor(codigos[1], "{\"correcto\":true,\"mensaje\":\"Cita reprogramada.\"}");
+        HttpClientFalso http = servidor(codigos[1], "{\"correcto\":true,\"mensaje\":\"Cita reprogramada.\","
+                + "\"estadoNotificacion\":\"ENVIADA\"}");
         if (codigos[1].equals("H2")) {
             http.codigo = 400;
-            http.cuerpo = "{\"correcto\":false,\"mensaje\":\"La sala ya está ocupada.\"}";
+            http.cuerpo = "{\"correcto\":false,\"mensaje\":\"La sala ya está ocupada.\","
+                    + "\"estadoNotificacion\":\"NO_APLICA\"}";
         }
         ClienteReprogramacionCitasHttp cliente = new ClienteReprogramacionCitasHttp(URL, http);
 
         switch (esperado) {
             case "OK" -> {
-                assertEquals(new ResultadoReprogramacion(true, "Cita reprogramada."), cliente.reprogramarCita(datos), id);
+                assertEquals(new ResultadoReprogramacion(true, "Cita reprogramada.",
+                        EstadoNotificacionReprogramacion.ENVIADA), cliente.reprogramarCita(datos), id);
                 String ruta = datos.idCita().equals("CITA/1 A") ? "CITA%2F1%20A" : "CITA-SOL-001";
                 assertEquals("POST", http.peticiones.get(0).method(), id);
                 assertEquals(URL + "/citas/" + ruta + "/reprogramacion", http.peticiones.get(0).uri().toString(), id);
                 assertEquals("{\"nuevaFechaHora\":\"2026-11-20T12:00:00\",\"motivo\":\""
-                        + datos.motivo().replace("\"", "\\\"") + "\"}", http.cuerpos.get(0), id);
+                        + datos.motivo().replace("\"", "\\\"") + "\",\"canal\":\""
+                        + datos.canal().name() + "\"}", http.cuerpos.get(0), id);
             }
-            case "RECHAZO" -> assertEquals(new ResultadoReprogramacion(false, "La sala ya está ocupada."),
+            case "RECHAZO" -> assertEquals(new ResultadoReprogramacion(false, "La sala ya está ocupada.",
+                            EstadoNotificacionReprogramacion.NO_APLICA),
                     cliente.reprogramarCita(datos), id);
             case "EC", "EC+INT" -> {
                 assertThrows(ErrorComunicacionException.class, () -> cliente.reprogramarCita(datos), id);
@@ -209,7 +250,8 @@ class ClienteReprogramacionCitasHttpCdU26Test {
         };
         HttpClientFalso http = codigos[1].equals("null") ? null
                 : servidor("H1", "{\"correcto\":true,\"mensaje\":\"Cita reprogramada.\"}");
-        DatosReprogramacionCita datos = new DatosReprogramacionCita("CITA-SOL-001", FECHA, "Avería del equipo");
+        DatosReprogramacionCita datos = new DatosReprogramacionCita(
+                "CITA-SOL-001", FECHA, "Avería del equipo", CanalNotificacion.SMS);
 
         switch (esperado) {
             case "NPE" -> assertThrows(NullPointerException.class, () -> new ClienteReprogramacionCitasHttp(url, http), id);

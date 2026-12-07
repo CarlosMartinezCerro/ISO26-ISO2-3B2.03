@@ -5,6 +5,7 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosReprogramacionCita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ErrorComunicacionException;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ResultadoReprogramacion;
+import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoNotificacionReprogramacion;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VistaReprogramarCita;
 import java.util.List;
 import java.util.Objects;
@@ -16,7 +17,7 @@ public class ControladorReprogramarCitaImpl implements ControladorReprogramarCit
     static final String MENSAJE_BUSQUEDA_VACIA = "Indique el código de la cita o el DNI del paciente.";
     static final String MENSAJE_SIN_RESULTADOS = "No se ha encontrado ninguna cita.";
     static final String MENSAJE_DATOS_INCOMPLETOS =
-            "Seleccione una cita e indique la nueva fecha, la hora y el motivo.";
+            "Seleccione una cita e indique la nueva fecha, la hora, el motivo y el canal de notificación.";
 
     private final VistaReprogramarCita vista;
     private final ClienteReprogramacionCitas cliente;
@@ -51,7 +52,9 @@ public class ControladorReprogramarCitaImpl implements ControladorReprogramarCit
     @Override
     public void reprogramarCita() {
         DatosReprogramacionCita datos = vista.obtenerDatos();
-        if (datos == null) {
+        if (datos == null || datos.idCita() == null || datos.idCita().isBlank()
+                || datos.nuevaFechaHora() == null || datos.motivo() == null || datos.motivo().isBlank()
+                || datos.canal() == null) {
             vista.mostrarError(MENSAJE_DATOS_INCOMPLETOS);
             return;
         }
@@ -61,7 +64,18 @@ public class ControladorReprogramarCitaImpl implements ControladorReprogramarCit
                 throw sinRespuesta();
             }
             if (resultado.correcto()) {
-                vista.mostrarExito(resultado.mensaje());
+                if (resultado.estadoNotificacion() == EstadoNotificacionReprogramacion.ENVIADA) {
+                    vista.mostrarExito(resultado.mensaje());
+                } else if (resultado.estadoNotificacion() == EstadoNotificacionReprogramacion.NO_ENVIADA
+                        || resultado.estadoNotificacion() == EstadoNotificacionReprogramacion.NO_CONFIRMADA) {
+                    vista.mostrarAviso(resultado.mensaje());
+                } else if (resultado.estadoNotificacion() == null) {
+                    // Compatibilidad con una respuesta de servidor CdU26 anterior al campo de estado.
+                    vista.mostrarExito(resultado.mensaje());
+                } else {
+                    vista.mostrarError(resultado.mensaje());
+                    return;
+                }
                 vista.mostrarCitas(buscarEnElServidor(textoBuscado));
             } else {
                 vista.mostrarError(resultado.mensaje());

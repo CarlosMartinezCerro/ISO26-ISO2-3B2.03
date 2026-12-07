@@ -1,5 +1,10 @@
 package es.uclm.esi.iso2.radiodiagnostico.cita;
 
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionInvalidaException;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.PacienteNoEncontradoException;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.PasarelaNoDisponibleException;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionCita;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -20,15 +25,22 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
 
     private final CitaRepositorio citas;
     private final Clock reloj;
+    private final ServicioNotificacionCita notificacion;
 
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas) {
-        this(citas, Clock.systemDefaultZone());
+        this(citas, Clock.systemDefaultZone(), null);
     }
 
     /** El reloj se inyecta para poder probar la regla de "fecha futura". */
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj) {
+        this(citas, reloj, null);
+    }
+
+    public ServicioReprogramacionCitasImpl(
+            CitaRepositorio citas, Clock reloj, ServicioNotificacionCita notificacion) {
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
+        this.notificacion = notificacion;
     }
 
     @Override
@@ -64,8 +76,33 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
 
         Cita reprogramada = cita.reprogramar(nuevaFechaHora, motivo.trim());
         citas.actualizar(reprogramada);
-        // TODO(CdU6): notificar al paciente la nueva fecha de la cita.
         return reprogramada;
+    }
+
+    @Override
+    public ResultadoReprogramacionConNotificacion reprogramarYNotificar(
+            String idCita, LocalDateTime nuevaFechaHora, String motivo, CanalNotificacion canal) {
+        if (canal == null) {
+            throw new DatosReprogramacionInvalidosException("El campo canal es obligatorio.");
+        }
+        if (notificacion == null) {
+            throw new IllegalStateException("El servicio de notificación de citas no está configurado.");
+        }
+
+        Cita cita = reprogramar(idCita, nuevaFechaHora, motivo);
+        try {
+            notificacion.notificarCita(cita, canal);
+            return new ResultadoReprogramacionConNotificacion(
+                    cita, EstadoNotificacionReprogramacion.ENVIADA, null);
+        } catch (NotificacionInvalidaException | PacienteNoEncontradoException | PasarelaNoDisponibleException e) {
+            return new ResultadoReprogramacionConNotificacion(
+                    cita, EstadoNotificacionReprogramacion.NO_ENVIADA, e.getMessage());
+        } catch (IllegalStateException e) {
+            // El envío puede haber ocurrido antes del fallo al guardar el historial: no afirmar que no llegó.
+            return new ResultadoReprogramacionConNotificacion(
+                    cita, EstadoNotificacionReprogramacion.NO_CONFIRMADA,
+                    "No se pudo confirmar ni registrar la notificación.");
+        }
     }
 
     /** Los DNI se guardan en mayúsculas al dar de alta al paciente (CdU22). */

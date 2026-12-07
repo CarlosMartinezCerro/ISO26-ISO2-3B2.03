@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosReprogramacionCita;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import javafx.application.Platform;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import org.junit.jupiter.api.AfterAll;
@@ -82,6 +84,34 @@ class VentanaReprogramarCitaCdU26Test {
                 "VA-EU-05 | S1 W1 H4 M1 | DATOS"})
         void datosValidosEachUse(String id, String entradas, String esperado) throws Exception {
             comprobar(id, entradas, esperado);
+        }
+
+        @Test
+        @DisplayName("CdU6-VA-01: el canal de notificación es obligatorio")
+        void canalObligatorio() throws Exception {
+            DatosReprogramacionCita datos = enHiloFx(() -> {
+                tabla().getSelectionModel().select(0);
+                escribirFecha("W1");
+                ((TextField) ventana.lookup("#campoHora")).setText("09:30");
+                ((TextField) ventana.lookup("#campoMotivo")).setText("Avería");
+                return ventana.obtenerDatos();
+            });
+            assertNull(datos);
+        }
+
+        @Test
+        @DisplayName("CdU6-VA-02: el canal Aplicación queda en los datos enviados")
+        void canalAplicacionSeleccionado() throws Exception {
+            DatosReprogramacionCita datos = enHiloFx(() -> {
+                tabla().getSelectionModel().select(0);
+                escribirFecha("W1");
+                ((TextField) ventana.lookup("#campoHora")).setText("09:30");
+                ((TextField) ventana.lookup("#campoMotivo")).setText("Avería");
+                ((ComboBox<CanalNotificacion>) ventana.lookup("#campoCanal")).getSelectionModel()
+                        .select(CanalNotificacion.APLICACION);
+                return ventana.obtenerDatos();
+            });
+            assertEquals(CanalNotificacion.APLICACION, datos.canal());
         }
 
         @ParameterizedTest(name = "{0}")
@@ -242,6 +272,8 @@ class VentanaReprogramarCitaCdU26Test {
             escribirFecha(codigos[1]);
             ((TextField) ventana.lookup("#campoHora")).setText(HORAS[indice(codigos[2])]);
             ((TextField) ventana.lookup("#campoMotivo")).setText(MOTIVOS[indice(codigos[3])]);
+            ((ComboBox<CanalNotificacion>) ventana.lookup("#campoCanal")).getSelectionModel()
+                    .select(CanalNotificacion.SMS);
             return ventana.obtenerDatos();
         });
 
@@ -254,7 +286,7 @@ class VentanaReprogramarCitaCdU26Test {
                 default -> LocalDate.of(2026, 12, 1);
             };
             assertEquals(new DatosReprogramacionCita("CITA-SOL-001",
-                    fecha.atTime(HORAS_ESPERADAS[indice(codigos[2])]), "Avería"), datos, id);
+                    fecha.atTime(HORAS_ESPERADAS[indice(codigos[2])]), "Avería", CanalNotificacion.SMS), datos, id);
         }
     }
 

@@ -100,6 +100,7 @@ import es.uclm.esi.iso2.radiodiagnostico.notificacion.PasarelaNotificacionesSimu
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificaciones;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.ServicioNotificacionCitaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.incidencia.IncidenciaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.incidencia.ServicioIncidenciasImpl;
@@ -177,7 +178,7 @@ public final class Servidor {
                 new CancelacionRepositorioEnMemoria());
         // Los mismos informes para el CdU de informes y para el CdU7 (notificar informe).
         ServicioInforme informes = new ServicioInformeImpl(new HistorialClinicoSimulado());
-        // Las mismas notificaciones para el CdU5 y el CdU7: el historial del CdU5 muestra los avisos de informe.
+        // El mismo servicio de notificaciones se reutiliza por CdU5, CdU6 y CdU7.
         ServicioNotificaciones notificaciones = new ServicioNotificacionesImpl(
                 pacientes, repositorioNotificaciones(), new PasarelaNotificacionesSimulada());
         crear(
@@ -220,7 +221,8 @@ public final class Servidor {
                         new ServicioConfirmacionCitasImpl(citas))),
 
                 new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
-                        new ServicioReprogramacionCitasImpl(citas))),
+                        new ServicioReprogramacionCitasImpl(citas, java.time.Clock.systemDefaultZone(),
+                                new ServicioNotificacionCitaImpl(notificaciones)))),
                 // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
                 new RutasCancelacionCitas(new ControladorCancelacionCitas(cancelacion)),
                 // CdU4: el paciente cancela una de sus citas.
