@@ -354,3 +354,139 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
 
+
+## D-023 · CdU8: incidencias comunicadas por el paciente
+
+Fecha: 06/12 · It. 5 · Issue: #169
+
+**Contexto:** el CdU8 (RF-05) pide que los pacientes puedan comunicar incidencias. Hasta ahora el sistema no guarda ninguna incidencia, y el paciente no tiene inicio de sesión: en los demás casos de uso del paciente (CdU1, CdU2, CdU4) se identifica con su DNI.
+
+**Decisión:**
+
+1. Una incidencia tiene un código (`INC-1`, `INC-2`...), el DNI del paciente, un tipo, una descripción, opcionalmente el código de la cita a la que se refiere, la fecha y hora en que se comunica y un estado. Toda incidencia nueva queda `ABIERTA`.
+2. Los tipos son `CITA`, `PRUEBA`, `ATENCION` y `OTRA` (sin distinguir mayúsculas). Para el tipo `CITA` el código de la cita es obligatorio; para los demás es opcional.
+3. La descripción es obligatoria y tiene como mucho 500 caracteres (se quitan los espacios de los extremos).
+4. El paciente tiene que estar dado de alta (`PacienteRepositorio`, CdU22; `PacienteNoEncontradoException`, CdU23). El DNI se compara sin espacios y en mayúsculas.
+5. Si se indica una cita, tiene que existir y ser del paciente. Una cita de otro paciente se trata igual que una que no existe (`CitaNoEncontradaException`), como en el CdU2 y el CdU4.
+6. Primero se comprueban todos los datos y después el paciente y la cita, para no revelar si un DNI está registrado a quien manda datos incompletos.
+7. El paciente puede consultar sus incidencias, de la más reciente a la más antigua.
+8. API REST: `POST /pacientes/{dniPaciente}/incidencias` con `{"tipo","descripcion","idCita"}` (idCita opcional) y `GET /pacientes/{dniPaciente}/incidencias`. Responde `200`, `400` (datos), `404` (paciente o cita no encontrados) o `500` (error interno), siempre con `{"correcto","mensaje","incidencias"}`, como el CdU15 (D-020) y el CdU28 (D-021).
+9. Las incidencias se guardan en memoria (`IncidenciaRepositorioEnMemoria`), como las cancelaciones del CdU27 y las agendas del CdU28. No se cambia `schema.sql`.
+
+**Alternativas:**
+
+- Texto libre sin tipo: descartada, porque el tipo permite clasificar las incidencias y exigir la cita cuando hace falta.
+- Que el personal revise y cierre las incidencias en este mismo caso de uso: descartada, porque RF-05 solo habla de que el paciente las comunique; queda para otro caso de uso.
+
+**Motivo:** cumplir RF-05 reutilizando los pacientes y las citas que ya existen, con las mismas reglas de privacidad que el CdU2 y el CdU4.
+
+**Consecuencias:**
+
+- Pendiente de decisión del equipo: guardar las incidencias en MySQL y que el personal pueda revisarlas y cerrarlas.
+- `Servidor.main` usa para el CdU8 los mismos repositorios de pacientes y citas que el resto de casos de uso.
+  
+## D-024 · CdU34: roles y permisos
+
+Fecha: 06/12 · It. 5 · Issue: #164
+
+**Contexto:** el CdU34 (RF-25) pide que los administradores gestionen roles y permisos. Hasta ahora el sistema no tiene usuarios con rol: cada caso de uso comprueba lo suyo (por ejemplo, `RegistroMedicos` en el CdU13, CdU14, CdU15 y CdU28). El inicio de sesión es el CdU38 (It. 7).
+
+**Decisión:**
+
+1. Los roles son los actores del diagrama de casos de uso: `PACIENTE`, `MEDICO`, `PERSONAL_ADMINISTRATIVO` y `ADMINISTRADOR`. Son fijos: no se crean ni se borran roles.
+2. Un permiso agrupa los casos de uso de un bloque funcional, por ejemplo `GESTIONAR_PACIENTES` (CdU22, CdU23 y baja), `GESTIONAR_CITAS` (CdU25, CdU26 y CdU27) o `GESTIONAR_ROLES_Y_PERMISOS` (CdU34). Hay 17 permisos.
+3. Cada rol arranca con los permisos de sus casos de uso (`PermisosPorDefecto`). El médico tiene también los del paciente, porque en el diagrama hereda de él.
+4. El administrador puede **consultar** todos los roles, **sustituir** los permisos de un rol y **restablecer** un rol a sus permisos por defecto.
+5. El rol y los permisos se indican por su código, sin distinguir mayúsculas y sin los espacios de los extremos. Los permisos repetidos cuentan una vez. Un rol puede quedarse sin permisos.
+6. El administrador no puede perder el permiso `GESTIONAR_ROLES_Y_PERMISOS`, porque nadie podría volver a dárselo.
+7. API REST: `GET /roles`, `PUT /roles/{rol}/permisos` (cuerpo `{"permisos": [...]}`) y `DELETE /roles/{rol}/permisos`. Responde `200`, `400` (datos o formato), `404` (el rol no existe), `409` (el administrador perdería la gestión de roles) o `500` (error interno), siempre con `{"correcto","mensaje","roles","permisos"}`, como el CdU28 (D-021).
+8. Los permisos se guardan en memoria (`RolRepositorioEnMemoria`), como las agendas del CdU28. No se cambia `schema.sql`.
+9. `ServicioRoles.tienePermiso(rol, permiso)` queda disponible para que el CdU38 compruebe los permisos al iniciar sesión.
+
+**Alternativas:**
+
+- Roles que el administrador pueda crear y borrar: descartada; los roles salen de los actores y el resto de casos de uso cuentan con ellos.
+- Un permiso por cada caso de uso (unos 40): descartada; la ventana quedaría demasiado larga y los casos de uso de un mismo bloque siempre van juntos.
+- Guardar los permisos en MySQL: pendiente de decisión del equipo, igual que las agendas del CdU28.
+
+**Motivo:** cumplir RF-25 sin tocar los casos de uso anteriores y dejar preparado el CdU38.
+
+**Consecuencias:**
+
+- El CdU38 asignará un rol a cada usuario al iniciar sesión y usará `tienePermiso` para dejarle entrar a cada caso de uso.
+- Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
+## D-022 · CdU6: notificación asociada a la reprogramación de una cita
+
+Fecha: 06/12 · It. 5 · Acta: 8 · Issue: #158 (#159, #160)
+
+**Contexto:** el CdU6 (RF-2) permite notificar al paciente cuando se modifica la fecha de una cita. El proyecto ya dispone del servicio genérico de notificaciones del CdU5, que admite los canales SMS y APLICACION y el tipo `CITA`. Además, el CdU26 contiene el punto de integración para notificar al paciente después de reprogramar una cita.
+
+Es necesario distinguir el resultado de la reprogramación del resultado del envío de la notificación. Una cita puede haberse reprogramado correctamente aunque posteriormente no se pueda confirmar o registrar la notificación.
+
+**Decisión:**
+
+1. El CdU6 se integrará en el flujo de reprogramación del CdU26. La notificación se intentará únicamente después de que la cita se haya actualizado correctamente.
+2. Se reutilizará el servicio genérico del CdU5 (`ServicioNotificaciones`), utilizando `TipoNotificacion.CITA`, los canales ya existentes y el repositorio compartido. No se creará un sistema de notificaciones paralelo.
+3. La respuesta del servidor se ampliará para incluir un resultado explícito de la notificación, independiente del resultado de la reprogramación. El cliente no deberá deducir el estado de la notificación interpretando únicamente el texto del mensaje.
+4. Si la cita queda reprogramada correctamente, el servidor responderá `200 OK`, tanto si la notificación se confirma y registra como si no se puede confirmar o registrar.
+5. Se reservará `400 Bad Request` para los casos en los que la reprogramación de la cita sea rechazada.
+6. Cuando no se pueda confirmar o registrar la notificación, la cita permanecerá reprogramada. El sistema informará de esta circunstancia sin afirmar que la notificación no se ha entregado, ya que el resultado del envío puede ser incierto.
+7. El cliente mostrará de forma diferenciada el resultado de la reprogramación y el resultado de la notificación, evitando comunicar un fallo global cuando la cita sí haya sido reprogramada.
+8. La interfaz del CdU26 se ampliará para permitir seleccionar el canal de notificación (SMS o APLICACION) y mostrar el resultado de ambas operaciones. Se reutilizará la pantalla de reprogramación existente, evitando duplicar el flujo funcional.
+9. Las notificaciones confirmadas y registradas aparecerán en el historial del paciente del CdU5.
+10. Se mantendrá la compatibilidad con los casos de uso CdU5, CdU7 y CdU26.
+
+**Alternativas:**
+
+- Considerar fallida toda la operación cuando falle la notificación: descartada, porque podría dejar al usuario creyendo que la cita no se ha reprogramado cuando sí se ha actualizado.
+- Revertir la reprogramación si falla el envío: descartada, porque la notificación es una operación posterior y no debe deshacer una modificación de cita ya realizada.
+- Mantener únicamente un mensaje textual sin un campo específico para la notificación: descartada, porque el cliente tendría que inferir el resultado a partir del contenido del mensaje.
+- Responder con `400 Bad Request` cuando falle la notificación: descartada, porque ese código se reserva para una reprogramación rechazada.
+
+**Motivo:** separar correctamente las dos operaciones y sus resultados, mantener la consistencia de las citas y evitar comunicar al usuario un estado de entrega que el sistema no puede garantizar.
+
+**Consecuencias:**
+
+- Se ampliará el resultado de reprogramación para transportar explícitamente el estado de la notificación.
+- Se adaptarán los contratos compartidos entre cliente y servidor del CdU26.
+- El servicio de reprogramación coordinará la actualización de la cita y el intento de notificación.
+- La interfaz permitirá seleccionar el canal y distinguir el resultado de la cita del resultado del aviso.
+- Se incorporarán pruebas para reprogramación correcta con notificación confirmada, notificación no confirmada o no registrada, reprogramación rechazada y errores de persistencia.
+- El historial del CdU5 seguirá mostrando las notificaciones que hayan quedado registradas.
+- No se modificará el esquema de base de datos ni se creará una tabla adicional para el CdU6, salvo que durante el diseño se detecte una necesidad que requiera una nueva decisión del equipo.
+
+
+## D-023 · Ejecución de pruebas JavaFX en integración continua mediante Xvfb
+
+Fecha: 06/12 · It. 5 · Acta: 8 · Issue: pendiente de seguimiento.
+
+**Contexto:** el proyecto utiliza JavaFX para las interfaces gráficas y dispone de pruebas automatizadas de las ventanas y componentes visuales. Sin embargo, el workflow de GitHub Actions ejecuta Maven en un entorno Ubuntu sin pantalla gráfica.
+
+La clase `JavaFxEnTests` intenta iniciar JavaFX y, cuando no dispone de un entorno gráfico, utiliza las asunciones de JUnit 5 para omitir las pruebas de las vistas. Esto provoca que parte de los tests del cliente no se ejecuten en GitHub Actions y que los resultados de cobertura de la integración continua no reflejen toda la cobertura que se puede obtener ejecutando las pruebas en un entorno gráfico.
+
+**Decisión:**
+
+1. Se utilizará Xvfb (X Virtual Framebuffer) para proporcionar una pantalla virtual al entorno Ubuntu de GitHub Actions.
+2. El workflow `.github/workflows/maven.yml` instalará Xvfb antes de ejecutar las pruebas.
+3. La ejecución de Maven se realizará dentro de la pantalla virtual mediante `xvfb-run -a mvn -B verify`.
+4. Se mantendrá la ejecución completa de `mvn verify`, sin desactivar ni omitir globalmente las pruebas JavaFX.
+5. Se conservará el mecanismo de seguridad de `JavaFxEnTests` para los entornos en los que JavaFX no esté disponible. La utilización de Xvfb en CI deberá evitar que las pruebas se omitan simplemente por la ausencia de una pantalla gráfica.
+6. Se revisarán los resultados de GitHub Actions para comprobar que las pruebas de las vistas JavaFX se ejecutan y que los informes de JaCoCo reflejan su cobertura.
+7. No se considerará que una prueba ha sido ejecutada correctamente por el simple hecho de que no haya provocado un fallo: se comprobarán los recuentos de pruebas ejecutadas, omitidas y fallidas.
+
+**Alternativas:**
+
+- Mantener la ejecución de Maven sin pantalla gráfica: descartada, porque provoca que las pruebas JavaFX se omitan en el entorno de integración continua.
+- Desactivar las asunciones de los tests para forzar su ejecución: descartada, porque JavaFX seguiría sin disponer de un entorno gráfico y las pruebas podrían bloquearse o fallar.
+- Ejecutar únicamente las pruebas no gráficas en GitHub Actions: descartada, porque dejaría sin verificar automáticamente las vistas JavaFX.
+
+**Motivo:** conseguir que la integración continua ejecute también las pruebas de interfaz gráfica, proporcionando resultados de pruebas y cobertura más representativos del estado real del proyecto.
+
+**Consecuencias:**
+
+- Se modificará `.github/workflows/maven.yml` para instalar y utilizar Xvfb.
+- Las pruebas JavaFX podrán ejecutarse en el entorno Ubuntu de GitHub Actions sin necesitar una pantalla física.
+- Los informes de pruebas y cobertura de JaCoCo podrán incluir el código de las vistas que actualmente se omite por falta de entorno gráfico.
+- Se mantendrá la compatibilidad con la ejecución local de los tests, tanto en entornos con pantalla gráfica como en entornos sin ella.
+- La configuración será transversal a los módulos y casos de uso, no exclusiva del CdU6.
+- Se comprobará el comportamiento del workflow después de integrar la modificación.
