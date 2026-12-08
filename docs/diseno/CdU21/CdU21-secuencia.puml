@@ -1,0 +1,41 @@
+@startuml CdU21-secuencia
+' Diagrama de secuencia del flujo principal del CdU21 · Consultar estadísticas de mis solicitudes
+title CdU21 · Consultar estadísticas de mis solicitudes — Flujo principal
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Médico" as U
+participant "VentanaEstadisticasMedico" as V
+participant "ControladorEstadisticasMedicoImpl" as CC
+participant "ClienteEstadisticasMedicoHttp" as H
+participant "RutasEstadisticasMedico" as R
+participant "ControladorEstadisticasMedico" as CS
+participant "ServicioEstadisticasMedicoImpl" as S
+participant "Repositorios\n(solicitudes, citas,\nseguimientos)" as BD
+
+U -> V : DNI, desde y hasta (opcionales);\npulsa «Consultar»
+V -> CC : consultar()
+CC -> V : obtener DNI y fechas
+alt sin DNI, fin futuro o inicio posterior al fin
+  CC -> V : mostrarError(motivo)
+else datos correctos
+  CC -> H : consultar(dni, desde, hasta)
+  H -> R : GET /medicos/{dni}/estadisticas?desde=&hasta=
+  R -> CS : consultar(dni, desde, hasta)
+  CS -> S : consultar(dni, desde, hasta)
+  S -> S : comprobar médico y periodo
+  S -> BD : solicitudes del médico, sus citas\ny sus seguimientos
+  BD --> S : datos
+  S -> S : espera, recursos y adherencia
+  S --> CS : EstadisticasSolicitudesMedico
+  CS --> R : ResultadoEstadisticasMedico(true, ...)
+  R --> H : 200 OK
+  H --> CC : ResultadoEstadisticasMedico
+  CC -> V : mostrarEstadisticas(mensaje, estadísticas)
+end
+note over S, BD
+  Errores: no es médico, periodo no válido
+  o fallo de BD → 400 con el motivo
+end note
+@enduml
