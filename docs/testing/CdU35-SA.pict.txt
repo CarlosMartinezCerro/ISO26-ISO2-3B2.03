@@ -1,0 +1,9 @@
+Rango: NINGUNO, IGUAL, VALIDO
+Accion: NINGUNA, COINCIDE, NO_COINCIDE
+Recurso: NINGUNO, COINCIDE, NO_COINCIDE
+Resultado: NINGUNO, EXITOSA, RECHAZADA
+
+# Restricciones:
+# IGUAL usa desde = hasta = 2026-12-01T10:00:00Z.
+# VALIDO usa desde = 2026-12-01T09:00:00Z y hasta = 2026-12-01T11:00:00Z.
+# NO_COINCIDE es un valor sintácticamente válido ausente del conjunto de datos.

@@ -5,9 +5,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorioNoDisponible;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.ProveedorIdentidadAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.ServicioAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.ServicioAuditoriaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioAgendaMedicoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAgendaMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAgendaMedico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
@@ -115,6 +123,8 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioModificacionPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRoles;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
@@ -171,6 +181,13 @@ public final class Servidor {
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
+        RolRepositorio repositorioRoles = new RolRepositorioEnMemoria();
+        ServicioRoles roles = new ServicioRolesImpl(repositorioRoles);
+        AuditoriaRepositorio auditoriaRepositorio = repositorioAuditoria();
+        ServicioAuditoria auditoria = new ServicioAuditoriaImpl(auditoriaRepositorio, roles);
+        // CdU38 conectará aquí la identidad autenticada. Hasta entonces se registra como desconocida
+        // y la consulta de auditoría permanece cerrada.
+        ProveedorIdentidadAuditoria identidadAuditoria = contexto -> java.util.Optional.empty();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
         ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes);
         ServicioPacientes servicioPacientes = new ServicioPacientesImpl(pacientes);
@@ -201,7 +218,7 @@ public final class Servidor {
                         new ServicioModificacionPacientesImpl(pacientes))),
                 // CdU34: configurar roles y permisos.
                 new RutasRoles(new ControladorRoles(
-                        new ServicioRolesImpl(new RolRepositorioEnMemoria()))),
+                        roles)),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
@@ -272,6 +289,8 @@ public final class Servidor {
                 new RutasEncuestas(new ControladorEncuestas(
                         servicioEncuestas)),
 
+                new RutasAuditoria(new ControladorAuditoria(auditoria), auditoria, identidadAuditoria),
+                        
                 new RutasEstadisticas(new ControladorEstadisticas(
                         new ServicioEstadisticasImpl(servicioPacientes, servicioSolicitudes, seguimientos,
                                 servicioCitas, servicioEncuestas)))
@@ -456,6 +475,15 @@ public final class Servidor {
         }
 
         return new EncuestaRepositorioMySql();
+    }
+
+    private static AuditoriaRepositorio repositorioAuditoria() {
+        String url = System.getenv("MYSQL_URL");
+        if (url == null || url.isBlank()) {
+            System.err.println("MYSQL_URL no está definida: las operaciones auditadas se rechazarán.");
+            return new AuditoriaRepositorioNoDisponible();
+        }
+        return new AuditoriaRepositorioMySql();
     }
 
     private static int puerto() {
