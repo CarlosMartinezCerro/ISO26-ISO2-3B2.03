@@ -71,7 +71,7 @@ class ServicioConfiguracionImplCdU33Test {
         }
 
         @ParameterizedTest(name = "{0}")
-        @DisplayName("SA-EU-01 a SA-EU-18")
+        @DisplayName("SA-EU-01 a SA-EU-19 (salvo SA-EU-16)")
         @CsvSource(delimiter = '|', value = {
                 "SA-EU-01 = SA-DC-01 = SA-MC-03 = SA-PW-01 | N1 S1 R1 | OK",
                 "SA-EU-02 = SA-PW-05 | N2 S2 R1 | OK",
@@ -89,7 +89,8 @@ class ServicioConfiguracionImplCdU33Test {
                 "SA-EU-14 = SA-PW-31 | N11 S1 R1 | DI(duplicado)",
                 "SA-EU-15 = SA-PW-34 | N12 S1 R1 | DI(duplicado)",
                 "SA-EU-17 | N1 S1 R2 | ISE",
-                "SA-EU-18 | N1 S1 R3 | ISE"})
+                "SA-EU-18 | N1 S1 R3 | ISE",
+                "SA-EU-19 = SA-PW-46 | N16 S1 R1 | OK"})
         void darDeAltaEachUse(String id, String entradas, String esperado) {
             comprobarAlta(id, entradas, esperado);
         }
@@ -98,12 +99,6 @@ class ServicioConfiguracionImplCdU33Test {
         @DisplayName("SA-EU-16 = SA-PW-37 · Posible fallo PX-1: «Ecografia» es un duplicado de «Ecografía»")
         void posibleFalloPx1Alta() {
             comprobarAlta("SA-EU-16", "N13 S1 R1", "DI(duplicado)");
-        }
-
-        @Test
-        @DisplayName("SA-EU-19 = SA-PW-46 · Posible fallo PX-3: el alta rechaza los nombres con «/»")
-        void posibleFalloPx3Alta() {
-            comprobarAlta("SA-EU-19", "N16 S1 R1", "DI(barra)");
         }
 
         @ParameterizedTest(name = "{0}")

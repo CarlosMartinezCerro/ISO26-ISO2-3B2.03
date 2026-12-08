@@ -20,7 +20,7 @@ Metodología: ISO II, T.4 Gestión de Testing. Diseño (fase 2) y resultados de 
 |---|---|
 | `OK` | Devuelve el horario o el tipo de prueba esperado y queda guardado (apartado 4) |
 | `OK(d,s)` | SM: devuelve el tipo con disponible = d y admiteSeguimiento = s, con el nombre tal como se dio de alta |
-| `DI(x)` | `DatosParametrosInvalidosException` cuyo mensaje contiene el fragmento de `x`: `horaApertura`, `horaCierre`, `duracionMinutos` (los tres «es obligatorio»), `duracion` («10, 15, 20, 30 o 60»), `minutos` («solo horas y minutos»), `orden` («anterior a la de cierre»), `tramos` («tramos de»), `nombre` («nombre del tipo de prueba es obligatorio»), `longitud` («más de 100 caracteres»), `admiteSeguimiento`, `disponible`, `duplicado` («Ya existe»), `ultimo` («al menos un tipo») y `barra` (el nombre no puede tener «/», PX-3) |
+| `DI(x)` | `DatosParametrosInvalidosException` cuyo mensaje contiene el fragmento de `x`: `horaApertura`, `horaCierre`, `duracionMinutos` (los tres «es obligatorio»), `duracion` («10, 15, 20, 30 o 60»), `minutos` («solo horas y minutos»), `orden` («anterior a la de cierre»), `tramos` («tramos de»), `nombre` («nombre del tipo de prueba es obligatorio»), `longitud` («más de 100 caracteres»), `admiteSeguimiento`, `disponible`, `duplicado` («Ya existe») y `ultimo` («al menos un tipo») |
 | `TNE` | `TipoPruebaNoEncontradoException` |
 | `ISE` / `IAE` / `NPE` | `IllegalStateException` / `IllegalArgumentException` / `NullPointerException` que la unidad deja pasar |
 | `EC` / `EC+INT` | `ErrorComunicacionException` / la misma, y el hilo queda marcado como interrumpido |
@@ -277,7 +277,7 @@ Catálogo por defecto: Radiografía, Ecografía, Mamografía, TAC y Resonancia m
 | | duplicado salvo la tilde | **N13** `Ecografia` ⚠ PX-1 | CJ |
 | | 1 carácter | **N14** `a` | VL (ligera) |
 | | 100 caracteres entre espacios | **N15** `␣` + 100a + `␣` | VL, CJ |
-| | con «/» | **N16** `A/B` ⚠ PX-3 | CJ |
+| | con «/» | **N16** `A/B` (PX-3, descartado) | CJ |
 | admiteSeguimiento (S) | sí / no / ausente | **S1** true / **S2** false / **S3** null | CE |
 | repositorio (R) | funciona / falla al leer el catálogo / falla al guardar | **R1** / **R2** / **R3** | CE / CJ / CJ |
 
@@ -439,7 +439,7 @@ Precondición: repositorio en memoria (catálogo por defecto, sin horario config
 | SA-EU-16 | Duplicado salvo la tilde | N13 S1 R1 | DI(duplicado) ⚠ PX-1 | ✘ |
 | SA-EU-17 | Falla la lectura del catálogo | N1 S1 R2 | ISE | ✘ |
 | SA-EU-18 | Falla el guardado | N1 S1 R3 | ISE | ✘ |
-| SA-EU-19 | Nombre con «/» | N16 S1 R1 | DI(barra) ⚠ PX-3 | ✘ |
+| SA-EU-19 | Nombre con «/» (PX-3, descartado) | N16 S1 R1 | OK | ✘ |
 | SM-EU-01 | Sin cambios aparentes (sigue disponible y con seguimiento) | N1 D1 S1 E1 | OK(true,true) | ✘ |
 | SM-EU-02 | Desactivar y quitar el seguimiento; nombre con espacios y minúsculas | N2 D2 S2 E1 | OK(false,false) | ✘ |
 | SM-EU-03 | El único disponible sigue disponible | N1 D1 S2 E2 | OK(true,false) | ✘ |
@@ -640,7 +640,7 @@ En las unidades de dos variables, pairwise coincide con el producto cartesiano. 
 | RT-11 | `PUT /parametros/horario` con el cuerpo `null` | 400, petición mal formada |
 | RT-12 | Repositorio que falla: `GET` y `PUT` | 500 y los mensajes genéricos |
 | RT-13 | `POST` con `Ecografia` | 400, duplicado ⚠ PX-1 |
-| RT-14 | `POST` con `A/B` y `PUT /parametros/tipos-prueba/A%2FB` | el alta responde 400 ⚠ PX-3 |
+| RT-14 | `POST` con `A/B` y `PUT /parametros/tipos-prueba/A%2FB` (no disponible) | 200 en los dos; el tipo `A/B` queda no disponible (PX-3, descartado) |
 | RT-15 | `POST` de Densitometría y `GET /pruebas-disponibles` (CdU12) con las rutas de los dos | la lista del CdU12 incluye Densitometría |
 
 ---
@@ -804,7 +804,7 @@ SA: orden N (16 valores), S (3) y R (3); **49 casos** para **105 pares** (mínim
 | SA-PW-43 | N15 | S1 | R1 | OK | = SA-EU-06 |
 | SA-PW-44 | N15 | S2 | R2 | ISE | ✘ |
 | SA-PW-45 | N15 | S3 | R3 | DI(admiteSeguimiento) | ✘ |
-| SA-PW-46 | N16 | S1 | R1 | DI(barra) ⚠ PX-3 | = SA-EU-19 |
+| SA-PW-46 | N16 | S1 | R1 | OK | = SA-EU-19 |
 | SA-PW-47 | N16 | S2 | R2 | ISE | ✘ |
 | SA-PW-48 | N16 | S3 | R3 | DI(admiteSeguimiento) | ✘ |
 | SA-PW-49 | N2 | S1 | R3 | ISE | ✘ |
@@ -1184,7 +1184,7 @@ En las unidades de dos variables, los casos each use son un subconjunto de los p
 | ✘ Sin cubrir | 492 |
 | **Por implementar (✘)** | **492** |
 
-Hay 7 filas marcadas con ⚠ sin contar las repetidas.
+Hay 6 filas marcadas con ⚠ sin contar las repetidas.
 
 ### Qué cobertura se alcanza
 
@@ -1228,16 +1228,18 @@ Hay 7 filas marcadas con ⚠ sin contar las repetidas.
 
 ## Anexo A. Posibles fallos
 
+Los tres se encontraron leyendo el código al diseñar la conjetura de errores. PX-1 y PX-2 se han corregido; PX-3 se ha **descartado** porque la ejecución demostró que no es un fallo. Los resultados están en el anexo C.
+
 | Código | Posible fallo | Resultado correcto | Por qué es el correcto | Casos |
 |---|---|---|---|---|
 | PX-1 | `TipoPrueba.normalizar` no quita las tildes: `Ecografia` no es un duplicado de `Ecografía` en el servicio. En memoria se crearía un tipo nuevo; en MySQL la clave primaria no distingue tildes, así que el `ON DUPLICATE KEY UPDATE` **modificaría sin avisar** la fila de Ecografía. Lo mismo pasa al buscar el tipo de la URL (`Ecografia` da 404) y en el catálogo del CdU13 | Dos nombres que solo difieren en tildes son el mismo tipo: el alta se rechaza como duplicado, y modificar o consultar `Ecografia` actúa sobre Ecografía | Las dos implementaciones del repositorio deben comportarse igual, y un alta no puede cambiar otro tipo sin avisar | SA-EU-16, SM-EU-13, los SM-PW marcados, AT-EU-07, MO-EU-08 y RT-13. La parte MySQL no tiene caso unitario |
-| PX-2 | `ParametrosRepositorioMySql.buscarTiposPrueba` devuelve el catálogo por defecto si la tabla está vacía (por ejemplo, si no se ejecutó el `INSERT IGNORE` de `schema.sql`). Al dar de alta el primer tipo, la tabla deja de estar vacía y **los 5 tipos por defecto desaparecen** del catálogo | El catálogo es siempre el que se ve: si estaba vacío, al guardar el primer tipo se guardan también los por defecto | Lo que el administrador ve antes del alta (los 5 tipos) tiene que seguir ahí después | **Sin caso unitario**: depende de lo que guarda la base de datos. Pendiente de decisión del equipo |
-| PX-3 | El alta admite un nombre con `/` (`A/B`), pero después no se puede modificar: `PUT /parametros/tipos-prueba/A%2FB` lo rechaza el servidor web por la barra codificada, y el cliente lo muestra como un error de conexión | El alta rechaza los nombres con `/` | No se puede crear un tipo que luego no se pueda gestionar | SA-EU-19 y RT-14. **A confirmar** en la fase 3 (el comportamiento de Jetty con `%2F`) |
+| PX-2 | `ParametrosRepositorioMySql.buscarTiposPrueba` devuelve el catálogo por defecto si la tabla está vacía (por ejemplo, si no se ejecutó el `INSERT IGNORE` de `schema.sql`). Al dar de alta el primer tipo, la tabla deja de estar vacía y **los 5 tipos por defecto desaparecen** del catálogo | El catálogo es siempre el que se ve: si estaba vacío, al guardar el primer tipo se guardan también los por defecto | Lo que el administrador ve antes del alta (los 5 tipos) tiene que seguir ahí después | Sin caso unitario en el diseño (depende de lo que guarda la base de datos). Al corregirlo se añadió QR-EU-15, con dobles de JDBC (anexo C) |
+| PX-3 (**descartado**) | Se sospechaba que un nombre con `/` (`A/B`) se podía dar de alta pero no modificar, porque el servidor web rechazaría `%2F` en `PUT /parametros/tipos-prueba/A%2FB` | — | **No es un fallo.** En la fase 3, `RutasConfiguracionTest` demostró que Jetty acepta la barra codificada y que Javalin la descodifica en el parámetro de la ruta (`A/B`): el tipo se modifica bien (200). Por eso no se añade ninguna regla sobre «/» | SA-EU-19 (= SA-PW-46) y RT-14, que pasan a tener resultado `OK` y pierden la ⚠ |
 
 ## Anexo B. Implementación (fase 3)
 
 - Todos los casos son ✘ y se implementan en clases nuevas terminadas en `CdU33Test`, en el mismo paquete que la clase probada; no se cambia ningún test de otros casos de uso. Los «= ID» se implementan una vez y el caso que los implementa lo indica en su nombre.
-- `@Nested` `EachUse` y `Pairwise`; los ⚠ en métodos aparte (`posibleFalloPx1...`, `posibleFalloPx3...`); `@DisplayName` con el id.
+- `@Nested` `EachUse` y `Pairwise`; los ⚠ en métodos aparte (`posibleFalloPx1...`); `@DisplayName` con el id.
 - Pairwise de SH, SA, SM, CH, CA, CM y VH con `@CsvFileSource`: en `servidor/src/test/resources/cdu33/` `sh-pairwise.csv` (90), `sa-pairwise.csv` (34), `sm-pairwise.csv` (21) y `sm-pairwise-px1.csv` (2); en `cliente/src/test/resources/cdu33/` `ch-pairwise.csv` (10), `ca-pairwise.csv` (20), `cm-pairwise.csv` (10) y `vh-pairwise.csv` (21). El resto con `@CsvSource`.
 - **Tabla de clases de test:**
 
@@ -1265,4 +1267,127 @@ Como en los casos de uso anteriores, la cobertura se mide en una copia del proye
 
 ## Anexo C. Resultados de la ejecución
 
-Se rellena en la fase 4.
+### Primera ejecución: fallos encontrados
+
+Con el código tal como quedó en la fase 1, `mvn test -fae` ejecuta los dos módulos:
+
+| Módulo | Ejecutados | Pasan | Fallan | Omitidos |
+|---|---|---|---|---|
+| servidor | 3.709 (3.410 anteriores y 299 nuevos) | 3.683 | 9 (7 fallos y 2 errores) | 17 (anteriores, de otros casos de uso) |
+| cliente | 2.762 (2.553 anteriores y 209 nuevos) | 2.762 | 0 | 0 |
+| **Total** | **6.471** (5.963 anteriores y **508** nuevos) | **6.445** | **9** | **17** |
+
+Los 508 tests nuevos implementan los casos ✘ y los 15 casos de integración RT (RT-14 iba en dos tests). Los 9 que fallan son exactamente casos ⚠. No falla ningún otro caso ni ningún test anterior del proyecto:
+
+| Código | Casos que fallaron | Qué hacía el código |
+|---|---|---|
+| PX-1 | 7: SA-EU-16 (= SA-PW-37), SM-EU-13 (= SM-PW-25), SM-PW-26, SM-PW-28, AT-EU-07, MO-EU-08 y RT-13 | Daba de alta «Ecografia» como un tipo nuevo (200); al modificar «Ecografia» lanzaba `TipoPruebaNoEncontradoException` en lugar de modificar Ecografía (o del ISE del guardado, en SM-PW-28); el catálogo del CdU13 y `seLlama` no reconocían el nombre sin tilde |
+| PX-3 | 2: SA-EU-19 (= SA-PW-46) y RT-14 | Daba de alta «A/B» (200). El resultado esperado era 400, pero ver «PX-3 descartado» |
+
+### Correcciones de los oráculos (no del código)
+
+- **Formato de las horas en el JSON.** El diseño escribía las horas como `"08:00"`, pero Jackson (`JavaTimeModule`, formato ISO) las escribe con segundos: `"08:00:00"`. No es un fallo: el servidor y el cliente leen los dos formatos. En la primera ejecución de la fase 3 fallaron por esto RT-01, RT-02 y RT-05, y se corrigieron antes de dar los resultados de arriba: ahora comparan la hora leída (`LocalTime.parse`), no el texto. Por lo mismo, el cuerpo que envía HH (apartado 4.9) es `{"horaApertura":"09:00:00","horaCierre":"14:00:00","duracionMinutos":60}`; `ClienteConfiguracionHttpCdU33Test` compara los cuerpos como JSON con ese formato, y la respuesta de HG-EU-01 lleva una hora de cada forma.
+- **PX-3 descartado.** El diseño suponía que Jetty rechazaría `%2F` en `PUT /parametros/tipos-prueba/A%2FB`. En la fase 3, `RutasConfiguracionTest` demostró lo contrario: Jetty acepta la barra codificada y Javalin la descodifica en el parámetro de la ruta, así que el tipo `A/B` se modifica bien (200). No es un fallo y no se añade ninguna regla sobre «/». SA-EU-19 (= SA-PW-46) y RT-14 pasan a tener resultado `OK` y pierden la ⚠; RT-14 hace ahora el alta y la modificación en un solo test. El código no cambia.
+
+### Fallos corregidos
+
+Las entradas de los tests no se han cambiado; de los oráculos, solo los dos puntos anteriores.
+
+| Código | Por qué se corrige | Corrección | Casos que ahora pasan |
+|---|---|---|---|
+| PX-1 | Las dos implementaciones del repositorio se comportaban distinto (MySQL no distingue tildes en la clave), y en MySQL un alta podía modificar otro tipo sin avisar | `TipoPrueba.normalizar` recorta, descompone el nombre con `java.text.Normalizer` (NFD), quita las marcas diacríticas (`\p{M}`) y pasa a minúsculas. Como el servicio y el adaptador del CdU13 comparan con `seLlama`, «Ecografia» es el mismo tipo que «Ecografía» en el alta, en la modificación y en el catálogo del CdU13. El CdU12 sigue comparando el nombre exacto (SU-13) | SA-EU-16, SM-EU-13, SM-PW-26, SM-PW-28, AT-EU-07, MO-EU-08 y RT-13 |
+| PX-2 | Lo que el administrador ve antes del primer alta (los 5 tipos por defecto) desaparecía después | `ParametrosRepositorioMySql.guardarTipoPrueba` cuenta las filas de `tipo_prueba` (`SELECT COUNT(*)`) y, si no hay ninguna, guarda antes los tipos de `TipoPrueba.POR_DEFECTO`, en su orden, con la misma sentencia (`ON DUPLICATE KEY UPDATE`). Si el tipo que se guarda es uno de ellos, se actualiza en su sitio | QR-EU-15 (caso nuevo) |
+
+### Fallos sin corregir: tests desactivados
+
+Ninguno. El CdU33 no tiene ningún test con `@Disabled`.
+
+### Qué cambia la corrección en el diseño
+
+Los apartados 1 a 10 describen el código anterior a las correcciones (salvo el resultado de SA-EU-19 y RT-14, que cambia por PX-3). Lo que cambia es esto:
+
+**MO y todas las comparaciones de nombres (PX-1).** En 1.1, `normalizar` pasa a ser:
+
+```
+normalizar(nombre): si es null -> null; si no -> minúsculas(sin marcas diacríticas(NFD(recortar(nombre))))
+```
+
+No hay decisiones nuevas: MO-EU-08, AT-EU-07, SA-EU-16 y SM-EU-13 ya cubrían el caso.
+
+**QR (PX-2).** En 1.2, `MySql.guardarTipoPrueba` pasa a ser:
+
+```
+MySql.guardarTipoPrueba -> dq3: si SELECT COUNT(*) FROM tipo_prueba da una fila && esa fila vale 0
+                               -> guardar cada tipo de TipoPrueba.POR_DEFECTO, en orden
+                           guardar el tipo (INSERT ... ON DUPLICATE KEY UPDATE)
+```
+
+| Id | Objetivo | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| QR-EU-15 = QR-DC-03 (true) = QR-MC-03 | PX-2: primer tipo con la tabla vacía | `COUNT(*)` = 0; Densitometría | se guardan los 5 tipos por defecto, en orden, y después Densitometría (6 `executeUpdate`) | ✔ `ParametrosRepositorioMySqlCdU33Test.primerTipoConTablaVacia` |
+| QR-DC-03 (false) = QR-MC-02 | Tabla con tipos | `COUNT(*)` = 5 | solo se guarda Densitometría | ✔ `ParametrosRepositorioMySqlCdU33Test.tablaConTipos` |
+
+MC/DC de dq3, `fila.next() && fila.getInt(1) == 0` (A hay fila, B vale 0):
+
+| Id | Fila (A, B) | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| QR-MC-01 | (false, –): domina A | ninguna fila | solo se guarda el tipo | = QR-EU-07 |
+| QR-MC-02 | (true, false): domina B | `COUNT(*)` = 5 | solo se guarda el tipo | = QR-DC-03 (false) |
+| QR-MC-03 | (true, true) | `COUNT(*)` = 0 | se guardan los por defecto y el tipo | = QR-EU-15 |
+
+Con esto, el diseño suma 1 caso each use (QR-EU-15) y un test de decisiones (QR-DC-03 false); los casos de MC/DC repiten entradas.
+
+### Surefire (segunda ejecución)
+
+`mvn verify` en la carpeta del proyecto termina en **BUILD SUCCESS**, sin ignorar fallos de test.
+
+| Módulo | Ejecutados | Pasan | Fallan | Omitidos |
+|---|---|---|---|---|
+| servidor | 3.710 (3.410 anteriores y 300 nuevos) | 3.693 | 0 | 17 (anteriores) |
+| cliente | 2.762 (2.553 anteriores y 209 nuevos) | 2.762 | 0 | 0 |
+| **Total** | **6.472** (5.963 anteriores y **509** nuevos) | **6.455** | **0** | **17** |
+
+Los 509 nuevos son los 508 de la primera ejecución, más los 2 de PX-2 y menos 1 de RT-14, que ahora es un solo test.
+
+| Clase nueva | Primera ejecución | Fallan | Ejecución final | Fallan |
+|---|---|---|---|---|
+| `ServicioConfiguracionImplCdU33Test` | 213 | 5 (4 de PX-1 y 1 de PX-3) | 213 | 0 |
+| `ParametrosRepositorioEnMemoriaCdU33Test` | 8 | 0 | 8 | 0 |
+| `ParametrosRepositorioMySqlCdU33Test` | 14 | 0 | 16 | 0 |
+| `CatalogoTiposPruebaConfigurableCdU33Test` | 8 | 1 (PX-1) | 8 | 0 |
+| `ParametrosSistemaCdU33Test` | 10 | 1 (PX-1) | 10 | 0 |
+| `ParametrosConfiguradosCdU33Test` | 13 | 0 | 13 | 0 |
+| `ControladorConfiguracionCdU33Test` | 17 | 0 | 17 | 0 |
+| `RutasConfiguracionTest` (integración) | 16 | 2 (PX-1 y PX-3) | 15 | 0 |
+| `ControladorConfigurarParametrosImplCdU33Test` | 91 | 0 | 91 | 0 |
+| `ClienteConfiguracionHttpCdU33Test` | 68 | 0 | 68 | 0 |
+| `VentanaConfigurarParametrosCdU33Test` | 50 | 0 | 50 | 0 |
+| **Total** | **508** | **9** | **509** | **0** |
+
+### JaCoCo (segunda ejecución, copia sin `º`)
+
+Cobertura que dan **solo los tests del CdU33** (`-Dtest='*CdU33Test,RutasConfiguracionTest'`).
+
+| Módulo | Clase | LINE | BRANCH |
+|---|---|---|---|
+| servidor | `ServicioConfiguracionImpl` (crítica) | 52/52 (100 %) | 44/44 (100 %) |
+| servidor | `TipoPrueba` | 8/8 (100 %) | 2/2 (100 %) |
+| servidor | `HorarioCitacion` y `ParametrosSistema` | 5/5 y 5/5 (100 %) | sin ramas |
+| servidor | `CatalogoTiposPruebaConfigurable` | 7/7 (100 %) | 18/18 (100 %) |
+| servidor | `ParametrosRepositorioEnMemoria` | 13/13 (100 %) | sin ramas |
+| servidor | `ParametrosRepositorioMySql` | 64/75 (85 %) | 17/24 (71 %) |
+| servidor | `ControladorConfiguracion` | 21/21 (100 %) | 4/4 (100 %) |
+| servidor | `RutasConfiguracion` (excluida; la cubre `RutasConfiguracionTest`) | 43/43 (100 %) | 8/10 (80 %) |
+| cliente | `ControladorConfigurarParametrosImpl` | 54/54 (100 %) | 16/16 (100 %) |
+| cliente | `ClienteConfiguracionHttp` | 34/36 (94 %) | 4/4 (100 %) |
+| cliente | `VentanaConfigurarParametros` | 85/94 (90 %) | 26/28 (93 %) |
+| ambos | records y excepciones del CdU33 | 100 % | 1/2 en los dos `ResultadoParametros` |
+
+Lo que falta está excluido en el apartado 2:
+- **`ParametrosRepositorioMySql`:** el constructor sin parámetros y la lectura de las variables de entorno (11 líneas y 4 ramas), y 3 ramas que el compilador genera para cerrar los recursos del `try` anidado de `buscarHorario`.
+- **`RutasConfiguracion`:** la rama «cuerpo que no se puede leer» del `POST` del alta y del `PUT` del tipo; los casos RT la prueban solo en `PUT /parametros/horario` (RT-04 y RT-11).
+- **`VentanaConfigurarParametros`:** los diálogos (`mostrarExito`, `mostrarError` y `mostrarDialogo`, 9 líneas), la rama imposible `texto == null` de la lectura de las horas, y la rama «No» de la columna «Disponible», porque VP-EU-01 solo muestra tipos disponibles.
+- **`ClienteConfiguracionHttp`:** el constructor de un parámetro (2 líneas), que crea un `HttpClient` real; HU prueba el que recibe el `HttpClient`.
+- **`ResultadoParametros`:** la rama de la lista null del constructor compacto (records excluidos).
+
+Módulo completo, con todos los tests del proyecto: servidor, 81,2 % de LINE y 75,5 % de BRANCH; cliente, 85,8 % y 86,1 %. `mvn verify` en la copia termina con «All coverage checks have been met»: las reglas del `pom.xml` se cumplen.

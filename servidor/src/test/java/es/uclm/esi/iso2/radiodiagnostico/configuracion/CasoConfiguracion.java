@@ -50,8 +50,7 @@ final class CasoConfiguracion {
             Map.entry("admiteSeguimiento", "El campo admiteSeguimiento es obligatorio"),
             Map.entry("disponible", "El campo disponible es obligatorio"),
             Map.entry("duplicado", "Ya existe"),
-            Map.entry("ultimo", "al menos un tipo de prueba disponible"),
-            Map.entry("barra", "/"));
+            Map.entry("ultimo", "al menos un tipo de prueba disponible"));
 
     private final Map<Character, Integer> codigos = new HashMap<>();
     final Repositorio repositorio = new Repositorio();

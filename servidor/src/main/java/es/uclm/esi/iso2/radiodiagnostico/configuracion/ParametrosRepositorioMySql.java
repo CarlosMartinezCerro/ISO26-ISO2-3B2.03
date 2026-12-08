@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.configuracion;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,6 +31,9 @@ public class ParametrosRepositorioMySql implements ParametrosRepositorio {
             """;
     private static final String BUSCAR_TIPOS = """
             SELECT nombre, admite_seguimiento, disponible FROM tipo_prueba ORDER BY orden
+            """;
+    private static final String CONTAR_TIPOS = """
+            SELECT COUNT(*) FROM tipo_prueba
             """;
     private static final String GUARDAR_TIPO = """
             INSERT INTO tipo_prueba (nombre, admite_seguimiento, disponible) VALUES (?, ?, ?)
@@ -89,7 +93,10 @@ public class ParametrosRepositorioMySql implements ParametrosRepositorio {
         }
     }
 
-    /** Si la tabla está vacía (no se ejecutaron los INSERT de schema.sql), se devuelve el catálogo por defecto. */
+    /**
+     * Si la tabla está vacía (no se ejecutaron los INSERT de schema.sql), se devuelve el catálogo por defecto;
+     * al guardar el primer tipo se guardan también los por defecto (PX-2).
+     */
     @Override
     public List<TipoPrueba> buscarTiposPrueba() {
         List<TipoPrueba> tipos = new ArrayList<>();
@@ -109,14 +116,34 @@ public class ParametrosRepositorioMySql implements ParametrosRepositorio {
     @Override
     public void guardarTipoPrueba(TipoPrueba tipo) {
         Objects.requireNonNull(tipo, "El tipo de prueba es obligatorio");
-        try (var connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(GUARDAR_TIPO)) {
+        try (var connection = dataSource.getConnection()) {
+            // PX-2: con la tabla vacía, el catálogo que se ve es el por defecto (buscarTiposPrueba). Se guarda
+            // antes, en su orden, para que no desaparezca al guardar el primer tipo. Si el tipo es uno de ellos,
+            // el ON DUPLICATE KEY UPDATE lo actualiza en su sitio.
+            if (catalogoVacio(connection)) {
+                for (TipoPrueba porDefecto : TipoPrueba.POR_DEFECTO) {
+                    guardar(connection, porDefecto);
+                }
+            }
+            guardar(connection, tipo);
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo guardar el tipo de prueba.", e);
+        }
+    }
+
+    private static boolean catalogoVacio(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(CONTAR_TIPOS);
+             ResultSet fila = statement.executeQuery()) {
+            return fila.next() && fila.getInt(1) == 0;
+        }
+    }
+
+    private static void guardar(Connection connection, TipoPrueba tipo) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(GUARDAR_TIPO)) {
             statement.setString(1, tipo.nombre());
             statement.setBoolean(2, tipo.admiteSeguimiento());
             statement.setBoolean(3, tipo.disponible());
             statement.executeUpdate();
-        } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo guardar el tipo de prueba.", e);
         }
     }
 

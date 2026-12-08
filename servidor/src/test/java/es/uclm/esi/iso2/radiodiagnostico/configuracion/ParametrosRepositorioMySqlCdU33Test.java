@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.mockito.InOrder;
 
 /**
  * CdU33, unidad QR. Diseño: docs/testing/CdU33-diseno-pruebas.md (apartados 4.4 y 6.4).
@@ -180,6 +182,39 @@ class ParametrosRepositorioMySqlCdU33Test {
     @DisplayName("QR-EU-14: el DataSource es obligatorio")
     void dataSourceObligatorio() {
         assertThrows(NullPointerException.class, () -> new ParametrosRepositorioMySql(null));
+    }
+
+    @Test
+    @DisplayName("QR-EU-15 = QR-DC-03 (true) · PX-2: con la tabla vacía, se guardan antes los tipos por defecto")
+    void primerTipoConTablaVacia() throws Exception {
+        when(filas.next()).thenReturn(true);
+        when(filas.getInt(1)).thenReturn(0);
+
+        repositorio.guardarTipoPrueba(DENSITOMETRIA);
+
+        verify(connection).prepareStatement(contains("SELECT COUNT(*) FROM tipo_prueba"));
+        InOrder orden = inOrder(statement);
+        for (TipoPrueba tipo : TipoPrueba.POR_DEFECTO) {
+            orden.verify(statement).setString(1, tipo.nombre());
+            orden.verify(statement).setBoolean(2, tipo.admiteSeguimiento());
+            orden.verify(statement).setBoolean(3, tipo.disponible());
+            orden.verify(statement).executeUpdate();
+        }
+        orden.verify(statement).setString(1, "Densitometría");
+        orden.verify(statement).executeUpdate();
+        verify(statement, times(6)).executeUpdate();
+    }
+
+    @Test
+    @DisplayName("QR-DC-03 (false): con la tabla ya rellena, solo se guarda el tipo")
+    void tablaConTipos() throws Exception {
+        when(filas.next()).thenReturn(true);
+        when(filas.getInt(1)).thenReturn(5);
+
+        repositorio.guardarTipoPrueba(DENSITOMETRIA);
+
+        verify(statement, times(1)).executeUpdate();
+        verify(statement).setString(1, "Densitometría");
     }
 
     private static void sinDetalles(String mensaje, Executable llamada) {

@@ -1,7 +1,9 @@
 package es.uclm.esi.iso2.radiodiagnostico.configuracion;
 
+import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * Tipo de prueba del catálogo (CdU33, D-026). Es el catálogo único que leen la solicitud de pruebas
@@ -23,9 +25,19 @@ public record TipoPrueba(String nombre, boolean admiteSeguimiento, boolean dispo
             new TipoPrueba("TAC", true, true),
             new TipoPrueba("Resonancia magnética", true, true));
 
-    /** Dos nombres son el mismo tipo si coinciden sin los espacios de los extremos y sin distinguir mayúsculas. */
+    /** Marcas diacríticas que quedan sueltas tras la descomposición NFD (tildes, diéresis...). */
+    private static final Pattern DIACRITICOS = Pattern.compile("\\p{M}+");
+
+    /**
+     * Dos nombres son el mismo tipo si coinciden sin los espacios de los extremos, sin distinguir mayúsculas
+     * y sin distinguir tildes (CdU33, PX-1): «Ecografia» es «Ecografía», como en la clave de MySQL.
+     */
     public static String normalizar(String nombre) {
-        return nombre == null ? null : nombre.trim().toLowerCase(Locale.ROOT);
+        if (nombre == null) {
+            return null;
+        }
+        String sinTildes = DIACRITICOS.matcher(Normalizer.normalize(nombre.trim(), Normalizer.Form.NFD)).replaceAll("");
+        return sinTildes.toLowerCase(Locale.ROOT);
     }
 
     public boolean seLlama(String otroNombre) {

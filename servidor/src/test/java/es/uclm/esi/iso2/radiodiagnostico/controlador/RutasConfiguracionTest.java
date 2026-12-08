@@ -196,27 +196,16 @@ class RutasConfiguracionTest {
     }
 
     @Test
-    @DisplayName("RT-14 · Posible fallo PX-3: el alta rechaza «A/B»")
-    void posibleFalloPx3() throws Exception {
+    @DisplayName("RT-14: alta de «A/B» y PUT con «%2F» en la URL (PX-3 descartado)")
+    void barraEnElNombre() throws Exception {
         arrancar(false);
 
         comprobar(enviar("POST", "/parametros/tipos-prueba", "{\"nombre\":\"A/B\",\"admiteSeguimiento\":true}"),
-                400, false);
-        assertEquals(TipoPrueba.POR_DEFECTO, parametros.buscarTiposPrueba());
-    }
+                200, true);
+        // Jetty acepta la barra codificada y Javalin la descodifica en el parámetro: el tipo se puede modificar.
+        comprobar(enviar("PUT", "/parametros/tipos-prueba/A%2FB", "{\"disponible\":false,\"admiteSeguimiento\":true}"),
+                200, true);
 
-    @Test
-    @DisplayName("RT-14 (PX-3): cómo trata el servidor web «%2F» en la URL")
-    void barraCodificadaEnLaUrl() throws Exception {
-        arrancar(false);
-        parametros.guardarTipoPrueba(new TipoPrueba("A/B", true, true));
-
-        HttpResponse<String> respuesta = enviar("PUT", "/parametros/tipos-prueba/A%2FB",
-                "{\"disponible\":false,\"admiteSeguimiento\":true}");
-
-        // Comportamiento observado en la fase 3 (anexo C): Jetty acepta la barra codificada y Javalin la
-        // descodifica en el parámetro, así que un tipo con «/» sí se puede modificar.
-        assertEquals(200, respuesta.statusCode(), respuesta.body());
         assertTrue(parametros.buscarTiposPrueba().contains(new TipoPrueba("A/B", true, false)));
     }
 
