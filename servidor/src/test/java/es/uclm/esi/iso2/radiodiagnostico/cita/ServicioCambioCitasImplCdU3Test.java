@@ -282,6 +282,11 @@ class ServicioCambioCitasImplCdU3Test {
         @Override public List<Cita> buscarEntreFechas(LocalDate desde, LocalDate hasta) {
             throw new UnsupportedOperationException();
         }
+        @Override public int contar() { throw new UnsupportedOperationException(); }
+        @Override
+        public java.util.Map<EstadoCita, Integer> contarPorEstado() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private static final class FakeSolicitudRepositorio implements SolicitudCambioCitaRepositorio {

@@ -152,6 +152,10 @@ class ServicioGestionSolicitudesImplCdU15Test {
                         public void guardar(SolicitudSeguimiento solicitud) {
                             throw new IllegalStateException("fallo de persistencia");
                         }
+                        public int contar() { throw new UnsupportedOperationException(); }
+                        public java.util.Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+                            throw new UnsupportedOperationException();
+                        }
                     };
             ServicioGestionSolicitudesImpl servicioConFallo = new ServicioGestionSolicitudesImpl(
                     diagnosticas, fallo, new RegistroMedicosSimulado(Set.of(MEDICO)));

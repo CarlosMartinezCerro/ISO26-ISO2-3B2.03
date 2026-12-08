@@ -77,5 +77,16 @@ class ControladorEncuestasCdU9Test {
                 default -> throw new IllegalArgumentException("no previsto");
             };
         }
+
+        @Override
+        public java.util.List<es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedico>
+                getPuntuacionesMedicos() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedia getPuntuacionMedia() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

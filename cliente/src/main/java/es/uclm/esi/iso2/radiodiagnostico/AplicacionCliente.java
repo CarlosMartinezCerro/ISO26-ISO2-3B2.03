@@ -65,7 +65,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInforme
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorResponderEncuesta;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorResponderEncuestaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaEstadisticas;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.ClienteEncuestasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ClienteEstadisticasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaResponderEncuesta;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ClienteNotificacionInformeHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaNotificarInforme;
@@ -114,6 +117,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import java.util.concurrent.ForkJoinPool;
@@ -193,12 +197,19 @@ public class AplicacionCliente extends Application {
                 botonMenu("CU29 · Gestionar lista de espera",
                         () -> abrirGestionarListaEspera(url)),
                 botonMenu("CdU30 · Gestionar prioridades",
-                        () -> abrirGestionarPrioridades(url)));
+                        () -> abrirGestionarPrioridades(url)),
+                botonMenu("CU36 · Generar estadísticas",
+                        () -> abrirEstadisticas(url)));
 
         menu.setPadding(new Insets(16));
 
+        ScrollPane desplazamiento = new ScrollPane(menu);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        desplazamiento.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
         ventana.setTitle(TITULO);
-        ventana.setScene(new Scene(menu));
+        ventana.setScene(new Scene(desplazamiento, 420, 600));
         ventana.show();
     }
 
@@ -566,6 +577,14 @@ public class AplicacionCliente extends Application {
         vista.alPulsarEnviar(controlador::enviar);
 
         abrir(VentanaResponderEncuesta.TITULO, vista);
+    }
+
+    private static void abrirEstadisticas(String url) {
+        VentanaEstadisticas vista = new VentanaEstadisticas();
+        ControladorEstadisticasImpl controlador = new ControladorEstadisticasImpl(
+                vista, new ClienteEstadisticasHttp(url));
+        vista.alPulsarGenerar(controlador::cargarEstadisticas);
+        abrir(VentanaEstadisticas.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {

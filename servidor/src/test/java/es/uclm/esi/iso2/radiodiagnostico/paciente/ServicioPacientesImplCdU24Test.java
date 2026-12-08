@@ -167,5 +167,10 @@ class ServicioPacientesImplCdU24Test {
                 default -> throw new IllegalArgumentException(modo);
             };
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

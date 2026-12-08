@@ -117,6 +117,16 @@ final class CasoSeguimiento {
         public List<SolicitudSeguimiento> buscarPorMedico(String dniMedico) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     /** C1 existe y admite; C2 no existe; C3 no admite seguimiento; C4 falla. */

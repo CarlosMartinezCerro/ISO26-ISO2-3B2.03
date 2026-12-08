@@ -43,11 +43,15 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEstadisticas;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.ServicioEncuestasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.ServicioEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ServicioEstadisticasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
@@ -186,6 +190,10 @@ public final class Servidor {
         ProveedorIdentidadAuditoria identidadAuditoria = contexto -> java.util.Optional.empty();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
         ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes);
+        ServicioPacientes servicioPacientes = new ServicioPacientesImpl(pacientes);
+        ServicioCitas servicioCitas = servicioCitas(solicitudes, citas);
+        ServicioEncuestas servicioEncuestas = new ServicioEncuestasImpl(
+                citas, solicitudes, repositorioEncuestas());
         SolicitudCambioCitaRepositorio cambios = repositorioCambios();
         // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
         ImagenRepositorio imagenes = repositorioImagenes();
@@ -200,7 +208,7 @@ public final class Servidor {
                 pacientes, repositorioNotificaciones(), new PasarelaNotificacionesSimulada());
         crear(
                 new RutasPacientes(new ControladorPacientes(
-                        new ServicioPacientesImpl(pacientes))),
+                        servicioPacientes)),
                 // CdU8: el paciente comunica incidencias; se comprueban los mismos pacientes (CdU22)
                 // y las mismas citas (CdU25) que usa el resto de casos de uso.
                 new RutasIncidencias(new ControladorIncidencias(new ServicioIncidenciasImpl(
@@ -228,7 +236,7 @@ public final class Servidor {
                         new ServicioGestionSolicitudesImpl(solicitudes, repositorioSeguimientos,
                                 new RegistroMedicosSimulado()))),
 
-                new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
+                new RutasCitas(new ControladorCitas(servicioCitas)),
 
                 new RutasCambioCitas(new ControladorCambioCitas(
                         new ServicioCambioCitasImpl(
@@ -279,9 +287,13 @@ public final class Servidor {
 
                 // CdU9: el paciente responde la encuesta de una de sus citas realizadas (mismas citas que el CdU20).
                 new RutasEncuestas(new ControladorEncuestas(
-                        new ServicioEncuestasImpl(citas, repositorioEncuestas()))),
+                        servicioEncuestas)),
 
-                new RutasAuditoria(new ControladorAuditoria(auditoria), auditoria, identidadAuditoria)
+                new RutasAuditoria(new ControladorAuditoria(auditoria), auditoria, identidadAuditoria),
+                        
+                new RutasEstadisticas(new ControladorEstadisticas(
+                        new ServicioEstadisticasImpl(servicioPacientes, servicioSolicitudes, seguimientos,
+                                servicioCitas, servicioEncuestas)))
         ).start(puerto());
     }
 

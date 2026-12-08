@@ -23,4 +23,6 @@ public interface PacienteRepositorio {
      * @throws IllegalStateException si falla la persistencia
      */
     boolean eliminar(String dni);
+
+    int contar();
 }

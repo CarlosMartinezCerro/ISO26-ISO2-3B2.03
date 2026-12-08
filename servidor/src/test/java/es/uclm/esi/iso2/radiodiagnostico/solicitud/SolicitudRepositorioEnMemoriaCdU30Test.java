@@ -108,5 +108,15 @@ class SolicitudRepositorioEnMemoriaCdU30Test {
         public void guardar(SolicitudPrueba solicitud) {
             solicitudes.put(solicitud.id(), solicitud);
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+            throw new UnsupportedOperationException();
+        }
     }
 }
