@@ -1,0 +1,12 @@
+# CdU33, unidad CA: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU33-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU33-CA.pict.txt
+# Comprobar:  pict CdU33-CA.pict.txt /e:CdU33-CA.semilla.txt
+#             La semilla son los 25 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+datosVista: V1, V2, V3, V4, V5
+respuestaCambio: R1, R2, R3, R4, R5
+respuestaRecarga: Q1, Q2, Q3
