@@ -113,7 +113,15 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioModificacionPacientesI
 import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
-import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.CatalogoTiposPruebaConfigurable;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ServicioConfiguracion;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ServicioConfiguracionImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfiguracion;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfiguracion;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioConsultaSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimiento;
@@ -159,16 +167,19 @@ public final class Servidor {
     public static void main(String[] args) {
         // Un único repositorio de pacientes: los que se dan de alta (CdU22) son los que se notifican (CdU5).
         PacienteRepositorio pacientes = repositorioPacientes();
+        // CdU33 (D-026): una sola configuración, la que leen el CdU12, el CdU13, el CdU26 y el CdU28.
+        ServicioConfiguracion configuracion = new ServicioConfiguracionImpl(repositorioParametros());
         // CdU14: el médico consulta las mismas solicitudes de seguimiento que crea el CdU13.
         SolicitudSeguimientoRepositorio repositorioSeguimientos =
         new SolicitudSeguimientoRepositorioEnMemoria();
-        ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos(repositorioSeguimientos);
+        ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos(repositorioSeguimientos, configuracion);
 
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
-        ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes);
+        ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
+                java.time.Clock.systemDefaultZone(), configuracion);
         SolicitudCambioCitaRepositorio cambios = repositorioCambios();
         // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
         ImagenRepositorio imagenes = repositorioImagenes();
@@ -222,7 +233,7 @@ public final class Servidor {
 
                 new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
                         new ServicioReprogramacionCitasImpl(citas, java.time.Clock.systemDefaultZone(),
-                                new ServicioNotificacionCitaImpl(notificaciones)))),
+                                new ServicioNotificacionCitaImpl(notificaciones), configuracion))),
                 // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
                 new RutasCancelacionCitas(new ControladorCancelacionCitas(cancelacion)),
                 // CdU4: el paciente cancela una de sus citas.
@@ -238,10 +249,14 @@ public final class Servidor {
                 // CdU28: agendas de los médicos sobre las mismas citas, para ver y proteger las ya asignadas.
                 new RutasAgendaMedico(new ControladorAgendaMedico(
                         new ServicioAgendaMedicoImpl(new AgendaMedicoRepositorioEnMemoria(), citas,
-                                new RegistroMedicosSimulado()))),
+                                new RegistroMedicosSimulado(), java.time.Clock.systemDefaultZone(), configuracion))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
-                        new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado()))),
+                        new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
+                                java.time.Clock.systemDefaultZone(), configuracion))),
+
+                // CdU33: parámetros del sistema (D-026).
+                new RutasConfiguracion(new ControladorConfiguracion(configuracion)),
 
                 new RutasListaEspera(new ControladorListaEspera(
                         new ServicioListaEsperaImpl(servicioSolicitudes, seguimientos))),
@@ -271,10 +286,11 @@ public final class Servidor {
      * uso creara la suya, las solicitudes registradas no aparecerían en la consulta.
      */
     private static ServicioSolicitudSeguimiento servicioSeguimientos(
-                SolicitudSeguimientoRepositorio repositorio) {
+                SolicitudSeguimientoRepositorio repositorio, ParametrosSistema parametros) {
         return new ServicioSolicitudSeguimientoImpl(
                 repositorio,
-                new CatalogoTiposPruebaSimulado(),
+                // CdU33: el catálogo configurado sustituye al simulado (D-026).
+                new CatalogoTiposPruebaConfigurable(parametros),
                 new RegistroMedicosSimulado());
         }
 
@@ -444,6 +460,19 @@ public final class Servidor {
         }
 
         return new EncuestaRepositorioMySql();
+    }
+
+    /** CdU33: los parámetros van a MySQL (D-010) si está configurado. */
+    private static ParametrosRepositorio repositorioParametros() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: los parámetros se guardarán en memoria.");
+            return new ParametrosRepositorioEnMemoria();
+        }
+
+        return new ParametrosRepositorioMySql();
     }
 
     private static int puerto() {

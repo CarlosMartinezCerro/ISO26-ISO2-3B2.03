@@ -6,6 +6,10 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHtt
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteListaEsperaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteGestionPrioridadesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ClienteConfiguracionHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarParametros;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarParametrosImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfigurarParametros;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridades;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridadesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarPrioridades;
@@ -193,7 +197,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CU29 · Gestionar lista de espera",
                         () -> abrirGestionarListaEspera(url)),
                 botonMenu("CdU30 · Gestionar prioridades",
-                        () -> abrirGestionarPrioridades(url)));
+                        () -> abrirGestionarPrioridades(url)),
+                botonMenu("CdU33 · Configurar parámetros",
+                        () -> abrirConfigurarParametros(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -288,6 +294,18 @@ public class AplicacionCliente extends Application {
         vista.alPulsarRecargar(controlador::cargarSolicitudes);
         abrir(VentanaAsignarCita.TITULO, vista);
         controlador.cargarSolicitudes();
+    }
+
+    private static void abrirConfigurarParametros(String url) {
+        VentanaConfigurarParametros vista = new VentanaConfigurarParametros();
+        ControladorConfigurarParametros controlador =
+                new ControladorConfigurarParametrosImpl(vista, new ClienteConfiguracionHttp(url));
+        vista.alPulsarGuardarHorario(controlador::cambiarHorario);
+        vista.alPulsarRestablecer(controlador::restablecerHorario);
+        vista.alPulsarGuardarTipo(controlador::modificarTipoPrueba);
+        vista.alPulsarAlta(controlador::darDeAltaTipoPrueba);
+        controlador.cargar();
+        abrir(VentanaConfigurarParametros.TITULO, vista);
     }
 
     private static void abrirGestionarPrioridades(String url) {

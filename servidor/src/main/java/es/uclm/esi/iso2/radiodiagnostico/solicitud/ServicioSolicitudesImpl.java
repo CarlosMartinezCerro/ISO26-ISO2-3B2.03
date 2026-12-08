@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicos;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
 
@@ -13,6 +14,7 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
     private final SolicitudRepositorio solicitudes;
     private final RegistroMedicos medicos;
     private final Clock reloj;
+    private final ParametrosSistema parametros;
 
     public ServicioSolicitudesImpl(SolicitudRepositorio solicitudes) {
         this(solicitudes, new RegistroMedicosSimulado());
@@ -24,15 +26,25 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
 
     /** CdU30: el reloj fija la fecha de la solicitud, que se usa para ordenar por antigüedad. */
     public ServicioSolicitudesImpl(SolicitudRepositorio solicitudes, RegistroMedicos medicos, Clock reloj) {
+        this(solicitudes, medicos, reloj, ParametrosSistema.POR_DEFECTO);
+    }
+
+    /**
+     * CdU33 (D-026): los tipos de prueba se leen del catálogo configurado. Sin él se usa el catálogo por
+     * defecto, que tiene los mismos tipos y en el mismo orden que {@link CatalogoPruebas}.
+     */
+    public ServicioSolicitudesImpl(SolicitudRepositorio solicitudes, RegistroMedicos medicos, Clock reloj,
+                                   ParametrosSistema parametros) {
         this.solicitudes = Objects.requireNonNull(solicitudes,
                 "El repositorio de solicitudes es obligatorio");
         this.medicos = Objects.requireNonNull(medicos, "El registro de médicos es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
+        this.parametros = Objects.requireNonNull(parametros, "Los parámetros son obligatorios");
     }
 
     @Override
     public List<String> listarPruebasDisponibles() {
-        return CatalogoPruebas.disponibles();
+        return parametros.tiposDisponibles();
     }
 
     @Override
@@ -54,7 +66,8 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
             throw new DatosSolicitudInvalidosException("El tipo de prueba es obligatorio.");
         }
         String tipoPrueba = datos.tipoPrueba().trim();
-        if (!CatalogoPruebas.estaDisponible(tipoPrueba)) {
+        // Mismo criterio que CatalogoPruebas: el nombre tal cual, sin los espacios de los extremos.
+        if (!parametros.tiposDisponibles().contains(tipoPrueba)) {
             throw new DatosSolicitudInvalidosException("La prueba seleccionada no está disponible.");
         }
         if (datos.prioridad() == null) {

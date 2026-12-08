@@ -124,3 +124,28 @@ CREATE TABLE IF NOT EXISTS encuesta (
     CONSTRAINT chk_encuesta_valoraciones CHECK (atencion BETWEEN 1 AND 5 AND puntualidad BETWEEN 1 AND 5
         AND instalaciones BETWEEN 1 AND 5 AND informacion BETWEEN 1 AND 5)
 );
+
+-- CdU33 Configurar parámetros (D-026): horario de citación. Como mucho una fila (id = 1); si no hay
+-- ninguna, se usa el horario por defecto (08:00-20:00, citas de 30 minutos).
+CREATE TABLE IF NOT EXISTS parametro_horario (
+    id TINYINT NOT NULL PRIMARY KEY,
+    hora_apertura TIME NOT NULL,
+    hora_cierre TIME NOT NULL,
+    duracion_minutos INT NOT NULL
+);
+
+-- CdU33: catálogo único de tipos de prueba, que leen el CdU12 y el CdU13. Los tipos no se borran,
+-- se desactivan. "orden" conserva el orden de alta.
+CREATE TABLE IF NOT EXISTS tipo_prueba (
+    nombre VARCHAR(100) NOT NULL PRIMARY KEY,
+    admite_seguimiento BOOLEAN NOT NULL,
+    disponible BOOLEAN NOT NULL,
+    orden INT NOT NULL AUTO_INCREMENT UNIQUE
+);
+
+INSERT IGNORE INTO tipo_prueba (nombre, admite_seguimiento, disponible) VALUES
+    ('Radiografía', FALSE, TRUE),
+    ('Ecografía', TRUE, TRUE),
+    ('Mamografía', TRUE, TRUE),
+    ('TAC', TRUE, TRUE),
+    ('Resonancia magnética', TRUE, TRUE);
