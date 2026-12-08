@@ -107,9 +107,9 @@ public class VentanaEstadisticas extends VBox implements VistaEstadisticas {
         if (prioridades == null) {
             return "No disponible";
         }
-        return "URGENTE: " + valor(prioridades.get("URGENTE"))
-                + ", PREFERENTE: " + valor(prioridades.get("PREFERENTE"))
-                + ", ORDINARIO: " + valor(prioridades.get("ORDINARIO"));
+        return "URGENTE: " + valor(prioridades.getOrDefault("URGENTE", 0))
+                + ", PREFERENTE: " + valor(prioridades.getOrDefault("PREFERENTE", 0))
+                + ", ORDINARIO: " + valor(prioridades.getOrDefault("ORDINARIO", 0));
     }
 
     private static String puntuacionMedia(PuntuacionMedia puntuacion) {

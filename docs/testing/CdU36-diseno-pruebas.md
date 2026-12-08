@@ -442,11 +442,11 @@ Los siguientes casos son conjeturas para comprobar el comportamiento implementad
 | PF-11 | Doble de `ServicioEstadisticas` devuelve `Estadisticas` null al controlador servidor | NPE atrapada y resultado de error | CS-EU-06 |
 | PF-12 | Una ruta recibe respuesta null del controlador | el código intenta acceder a `correcto()`; se espera fallo de serialización/ejecución, no contrato HTTP definido | RC-PF-01 |
 
-### Hallazgos de Fase 2
+### Hallazgos de Fase 2 y resolución en Fase 3
 
-| Código | Casos | Evidencia | Propuesta pendiente |
+| Código | Casos | Evidencia y resolución |
 |---|---|---|---|
-| ⚠ PX-1 | VE-EU-07a/b | Con mapa de prioridades vacío o parcial, la ventana muestra `"No disponible"` para claves ausentes; el oráculo del diseño espera `0`. | Confirmar si los valores ausentes deben mostrarse como cero; si se confirma, corregir la presentación en Fase 3. |
+| PX-1 | VE-EU-07a/b | En Fase 2, con mapa de prioridades vacío o parcial, la ventana mostraba `"No disponible"` para claves ausentes. En Fase 3, se corrigió para presentar `0`, conforme al oráculo; el mapa null continúa presentándose como `"No disponible"`. |
 
 ### Dudas a resolver antes de convertir estos oráculos en tests
 

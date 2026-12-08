@@ -155,7 +155,7 @@ class VentanaEstadisticasCdU36Test {
         @ParameterizedTest(name = "{0}")
         @CsvFileSource(resources = "/cdu36/ventana-prioridades.csv",
                 delimiter = '|', numLinesToSkip = 1)
-        @DisplayName("⚠ PX-1 · VE-EU-07: prioridades ausentes se muestran como cero")
+        @DisplayName("VE-EU-07a/b: prioridades ausentes se muestran como cero")
         void prioridadesAusentesMuestranCero(String id, String tokenMapa, String esperado) throws Exception {
             Map<String, Integer> prioridades = "VACIO".equals(tokenMapa)
                     ? Map.of() : Map.of("URGENTE", 2);
