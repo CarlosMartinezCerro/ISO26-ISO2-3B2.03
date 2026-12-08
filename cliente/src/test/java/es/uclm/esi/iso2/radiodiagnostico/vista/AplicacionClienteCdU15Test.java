@@ -7,7 +7,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import javafx.application.Platform;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -30,7 +32,10 @@ class AplicacionClienteCdU15Test {
         try {
             enHiloFx(() -> {
                 new AplicacionCliente().start(principal);
-                VBox menu = (VBox) principal.getScene().getRoot();
+                Parent raiz = principal.getScene().getRoot();
+                VBox menu = raiz instanceof ScrollPane sp && sp.getContent() instanceof VBox v
+                        ? v
+                        : (VBox) raiz;
                 Button opcion = menu.getChildren().stream()
                         .filter(Button.class::isInstance)
                         .map(Button.class::cast)

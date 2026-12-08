@@ -1,5 +1,9 @@
 package es.uclm.esi.iso2.radiodiagnostico.encuesta;
 
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedia;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedico;
+import java.util.List;
+
 /** CdU9 · Responder encuesta de satisfacción (RF-05). */
 public interface ServicioEncuestas {
 
@@ -18,4 +22,8 @@ public interface ServicioEncuestas {
      * @throws IllegalStateException si falla la base de datos
      */
     Encuesta responder(String idCita, DatosEncuesta datos);
+
+    List<PuntuacionMedico> getPuntuacionesMedicos();
+
+    PuntuacionMedia getPuntuacionMedia();
 }

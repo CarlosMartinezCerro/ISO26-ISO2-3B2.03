@@ -7,7 +7,9 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.sql.DataSource;
@@ -43,6 +45,10 @@ public class SolicitudRepositorioMySql implements SolicitudRepositorio {
     /** CdU30 (PX-1): una sola sentencia, así la comprobación y el cambio no se pueden separar. */
     private static final String CAMBIAR_PRIORIDAD_PENDIENTE = """
             UPDATE solicitud SET prioridad = ? WHERE id = ? AND estado = 'PENDIENTE' AND prioridad = ?
+            """;
+    private static final String CONTAR_SOLICITUDES = "SELECT COUNT(*) FROM solicitud";
+    private static final String CONTAR_POR_PRIORIDAD = """
+            SELECT prioridad, COUNT(*) AS cantidad FROM solicitud GROUP BY prioridad
             """;
 
     private final DataSource dataSource;
@@ -144,6 +150,37 @@ public class SolicitudRepositorioMySql implements SolicitudRepositorio {
             return statement.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo cambiar la prioridad de la solicitud.", e);
+        }
+    }
+
+    @Override
+    public int contar() {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CONTAR_SOLICITUDES);
+             ResultSet resultado = statement.executeQuery()) {
+            resultado.next();
+            return resultado.getInt(1);
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron contar las solicitudes.", e);
+        }
+    }
+
+    @Override
+    public Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+        Map<PrioridadSolicitud, Integer> resultado = new EnumMap<>(PrioridadSolicitud.class);
+        for (PrioridadSolicitud prioridad : PrioridadSolicitud.values()) {
+            resultado.put(prioridad, 0);
+        }
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CONTAR_POR_PRIORIDAD);
+             ResultSet filas = statement.executeQuery()) {
+            while (filas.next()) {
+                resultado.put(PrioridadSolicitud.valueOf(filas.getString("prioridad")),
+                        filas.getInt("cantidad"));
+            }
+            return resultado;
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron contar las solicitudes por prioridad.", e);
         }
     }
 

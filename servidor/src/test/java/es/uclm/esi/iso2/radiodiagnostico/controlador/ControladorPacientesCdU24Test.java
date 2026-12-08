@@ -98,5 +98,10 @@ class ControladorPacientesCdU24Test {
                 default -> throw new IllegalArgumentException(respuesta);
             };
         }
+
+        @Override
+        public int getNumPacientes() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

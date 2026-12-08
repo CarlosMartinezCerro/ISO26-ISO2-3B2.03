@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Map;
 
 public class ServicioSolicitudSeguimientoImpl implements ServicioSolicitudSeguimiento {
 
@@ -96,6 +97,16 @@ public class ServicioSolicitudSeguimientoImpl implements ServicioSolicitudSeguim
         SolicitudSeguimiento actualizada = solicitud.conPrioridad(nuevaPrioridad);
         solicitudes.guardar(actualizada);
         return actualizada;
+    }
+
+    @Override
+    public int getNumSolicitudes() {
+        return solicitudes.contar();
+    }
+
+    @Override
+    public Map<PrioridadSolicitud, Integer> getPrioridadSolicitudes() {
+        return solicitudes.contarPorPrioridad();
     }
 
     private List<RepeticionSeguimiento> generarRepeticiones(String id,

@@ -37,14 +37,27 @@ class RutasEncuestasCdU9Test {
 
     @BeforeEach
     void arrancar() {
-        ServicioEncuestas servicio = (idCita, datos) -> {
-            citaRecibida = idCita;
-            datosRecibidos = datos;
-            if (datos.atencion() == null || datos.atencion() < 1 || datos.atencion() > 5) {
-                throw new DatosEncuestaInvalidosException("La valoración de atención recibida debe estar entre 1 y 5.");
+        ServicioEncuestas servicio = new ServicioEncuestas() {
+            @Override
+            public Encuesta responder(String idCita, DatosEncuesta datos) {
+                citaRecibida = idCita;
+                datosRecibidos = datos;
+                if (datos.atencion() == null || datos.atencion() < 1 || datos.atencion() > 5) {
+                    throw new DatosEncuestaInvalidosException(
+                            "La valoración de atención recibida debe estar entre 1 y 5.");
+                }
+                return new Encuesta("ENC-001", idCita, "12345678Z", datos.atencion(), 5, 5, 5, datos.comentario(),
+                        LocalDateTime.of(2026, 12, 6, 10, 0));
             }
-            return new Encuesta("ENC-001", idCita, "12345678Z", datos.atencion(), 5, 5, 5, datos.comentario(),
-                    LocalDateTime.of(2026, 12, 6, 10, 0));
+            @Override
+            public java.util.List<es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedico>
+                    getPuntuacionesMedicos() {
+                throw new UnsupportedOperationException();
+            }
+            @Override
+            public es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedia getPuntuacionMedia() {
+                throw new UnsupportedOperationException();
+            }
         };
         app = Servidor.crear(new RutasEncuestas(new ControladorEncuestas(servicio))).start(0);
     }

@@ -5,9 +5,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorioNoDisponible;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.ProveedorIdentidadAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.ServicioAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.auditoria.ServicioAuditoriaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioAgendaMedicoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAgendaMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAgendaMedico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
@@ -35,11 +43,15 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelacionCitas
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioRealizacionPruebaImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEstadisticas;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.EncuestaRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.ServicioEncuestasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.encuesta.ServicioEncuestas;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ServicioEstadisticasImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCambioCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfirmacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRealizacionPrueba;
@@ -111,6 +123,8 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.PacienteRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioModificacionPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRoles;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.configuracion.CatalogoTiposPruebaConfigurable;
@@ -177,9 +191,20 @@ public final class Servidor {
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
+        RolRepositorio repositorioRoles = new RolRepositorioEnMemoria();
+        ServicioRoles roles = new ServicioRolesImpl(repositorioRoles);
+        AuditoriaRepositorio auditoriaRepositorio = repositorioAuditoria();
+        ServicioAuditoria auditoria = new ServicioAuditoriaImpl(auditoriaRepositorio, roles);
+        // CdU38 conectará aquí la identidad autenticada. Hasta entonces se registra como desconocida
+        // y la consulta de auditoría permanece cerrada.
+        ProveedorIdentidadAuditoria identidadAuditoria = contexto -> java.util.Optional.empty();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
         ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
                 java.time.Clock.systemDefaultZone(), configuracion);
+        ServicioPacientes servicioPacientes = new ServicioPacientesImpl(pacientes);
+        ServicioCitas servicioCitas = servicioCitas(solicitudes, citas);
+        ServicioEncuestas servicioEncuestas = new ServicioEncuestasImpl(
+                citas, solicitudes, repositorioEncuestas());
         SolicitudCambioCitaRepositorio cambios = repositorioCambios();
         // Las mismas imágenes para el CdU17/CdU19 y para el historial del CdU10.
         ImagenRepositorio imagenes = repositorioImagenes();
@@ -194,7 +219,7 @@ public final class Servidor {
                 pacientes, repositorioNotificaciones(), new PasarelaNotificacionesSimulada());
         crear(
                 new RutasPacientes(new ControladorPacientes(
-                        new ServicioPacientesImpl(pacientes))),
+                        servicioPacientes)),
                 // CdU8: el paciente comunica incidencias; se comprueban los mismos pacientes (CdU22)
                 // y las mismas citas (CdU25) que usa el resto de casos de uso.
                 new RutasIncidencias(new ControladorIncidencias(new ServicioIncidenciasImpl(
@@ -204,7 +229,7 @@ public final class Servidor {
                         new ServicioModificacionPacientesImpl(pacientes))),
                 // CdU34: configurar roles y permisos.
                 new RutasRoles(new ControladorRoles(
-                        new ServicioRolesImpl(new RolRepositorioEnMemoria()))),
+                        roles)),
 
                 new RutasImagenes(new ControladorImagenes(
                         new ServicioImagenesImpl(
@@ -222,7 +247,7 @@ public final class Servidor {
                         new ServicioGestionSolicitudesImpl(solicitudes, repositorioSeguimientos,
                                 new RegistroMedicosSimulado()))),
 
-                new RutasCitas(new ControladorCitas(servicioCitas(solicitudes, citas))),
+                new RutasCitas(new ControladorCitas(servicioCitas)),
 
                 new RutasCambioCitas(new ControladorCambioCitas(
                         new ServicioCambioCitasImpl(
@@ -277,7 +302,13 @@ public final class Servidor {
 
                 // CdU9: el paciente responde la encuesta de una de sus citas realizadas (mismas citas que el CdU20).
                 new RutasEncuestas(new ControladorEncuestas(
-                        new ServicioEncuestasImpl(citas, repositorioEncuestas())))
+                        servicioEncuestas)),
+
+                new RutasAuditoria(new ControladorAuditoria(auditoria), auditoria, identidadAuditoria),
+                        
+                new RutasEstadisticas(new ControladorEstadisticas(
+                        new ServicioEstadisticasImpl(servicioPacientes, servicioSolicitudes, seguimientos,
+                                servicioCitas, servicioEncuestas)))
         ).start(puerto());
     }
 
@@ -473,6 +504,15 @@ public final class Servidor {
         }
 
         return new ParametrosRepositorioMySql();
+    }
+
+    private static AuditoriaRepositorio repositorioAuditoria() {
+        String url = System.getenv("MYSQL_URL");
+        if (url == null || url.isBlank()) {
+            System.err.println("MYSQL_URL no está definida: las operaciones auditadas se rechazarán.");
+            return new AuditoriaRepositorioNoDisponible();
+        }
+        return new AuditoriaRepositorioMySql();
     }
 
     private static int puerto() {

@@ -26,4 +26,6 @@ public interface ServicioPacientes {
      * @throws IllegalStateException si falla la persistencia
      */
     Paciente darDeBaja(String dni);
+
+    int getNumPacientes();
 }

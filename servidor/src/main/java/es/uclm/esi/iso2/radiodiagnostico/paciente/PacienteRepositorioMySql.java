@@ -28,6 +28,7 @@ public class PacienteRepositorioMySql implements PacienteRepositorio {
             WHERE dni = ?
             """;
     private static final String ELIMINAR_PACIENTE = "DELETE FROM paciente WHERE dni = ?";
+    private static final String CONTAR_PACIENTES = "SELECT COUNT(*) FROM paciente";
 
     private final DataSource dataSource;
 
@@ -113,6 +114,18 @@ public class PacienteRepositorioMySql implements PacienteRepositorio {
                     "No se ha podido dar de baja al paciente porque tiene datos asociados.", e);
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo eliminar el paciente.", e);
+        }
+    }
+
+    @Override
+    public int contar() {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CONTAR_PACIENTES);
+             ResultSet resultado = statement.executeQuery()) {
+            resultado.next();
+            return resultado.getInt(1);
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron contar los pacientes.", e);
         }
     }
 

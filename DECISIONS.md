@@ -355,66 +355,6 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
 
 
-## D-023 · CdU8: incidencias comunicadas por el paciente
-
-Fecha: 06/12 · It. 5 · Issue: #169
-
-**Contexto:** el CdU8 (RF-05) pide que los pacientes puedan comunicar incidencias. Hasta ahora el sistema no guarda ninguna incidencia, y el paciente no tiene inicio de sesión: en los demás casos de uso del paciente (CdU1, CdU2, CdU4) se identifica con su DNI.
-
-**Decisión:**
-
-1. Una incidencia tiene un código (`INC-1`, `INC-2`...), el DNI del paciente, un tipo, una descripción, opcionalmente el código de la cita a la que se refiere, la fecha y hora en que se comunica y un estado. Toda incidencia nueva queda `ABIERTA`.
-2. Los tipos son `CITA`, `PRUEBA`, `ATENCION` y `OTRA` (sin distinguir mayúsculas). Para el tipo `CITA` el código de la cita es obligatorio; para los demás es opcional.
-3. La descripción es obligatoria y tiene como mucho 500 caracteres (se quitan los espacios de los extremos).
-4. El paciente tiene que estar dado de alta (`PacienteRepositorio`, CdU22; `PacienteNoEncontradoException`, CdU23). El DNI se compara sin espacios y en mayúsculas.
-5. Si se indica una cita, tiene que existir y ser del paciente. Una cita de otro paciente se trata igual que una que no existe (`CitaNoEncontradaException`), como en el CdU2 y el CdU4.
-6. Primero se comprueban todos los datos y después el paciente y la cita, para no revelar si un DNI está registrado a quien manda datos incompletos.
-7. El paciente puede consultar sus incidencias, de la más reciente a la más antigua.
-8. API REST: `POST /pacientes/{dniPaciente}/incidencias` con `{"tipo","descripcion","idCita"}` (idCita opcional) y `GET /pacientes/{dniPaciente}/incidencias`. Responde `200`, `400` (datos), `404` (paciente o cita no encontrados) o `500` (error interno), siempre con `{"correcto","mensaje","incidencias"}`, como el CdU15 (D-020) y el CdU28 (D-021).
-9. Las incidencias se guardan en memoria (`IncidenciaRepositorioEnMemoria`), como las cancelaciones del CdU27 y las agendas del CdU28. No se cambia `schema.sql`.
-
-**Alternativas:**
-
-- Texto libre sin tipo: descartada, porque el tipo permite clasificar las incidencias y exigir la cita cuando hace falta.
-- Que el personal revise y cierre las incidencias en este mismo caso de uso: descartada, porque RF-05 solo habla de que el paciente las comunique; queda para otro caso de uso.
-
-**Motivo:** cumplir RF-05 reutilizando los pacientes y las citas que ya existen, con las mismas reglas de privacidad que el CdU2 y el CdU4.
-
-**Consecuencias:**
-
-- Pendiente de decisión del equipo: guardar las incidencias en MySQL y que el personal pueda revisarlas y cerrarlas.
-- `Servidor.main` usa para el CdU8 los mismos repositorios de pacientes y citas que el resto de casos de uso.
-  
-## D-024 · CdU34: roles y permisos
-
-Fecha: 06/12 · It. 5 · Issue: #164
-
-**Contexto:** el CdU34 (RF-25) pide que los administradores gestionen roles y permisos. Hasta ahora el sistema no tiene usuarios con rol: cada caso de uso comprueba lo suyo (por ejemplo, `RegistroMedicos` en el CdU13, CdU14, CdU15 y CdU28). El inicio de sesión es el CdU38 (It. 7).
-
-**Decisión:**
-
-1. Los roles son los actores del diagrama de casos de uso: `PACIENTE`, `MEDICO`, `PERSONAL_ADMINISTRATIVO` y `ADMINISTRADOR`. Son fijos: no se crean ni se borran roles.
-2. Un permiso agrupa los casos de uso de un bloque funcional, por ejemplo `GESTIONAR_PACIENTES` (CdU22, CdU23 y baja), `GESTIONAR_CITAS` (CdU25, CdU26 y CdU27) o `GESTIONAR_ROLES_Y_PERMISOS` (CdU34). Hay 17 permisos.
-3. Cada rol arranca con los permisos de sus casos de uso (`PermisosPorDefecto`). El médico tiene también los del paciente, porque en el diagrama hereda de él.
-4. El administrador puede **consultar** todos los roles, **sustituir** los permisos de un rol y **restablecer** un rol a sus permisos por defecto.
-5. El rol y los permisos se indican por su código, sin distinguir mayúsculas y sin los espacios de los extremos. Los permisos repetidos cuentan una vez. Un rol puede quedarse sin permisos.
-6. El administrador no puede perder el permiso `GESTIONAR_ROLES_Y_PERMISOS`, porque nadie podría volver a dárselo.
-7. API REST: `GET /roles`, `PUT /roles/{rol}/permisos` (cuerpo `{"permisos": [...]}`) y `DELETE /roles/{rol}/permisos`. Responde `200`, `400` (datos o formato), `404` (el rol no existe), `409` (el administrador perdería la gestión de roles) o `500` (error interno), siempre con `{"correcto","mensaje","roles","permisos"}`, como el CdU28 (D-021).
-8. Los permisos se guardan en memoria (`RolRepositorioEnMemoria`), como las agendas del CdU28. No se cambia `schema.sql`.
-9. `ServicioRoles.tienePermiso(rol, permiso)` queda disponible para que el CdU38 compruebe los permisos al iniciar sesión.
-
-**Alternativas:**
-
-- Roles que el administrador pueda crear y borrar: descartada; los roles salen de los actores y el resto de casos de uso cuentan con ellos.
-- Un permiso por cada caso de uso (unos 40): descartada; la ventana quedaría demasiado larga y los casos de uso de un mismo bloque siempre van juntos.
-- Guardar los permisos en MySQL: pendiente de decisión del equipo, igual que las agendas del CdU28.
-
-**Motivo:** cumplir RF-25 sin tocar los casos de uso anteriores y dejar preparado el CdU38.
-
-**Consecuencias:**
-
-- El CdU38 asignará un rol a cada usuario al iniciar sesión y usará `tienePermiso` para dejarle entrar a cada caso de uso.
-- Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
 ## D-022 · CdU6: notificación asociada a la reprogramación de una cita
 
 Fecha: 06/12 · It. 5 · Acta: 8 · Issue: #158 (#159, #160)
@@ -490,19 +430,102 @@ La clase `JavaFxEnTests` intenta iniciar JavaFX y, cuando no dispone de un entor
 - Se mantendrá la compatibilidad con la ejecución local de los tests, tanto en entornos con pantalla gráfica como en entornos sin ella.
 - La configuración será transversal a los módulos y casos de uso, no exclusiva del CdU6.
 - Se comprobará el comportamiento del workflow después de integrar la modificación.
-## D-025 · CdU30: gestionar prioridades
 
-- **Fecha:** 05/12/2026 · **Responsable:** Roberto
-- **Contexto:** el CdU29 ya lista las solicitudes pendientes y cambia su prioridad, pero sin motivo, sin comprobar el estado y sin registro. Las solicitudes no guardaban ninguna fecha.
-- **Decisión:**
-  - El CdU30 (RF-21) solo gestiona solicitudes diagnósticas PENDIENTES; los seguimientos siguen en el CdU29.
-  - Motivo obligatorio (máximo 200 caracteres). Se rechaza si la solicitud no está PENDIENTE o si la prioridad es la misma.
-  - Cada cambio se registra en `cambio_prioridad` (memoria y MySQL), en una operación de todo o nada.
-  - Se añade `fechaSolicitud` a `SolicitudPrueba` (`fecha_solicitud` NULL) para ordenar por antigüedad.
-  - El cambio es atómico (`SolicitudRepositorio.cambiarPrioridadPendiente`).
-  - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
-  - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
-- **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
+## D-023.2 · CdU8: incidencias comunicadas por el paciente
+
+Fecha: 06/12 · It. 5 · Issue: #169
+
+**Contexto:** el CdU8 (RF-05) pide que los pacientes puedan comunicar incidencias. Hasta ahora el sistema no guarda ninguna incidencia, y el paciente no tiene inicio de sesión: en los demás casos de uso del paciente (CdU1, CdU2, CdU4) se identifica con su DNI.
+
+**Decisión:**
+
+1. Una incidencia tiene un código (`INC-1`, `INC-2`...), el DNI del paciente, un tipo, una descripción, opcionalmente el código de la cita a la que se refiere, la fecha y hora en que se comunica y un estado. Toda incidencia nueva queda `ABIERTA`.
+2. Los tipos son `CITA`, `PRUEBA`, `ATENCION` y `OTRA` (sin distinguir mayúsculas). Para el tipo `CITA` el código de la cita es obligatorio; para los demás es opcional.
+3. La descripción es obligatoria y tiene como mucho 500 caracteres (se quitan los espacios de los extremos).
+4. El paciente tiene que estar dado de alta (`PacienteRepositorio`, CdU22; `PacienteNoEncontradoException`, CdU23). El DNI se compara sin espacios y en mayúsculas.
+5. Si se indica una cita, tiene que existir y ser del paciente. Una cita de otro paciente se trata igual que una que no existe (`CitaNoEncontradaException`), como en el CdU2 y el CdU4.
+6. Primero se comprueban todos los datos y después el paciente y la cita, para no revelar si un DNI está registrado a quien manda datos incompletos.
+7. El paciente puede consultar sus incidencias, de la más reciente a la más antigua.
+8. API REST: `POST /pacientes/{dniPaciente}/incidencias` con `{"tipo","descripcion","idCita"}` (idCita opcional) y `GET /pacientes/{dniPaciente}/incidencias`. Responde `200`, `400` (datos), `404` (paciente o cita no encontrados) o `500` (error interno), siempre con `{"correcto","mensaje","incidencias"}`, como el CdU15 (D-020) y el CdU28 (D-021).
+9. Las incidencias se guardan en memoria (`IncidenciaRepositorioEnMemoria`), como las cancelaciones del CdU27 y las agendas del CdU28. No se cambia `schema.sql`.
+
+**Alternativas:**
+
+- Texto libre sin tipo: descartada, porque el tipo permite clasificar las incidencias y exigir la cita cuando hace falta.
+- Que el personal revise y cierre las incidencias en este mismo caso de uso: descartada, porque RF-05 solo habla de que el paciente las comunique; queda para otro caso de uso.
+
+**Motivo:** cumplir RF-05 reutilizando los pacientes y las citas que ya existen, con las mismas reglas de privacidad que el CdU2 y el CdU4.
+
+**Consecuencias:**
+
+- Pendiente de decisión del equipo: guardar las incidencias en MySQL y que el personal pueda revisarlas y cerrarlas.
+- `Servidor.main` usa para el CdU8 los mismos repositorios de pacientes y citas que el resto de casos de uso.
+
+## D-024 · CdU34: roles y permisos
+
+Fecha: 06/12 · It. 5 · Issue: #164
+
+**Contexto:** el CdU34 (RF-25) pide que los administradores gestionen roles y permisos. Hasta ahora el sistema no tiene usuarios con rol: cada caso de uso comprueba lo suyo (por ejemplo, `RegistroMedicos` en el CdU13, CdU14, CdU15 y CdU28). El inicio de sesión es el CdU38 (It. 7).
+
+**Decisión:**
+
+1. Los roles son los actores del diagrama de casos de uso: `PACIENTE`, `MEDICO`, `PERSONAL_ADMINISTRATIVO` y `ADMINISTRADOR`. Son fijos: no se crean ni se borran roles.
+2. Un permiso agrupa los casos de uso de un bloque funcional, por ejemplo `GESTIONAR_PACIENTES` (CdU22, CdU23 y baja), `GESTIONAR_CITAS` (CdU25, CdU26 y CdU27) o `GESTIONAR_ROLES_Y_PERMISOS` (CdU34). Hay 17 permisos.
+3. Cada rol arranca con los permisos de sus casos de uso (`PermisosPorDefecto`). El médico tiene también los del paciente, porque en el diagrama hereda de él.
+4. El administrador puede **consultar** todos los roles, **sustituir** los permisos de un rol y **restablecer** un rol a sus permisos por defecto.
+5. El rol y los permisos se indican por su código, sin distinguir mayúsculas y sin los espacios de los extremos. Los permisos repetidos cuentan una vez. Un rol puede quedarse sin permisos.
+6. El administrador no puede perder el permiso `GESTIONAR_ROLES_Y_PERMISOS`, porque nadie podría volver a dárselo.
+7. API REST: `GET /roles`, `PUT /roles/{rol}/permisos` (cuerpo `{"permisos": [...]}`) y `DELETE /roles/{rol}/permisos`. Responde `200`, `400` (datos o formato), `404` (el rol no existe), `409` (el administrador perdería la gestión de roles) o `500` (error interno), siempre con `{"correcto","mensaje","roles","permisos"}`, como el CdU28 (D-021).
+8. Los permisos se guardan en memoria (`RolRepositorioEnMemoria`), como las agendas del CdU28. No se cambia `schema.sql`.
+9. `ServicioRoles.tienePermiso(rol, permiso)` queda disponible para que el CdU38 compruebe los permisos al iniciar sesión.
+
+**Alternativas:**
+
+- Roles que el administrador pueda crear y borrar: descartada; los roles salen de los actores y el resto de casos de uso cuentan con ellos.
+- Un permiso por cada caso de uso (unos 40): descartada; la ventana quedaría demasiado larga y los casos de uso de un mismo bloque siempre van juntos.
+- Guardar los permisos en MySQL: pendiente de decisión del equipo, igual que las agendas del CdU28.
+
+**Motivo:** cumplir RF-25 sin tocar los casos de uso anteriores y dejar preparado el CdU38.
+
+**Consecuencias:**
+
+- El CdU38 asignará un rol a cada usuario al iniciar sesión y usará `tienePermiso` para dejarle entrar a cada caso de uso.
+- Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
+
+
+## D-025 · CdU35: auditoría de actividades y accesos a datos clínicos
+
+Fecha: 07/12 · It. 7 · RF-26.
+
+**Contexto:** el CdU35 requiere registrar accesos y operaciones funcionales relevantes sobre información clínica y permitir su consulta a administradores autorizados. CdU34 define `AUDITAR_ACCESOS`, pero el inicio de sesión de CdU38 todavía no está implementado en esta iteración. Las operaciones de negocio usan repositorios MySQL independientes y no comparten una transacción con la auditoría.
+
+**Decisión:**
+
+1. Los eventos se guardarán de forma persistente en MySQL, en una tabla propia, con identificador, instante UTC, actor y rol cuando una fuente de identidad de confianza los proporcione, acción, recurso, identificador del recurso cuando corresponda, resultado y detalle técnico breve no clínico. Las consultas se ordenan de forma determinista y usan paginación acotada.
+2. Los eventos serán de solo inserción desde la aplicación. La API no expondrá edición ni borrado. No se guardarán cuerpos de peticiones, diagnósticos, informes, imágenes, credenciales, cookies ni tokens.
+3. La identidad solo podrá proceder de un proveedor de identidad del servidor. Mientras CdU38 no lo integre, se guardará como desconocida; no se inferirá a partir del DNI, rol o cualquier otro campo enviado por el cliente.
+4. La consulta de auditoría exigirá una identidad autenticada y que `ServicioRoles.tienePermiso(rol, AUDITAR_ACCESOS)` sea verdadero. Hasta que CdU38 proporcione esa identidad, la ruta responderá `401` y la consulta desde la interfaz quedará pendiente; no se crea un mecanismo de autenticación alternativo.
+5. Se guardará un evento de inicio antes de ejecutar una operación auditada y un evento final inmutable con resultado `EXITOSA`, `RECHAZADA` o `ERROR` cuando termine. Si no se puede guardar el inicio, la operación no se ejecuta y se responde `503`. Si falla el evento final, se responde `503` indicando que el resultado de negocio puede haberse aplicado y debe comprobarse antes de repetirlo. La auditoría y la operación de negocio no son atómicas; no se afirmará que un cambio se revirtió.
+6. El acceso a los datos de auditoría y los filtros se validan en el servidor. Los filtros de fecha se interpretan como instantes ISO-8601; página desde cero y tamaño limitado entre 1 y 100. No se incorporan valores de filtros al SQL salvo mediante parámetros.
+7. El permiso `AUDITAR_ACCESOS` ya existente en D-024 se reutiliza sin modificar los roles por defecto.
+
+**Alternativas:**
+
+- Tratar un DNI o rol del JSON como identidad: descartada, porque el cliente podría atribuir acciones a otra persona o elevar permisos.
+- Permitir la consulta antes de CdU38: descartada, porque hoy no se puede distinguir a un administrador autenticado.
+- Ignorar fallos de persistencia de auditoría: descartada, porque expondría datos o aceptaría operaciones sin la traza exigida.
+- Actualizar o borrar el evento inicial para fijar su resultado final: descartada, porque los eventos deben ser inmutables; se añade un evento final vinculado a la misma operación.
+- Afirmar atomicidad entre el evento y el cambio clínico: descartada, porque los repositorios actuales abren sus propias conexiones.
+
+**Motivo:** dejar constancia útil sin atribuciones falsas, proteger la lectura de la auditoría y explicitar los límites de consistencia del diseño existente.
+
+**Consecuencias:**
+
+- Se añade una tabla de auditoría y una migración `CREATE TABLE IF NOT EXISTS` para bases existentes.
+- CdU38 deberá adaptar su identidad autenticada al proveedor del servidor y a la visibilidad de la opción en el cliente antes de habilitar la consulta.
+- Ante fallo al guardar el evento final, el cliente recibirá un error explícito con resultado de negocio potencialmente incierto; se debe consultar el recurso antes de repetir una operación.
+- Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
+
 
 ## D-026 · CdU33: configurar parámetros
 
@@ -517,3 +540,17 @@ La clase `JavaFxEnTests` intenta iniciar JavaFX y, cuando no dispone de un entor
   - Quedan fuera las prioridades (el enum se guarda en la base de datos), los protocolos, las políticas de citación y las longitudes máximas (dependen del tamaño de las columnas).
   - Rutas: `/parametros`, `/parametros/horario` y `/parametros/tipos-prueba`.
 - **Consecuencias:** nuevas tablas `parametro_horario` y `tipo_prueba` en `schema.sql`. El CdU25 sigue sin comprobar el horario (pendiente).
+
+## D-027 · CdU30: gestionar prioridades
+
+- **Fecha:** 05/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU29 ya lista las solicitudes pendientes y cambia su prioridad, pero sin motivo, sin comprobar el estado y sin registro. Las solicitudes no guardaban ninguna fecha.
+- **Decisión:**
+  - El CdU30 (RF-21) solo gestiona solicitudes diagnósticas PENDIENTES; los seguimientos siguen en el CdU29.
+  - Motivo obligatorio (máximo 200 caracteres). Se rechaza si la solicitud no está PENDIENTE o si la prioridad es la misma.
+  - Cada cambio se registra en `cambio_prioridad` (memoria y MySQL), en una operación de todo o nada.
+  - Se añade `fechaSolicitud` a `SolicitudPrueba` (`fecha_solicitud` NULL) para ordenar por antigüedad.
+  - El cambio es atómico (`SolicitudRepositorio.cambiarPrioridadPendiente`).
+  - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
+  - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
+- **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.

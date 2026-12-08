@@ -149,3 +149,21 @@ INSERT IGNORE INTO tipo_prueba (nombre, admite_seguimiento, disponible) VALUES
     ('Mamografía', TRUE, TRUE),
     ('TAC', TRUE, TRUE),
     ('Resonancia magnética', TRUE, TRUE);
+
+-- CdU35: eventos append-only de actividades y accesos (D-025).
+CREATE TABLE IF NOT EXISTS evento_auditoria (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    id_operacion VARCHAR(36) NOT NULL,
+    instante_utc DATETIME(6) NOT NULL,
+    actor VARCHAR(255) NULL,
+    rol_actor VARCHAR(80) NULL,
+    accion VARCHAR(100) NOT NULL,
+    recurso VARCHAR(100) NOT NULL,
+    id_recurso VARCHAR(255) NULL,
+    resultado VARCHAR(20) NOT NULL,
+    detalle VARCHAR(500) NULL,
+    INDEX idx_auditoria_instante (instante_utc, id),
+    INDEX idx_auditoria_operacion (id_operacion),
+    INDEX idx_auditoria_actor (actor),
+    INDEX idx_auditoria_accion_recurso (accion, recurso)
+);

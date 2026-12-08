@@ -1,0 +1,5 @@
+# CdU36: factores representativos del cliente HTTP.
+# Fallo de transporte y URL inválida tienen casos de each use para sus excepciones concretas.
+url: VALIDA, SIN_ESQUEMA
+transporte: RESPUESTA, FALLO
+cuerpo: VALIDO, NO_VALIDO
