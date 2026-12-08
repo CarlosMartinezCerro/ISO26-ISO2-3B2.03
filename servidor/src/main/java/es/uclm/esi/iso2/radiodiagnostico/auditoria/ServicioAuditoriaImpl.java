@@ -3,7 +3,6 @@ package es.uclm.esi.iso2.radiodiagnostico.auditoria;
 import es.uclm.esi.iso2.radiodiagnostico.rol.Permiso;
 import es.uclm.esi.iso2.radiodiagnostico.rol.Rol;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRoles;
-import java.util.List;
 import java.util.Objects;
 
 /** Servicio de auditoría; delega permisos en el sistema de roles del CdU34. */
@@ -31,7 +30,6 @@ public class ServicioAuditoriaImpl implements ServicioAuditoria {
         if (!roles.tienePermiso(rol, Permiso.AUDITAR_ACCESOS)) {
             throw new AccesoAuditoriaDenegadoException();
         }
-        List<EventoAuditoria> eventos = repositorio.buscar(filtros);
-        return new PaginaAuditoria(eventos, repositorio.contar(filtros), filtros.pagina(), filtros.tamanoPagina());
+        return repositorio.consultarPagina(filtros);
     }
 }

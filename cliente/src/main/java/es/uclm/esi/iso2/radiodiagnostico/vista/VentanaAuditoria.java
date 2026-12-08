@@ -51,9 +51,22 @@ public class VentanaAuditoria extends GridPane implements VistaAuditoria {
         consultar.setId("auditoriaConsultar");
         anterior.setId("auditoriaAnterior");
         siguiente.setId("auditoriaSiguiente");
-        accion.getItems().addAll("", "CONSULTAR", "CREAR_O_REGISTRAR", "MODIFICAR", "CANCELAR_O_ELIMINAR");
-        recurso.getItems().addAll("", "PACIENTE", "CITA", "SOLICITUD", "PRUEBA", "INFORME", "IMAGEN", "ROL");
-        resultado.getItems().addAll("", "INICIADA", "EXITOSA", "RECHAZADA", "ERROR");
+        accion.getItems().addAll("", "REGISTRAR_REALIZACION_PRUEBA", "REPROGRAMAR_CITA",
+                "CANCELAR_REPETICION_SEGUIMIENTO", "CANCELAR_SOLICITUD", "CANCELAR_CITA",
+                "SOLICITAR_CAMBIO_CITA", "CONFIRMAR_CITA", "CAMBIAR_PRIORIDAD_SOLICITUD",
+                "CONSULTAR_PRIORIDADES_SOLICITUDES", "CONSULTAR_SOLICITUDES_PENDIENTES",
+                "CONSULTAR_LISTA_ESPERA", "CONSULTAR_PRUEBAS_DISPONIBLES", "RESPONDER_ENCUESTA",
+                "CONSULTAR_AGENDA", "DEFINIR_AGENDA", "CERRAR_AGENDA", "CONSULTAR_ROLES", "CONFIGURAR_PERMISOS",
+                "RESTABLECER_PERMISOS", "CONSULTAR_INCIDENCIAS", "COMUNICAR_INCIDENCIA",
+                "CONSULTAR_NOTIFICACIONES", "ENVIAR_NOTIFICACION", "CREAR_INFORME", "CREAR_IMAGEN",
+                "REGISTRAR_PACIENTE", "CONSULTAR_PACIENTE", "MODIFICAR_PACIENTE", "ELIMINAR_PACIENTE",
+                "ASIGNAR_CITA", "CONSULTAR_CITAS", "SOLICITAR_PRUEBA", "CONSULTAR_SEGUIMIENTOS",
+                "SOLICITAR_SEGUIMIENTO", "CONSULTAR_HISTORIAL_PRUEBAS", "CONSULTAR_INFORMES",
+                "CONSULTAR_ANTECEDENTES", "CONSULTAR_IMAGENES_PACIENTE", "CONSULTAR_INFORME",
+                "CONSULTAR_IMAGEN", "CONSULTAR_CITA", "CONSULTAR_SOLICITUDES_MEDICO", "CONSULTAR_AUDITORIA",
+                "CONSULTAR", "CREAR_O_REGISTRAR", "MODIFICAR", "ELIMINAR");
+        recurso.getItems().addAll("", "AUDITORIA", "PACIENTE", "CITA", "SOLICITUD", "PRUEBA", "INFORME",
+                "IMAGEN", "ROL", "ENCUESTA", "NOTIFICACION", "INCIDENCIA", "AGENDA", "SEGUIMIENTO");        resultado.getItems().addAll("", "INICIADA", "EXITOSA", "RECHAZADA", "ERROR");
         accion.getSelectionModel().selectFirst();
         recurso.getSelectionModel().selectFirst();
         resultado.getSelectionModel().selectFirst();
@@ -127,6 +140,15 @@ public class VentanaAuditoria extends GridPane implements VistaAuditoria {
         siguiente.setDisable(((long) paginaActual + 1) * tamanoPagina >= total);
     }
 
+    @Override public void mostrarCargando(boolean cargando) {
+        consultar.setDisable(cargando);
+        anterior.setDisable(cargando || paginaActual == 0);
+        siguiente.setDisable(cargando || ((long) paginaActual + 1) * tamanoPagina >= total);
+        if (cargando) {
+            tabla.setItems(FXCollections.observableArrayList());
+            paginaLabel.setText("Consultando...");
+        }
+    }
     @Override public void mostrarError(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.ERROR);
         alerta.setTitle("Consulta de auditoría");

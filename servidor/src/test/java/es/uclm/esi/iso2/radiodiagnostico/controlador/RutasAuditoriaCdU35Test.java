@@ -24,9 +24,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @DisplayName("CdU35 · RutasAuditoria · integración HTTP")
 class RutasAuditoriaCdU35Test {
@@ -46,6 +49,8 @@ class RutasAuditoriaCdU35Test {
         assertTrue(respuesta.body().contains("identidad autenticada"));
         assertEquals(2, repositorio.eventos.size());
         assertEquals(null, repositorio.eventos.getFirst().actor());
+        assertEquals(es.uclm.esi.iso2.radiodiagnostico.auditoria.ResultadoAuditoria.RECHAZADA,
+                repositorio.eventos.getLast().resultado());
     }
 
     @Test
@@ -58,6 +63,8 @@ class RutasAuditoriaCdU35Test {
         assertEquals(403, respuesta.statusCode());
         assertTrue(respuesta.body().contains("no tiene permiso"));
         assertEquals(2, repositorio.eventos.size());
+        assertEquals(es.uclm.esi.iso2.radiodiagnostico.auditoria.ResultadoAuditoria.RECHAZADA,
+                repositorio.eventos.getLast().resultado());
     }
 
     @Test
@@ -77,6 +84,25 @@ class RutasAuditoriaCdU35Test {
     }
 
     @Test
+    @DisplayName("AR-DC-03: conserva la identidad del proveedor y no interpreta parámetros como actor")
+    void identidadConfiableSeCapturaUnaVez() throws Exception {
+        repositorio = new MemoriaFalsa();
+        AtomicInteger llamadasIdentidad = new AtomicInteger();
+        iniciar(ctx -> {
+            llamadasIdentidad.incrementAndGet();
+            return Optional.of(new ActorAuditoria("admin-real", "ADMINISTRADOR"));
+        }, repositorio);
+
+        HttpResponse<String> respuesta = enviar("/auditoria?actor=admin-falso&rol=MEDICO");
+
+        assertEquals(200, respuesta.statusCode());
+        assertEquals(1, llamadasIdentidad.get());
+        assertEquals(2, repositorio.eventos.size());
+        assertEquals("admin-real", repositorio.eventos.get(0).actor());
+        assertEquals("ADMINISTRADOR", repositorio.eventos.get(1).rolActor());
+    }
+
+    @Test
     @DisplayName("AR-CE-01: filtro mal formado devuelve 400")
     void fechaMalFormadaDevuelve400() throws Exception {
         iniciar(ctx -> Optional.of(new ActorAuditoria("admin-1", "ADMINISTRADOR")), repositorio = new MemoriaFalsa());
@@ -85,6 +111,26 @@ class RutasAuditoriaCdU35Test {
 
         assertEquals(400, respuesta.statusCode());
         assertTrue(respuesta.body().contains("ISO-8601"));
+        assertEquals(es.uclm.esi.iso2.radiodiagnostico.auditoria.ResultadoAuditoria.RECHAZADA,
+                repositorio.eventos.getLast().resultado());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 404})
+    @DisplayName("AR-DC-04: errores funcionales 4xx quedan como RECHAZADA")
+    void respuestasClienteSeClasificanComoRechazadas(int codigo) throws Exception {
+        var servicio = new es.uclm.esi.iso2.radiodiagnostico.auditoria.ServicioAuditoriaImpl(
+                repositorio = new MemoriaFalsa(), new ServicioRolesImpl(new RolRepositorioEnMemoria()));
+        var auditoria = new RutasAuditoria(new ControladorAuditoria(servicio), servicio, ctx -> Optional.empty());
+        Rutas recurso = app -> app.get("/pacientes/{dni}", ctx -> ctx.status(codigo).result("rechazado"));
+        app = Servidor.crear(recurso, auditoria).start(0);
+
+        HttpResponse<String> respuesta = enviar("/pacientes/PAC-1");
+
+        assertEquals(codigo, respuesta.statusCode());
+        assertEquals(2, repositorio.eventos.size());
+        assertEquals(es.uclm.esi.iso2.radiodiagnostico.auditoria.ResultadoAuditoria.RECHAZADA,
+                repositorio.eventos.getLast().resultado());
     }
 
     @Test

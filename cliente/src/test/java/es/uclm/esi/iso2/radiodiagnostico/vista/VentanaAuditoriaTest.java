@@ -76,6 +76,43 @@ class VentanaAuditoriaTest {
     }
 
     @Test
+    @DisplayName("VA-EU-02: ofrece filtros que coinciden con las acciones y recursos auditados")
+    void filtrosIncluyenAccionesYRecursosRegistrados() throws Exception {
+        enHiloFx(() -> {
+            @SuppressWarnings("unchecked") ComboBox<String> acciones = (ComboBox<String>) ventana.lookup("#auditoriaAccion");
+            @SuppressWarnings("unchecked") ComboBox<String> recursos = (ComboBox<String>) ventana.lookup("#auditoriaRecurso");
+            assertTrue(acciones.getItems().contains("REGISTRAR_REALIZACION_PRUEBA"));
+            assertTrue(acciones.getItems().contains("CANCELAR_REPETICION_SEGUIMIENTO"));
+            assertTrue(acciones.getItems().contains("SOLICITAR_PRUEBA"));
+            assertTrue(acciones.getItems().contains("CONSULTAR_AUDITORIA"));
+            assertTrue(acciones.getItems().contains("CONSULTAR_CITAS"));
+            assertTrue(acciones.getItems().contains("DEFINIR_AGENDA"));
+            assertTrue(acciones.getItems().contains("CERRAR_AGENDA"));
+            assertTrue(recursos.getItems().contains("AGENDA"));
+            assertTrue(recursos.getItems().contains("SEGUIMIENTO"));
+            assertTrue(recursos.getItems().contains("NOTIFICACION"));
+            return null;
+        });
+    }
+
+    @Test
+    @DisplayName("VA-EU-03: bloquea envios duplicados mientras consulta")
+    void estadoDeCargaDeshabilitaAcciones() throws Exception {
+        enHiloFx(() -> {
+            ventana.mostrarCargando(true);
+            assertTrue(ventana.botonConsultar().isDisable());
+            assertTrue(ventana.botonAnterior().isDisable());
+            assertTrue(ventana.botonSiguiente().isDisable());
+            assertEquals("Consultando...", ventana.etiquetaPagina().getText());
+
+            ventana.mostrarCargando(false);
+
+            assertFalse(ventana.botonConsultar().isDisable());
+            return null;
+        });
+    }
+
+    @Test
     @DisplayName("VA-CE-01: una página vacía deshabilita la navegación")
     void paginaVacia() throws Exception {
         enHiloFx(() -> {

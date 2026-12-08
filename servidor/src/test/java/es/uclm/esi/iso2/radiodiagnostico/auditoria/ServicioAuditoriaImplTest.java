@@ -55,13 +55,13 @@ class ServicioAuditoriaImplTest {
         ActorAuditoria actor = new ActorAuditoria("admin-1", "ADMINISTRADOR");
         FiltrosAuditoria filtros = new FiltrosAuditoria(null, null, null, null, null, null, 0, 25);
         when(roles.tienePermiso(Rol.ADMINISTRADOR, Permiso.AUDITAR_ACCESOS)).thenReturn(true);
-        when(repositorio.buscar(filtros)).thenReturn(List.of());
-        when(repositorio.contar(filtros)).thenReturn(0L);
+        when(repositorio.consultarPagina(filtros))
+                .thenReturn(new PaginaAuditoria(List.of(), 0, filtros.pagina(), filtros.tamanoPagina()));
 
         PaginaAuditoria pagina = servicio.consultar(filtros, actor);
 
         assertEquals(0, pagina.total());
-        verify(repositorio).buscar(filtros);
+        verify(repositorio).consultarPagina(filtros);
     }
 
     @Test
@@ -73,7 +73,7 @@ class ServicioAuditoriaImplTest {
         assertThrows(AccesoAuditoriaDenegadoException.class, () -> servicio.consultar(filtros, actor));
 
         verify(roles).tienePermiso(Rol.MEDICO, Permiso.AUDITAR_ACCESOS);
-        verify(repositorio, never()).buscar(filtros);
+        verify(repositorio, never()).consultarPagina(filtros);
     }
 
     @Test
@@ -81,6 +81,6 @@ class ServicioAuditoriaImplTest {
     void deniegaIdentidadDesconocida() {
         FiltrosAuditoria filtros = new FiltrosAuditoria(null, null, null, null, null, null, 0, 25);
         assertThrows(IdentidadAuditoriaNoDisponibleException.class, () -> servicio.consultar(filtros, null));
-        verify(repositorio, never()).buscar(filtros);
+        verify(repositorio, never()).consultarPagina(filtros);
     }
 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.contains;
 
@@ -172,5 +173,34 @@ class AuditoriaRepositorioMySqlTest {
         when(statement.executeQuery()).thenThrow(new SQLException("interno"));
         assertThrows(ErrorAuditoriaException.class,
                 () -> repositorio.buscar(new FiltrosAuditoria(null, null, null, null, null, null, 0, 25)));
+    }
+
+    @Test
+    @DisplayName("RA-EU-04: filas y total se leen en una transacción repetible")
+    void paginaConsistenteEnUnaTransaccion() throws Exception {
+        when(rows.next()).thenReturn(false, true);
+        when(rows.getLong(1)).thenReturn(9L);
+        FiltrosAuditoria filtros = new FiltrosAuditoria(null, null, "CONSULTAR", null,
+                null, null, 0, 25);
+
+        PaginaAuditoria pagina = repositorio.consultarPagina(filtros);
+
+        assertEquals(9L, pagina.total());
+        verify(connection).setReadOnly(true);
+        verify(connection).setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+        verify(connection).setAutoCommit(false);
+        verify(connection, times(2)).prepareStatement(anyString());
+        verify(connection).commit();
+    }
+
+    @Test
+    @DisplayName("RA-CE-04: revierte la lectura si falla una consulta de la página")
+    void paginaFallaYRevierte() throws Exception {
+        when(statement.executeQuery()).thenThrow(new SQLException("interno", "08006", 7));
+        FiltrosAuditoria filtros = new FiltrosAuditoria(null, null, null, null, null, null, 0, 25);
+
+        assertThrows(ErrorAuditoriaException.class, () -> repositorio.consultarPagina(filtros));
+
+        verify(connection).rollback();
     }
 }

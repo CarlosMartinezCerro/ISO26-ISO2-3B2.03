@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.radiodiagnostico.auditoria;
 
-/** Cliente para consultar eventos de auditoría. */
+import java.util.concurrent.CompletableFuture;
+
+/** Asynchronous client for audit event queries. */
 public interface ClienteAuditoria {
-    ResultadoConsultaAuditoriaCliente consultar(FiltrosAuditoriaCliente filtros);
+    CompletableFuture<ResultadoConsultaAuditoriaCliente> consultar(FiltrosAuditoriaCliente filtros);
 }

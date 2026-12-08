@@ -1,4 +1,4 @@
-# CdU35 · Auditar actividades y acceso a datos: diseño de pruebas
+﻿# CdU35 · Auditar actividades y acceso a datos: diseño de pruebas
 
 Requisito: RF-26. Actor de consulta: administrador con `AUDITAR_ACCESOS` (D-024). La identidad real dependerá del proveedor de CdU38. En esta iteración, las escrituras de auditoría tendrán actor y rol desconocidos y la consulta REST se denegará sin identidad autenticada.
 
@@ -78,4 +78,24 @@ Se prueba el fallo al persistir el evento inicial antes de invocar el endpoint y
 - CdU38 debe proporcionar una identidad autenticada de servidor para habilitar la consulta autorizada y ocultar la opción en JavaFX.
 - Las rutas existentes no comparten transacciones; el registro de inicio y final ofrece trazabilidad, pero no atomicidad.
 - Las pruebas de repositorio usarán dobles JDBC deterministas; no dependerán de MySQL externo.
-- Se usará la versión JUnit Jupiter definida por el POM raíz (5.10.2), no se modificará Maven.
+- JUnit 6.1.2 queda definido por la propiedad `junit.jupiter.version` del POM raíz.
+
+## Anexo: revisión correctiva de la PR #190
+
+Se añadieron estas verificaciones con patrón AAA:
+
+| ID | Nivel / técnica T.4 | Entrada | Oráculo y postcondición | Evidencia |
+|---|---|---|---|---|
+| RA-EU-04 | Repositorio, each use | Consulta paginada con filtro de acción | Dos SELECT en una conexión `REPEATABLE_READ`; filas y total se devuelven tras `commit` | `AuditoriaRepositorioMySqlTest.paginaConsistenteEnUnaTransaccion` |
+| RA-CE-04 | Repositorio, conjetura de errores | SELECT falla con SQLState 08006 | `ErrorAuditoriaException`; se invoca `rollback` | `AuditoriaRepositorioMySqlTest.paginaFallaYRevierte` |
+| AR-DC-03 | Integración REST, clases de equivalencia de identidad confiable/suplantada | Proveedor entrega ADMINISTRADOR; query incluye `actor=admin-falso&rol=MEDICO` | HTTP 200 autorizado por proveedor; una llamada al proveedor; ambos eventos tienen la identidad fiable | `RutasAuditoriaCdU35Test.identidadConfiableSeCapturaUnaVez` |
+| CH-CE-04 | Cliente HTTP, conjetura de errores | HTTP 503 con JSON que afirma `correcto=true` | El resultado del cliente es fallo y no contiene página | `ClienteAuditoriaHttpTest.estadoHttpPrimaSobreElCuerpo` |
+| RT-01…RT-48 | Integración REST, each use | Un método y una ruta concreta por cada fila de la matriz | Dos eventos; acción, recurso, ID y resultado coinciden con la respuesta HTTP; sin cuerpo sensible | `MatrizRutasAuditoriaCdU35Test.rutaRegistraInicioResultadoYClasificacion` + `matriz-rutas-auditoria.csv` |
+| RT-NF-01 | Integración REST, ruta no funcional | GET `/health` sintético | HTTP 200 y cero eventos | `MatrizRutasAuditoriaCdU35Test.rutaDeSaludNoGeneraEventos` |
+| VA-EU-02/03 | Ventana, each use | Acciones/recursos emitidos y estado de carga | Los filtros exponen categorías auditadas y las acciones se deshabilitan al consultar | `VentanaAuditoriaTest.filtrosIncluyenAccionesYRecursosRegistrados` / `estadoDeCargaDeshabilitaAcciones` |
+
+La matriz de rutas comprueba el cruce método/ruta/recurso/acción como *each use*: no usa PICT porque recorre cada endpoint real declarado, en vez de combinar variables independientes de un formulario. Las comprobaciones de HTTP 200, 400, 401, 403, 500 y 503 permanecen además en sus pruebas específicas con oráculos concretos. `MINIMAX` no se aplica: esta suite verifica un contrato de auditoría determinista, sin estrategia de selección de pruebas basada en coste/riesgo.
+
+La prueba integral registra los bloques `Rutas...` de producción con dobles de controlador para comprobar que la capa transversal intercepta todas las rutas sin duplicar la lógica de negocio. Las pruebas específicas por controlador siguen verificando sus respuestas. La consulta MySQL ya no ejecuta `buscar` y `contar` en conexiones distintas: ambas operaciones quedan en una transacción de lectura repetible.
+
+El documento [`CdU35-matriz-cobertura-auditoria.md`](CdU35-matriz-cobertura-auditoria.md) contiene el inventario completo, el estado de cada ruta, garantías de append-only y límites de migración/identidad.

@@ -59,18 +59,8 @@ public class AuditoriaRepositorioMySql implements AuditoriaRepositorio {
         String where = consulta(filtros);
         String sql = "SELECT " + COLUMNAS + " FROM evento_auditoria" + where
                 + " ORDER BY instante_utc DESC, id DESC LIMIT ? OFFSET ?";
-        try (var conexion = dataSource.getConnection();
-             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
-            int indice = enlazarFiltros(sentencia, filtros);
-            sentencia.setInt(indice++, filtros.tamanoPagina());
-            sentencia.setLong(indice, (long) filtros.pagina() * filtros.tamanoPagina());
-            try (ResultSet resultado = sentencia.executeQuery()) {
-                List<EventoAuditoria> eventos = new ArrayList<>();
-                while (resultado.next()) {
-                    eventos.add(leer(resultado));
-                }
-                return List.copyOf(eventos);
-            }
+        try (var conexion = dataSource.getConnection()) {
+            return buscar(conexion, filtros, sql);
         } catch (SQLException | IllegalArgumentException e) {
             throw new ErrorAuditoriaException("No se pudieron consultar los eventos de auditoría.", e);
         }
@@ -81,14 +71,64 @@ public class AuditoriaRepositorioMySql implements AuditoriaRepositorio {
         Objects.requireNonNull(filtros, "Los filtros son obligatorios");
         String where = consulta(filtros);
         String sql = "SELECT COUNT(*) FROM evento_auditoria" + where;
-        try (var conexion = dataSource.getConnection();
-             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+        try (var conexion = dataSource.getConnection()) {
+            return contar(conexion, filtros, sql);
+        } catch (SQLException e) {
+            throw new ErrorAuditoriaException("No se pudo contar los eventos de auditoría.", e);
+        }
+    }
+
+    @Override
+    public PaginaAuditoria consultarPagina(FiltrosAuditoria filtros) {
+        Objects.requireNonNull(filtros, "Los filtros son obligatorios");
+        String where = consulta(filtros);
+        String sqlBusqueda = "SELECT " + COLUMNAS + " FROM evento_auditoria" + where
+                + " ORDER BY instante_utc DESC, id DESC LIMIT ? OFFSET ?";
+        String sqlConteo = "SELECT COUNT(*) FROM evento_auditoria" + where;
+        try (var conexion = dataSource.getConnection()) {
+            conexion.setReadOnly(true);
+            conexion.setTransactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ);
+            conexion.setAutoCommit(false);
+            try {
+                List<EventoAuditoria> eventos = buscar(conexion, filtros, sqlBusqueda);
+                long total = contar(conexion, filtros, sqlConteo);
+                conexion.commit();
+                return new PaginaAuditoria(eventos, total, filtros.pagina(), filtros.tamanoPagina());
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+                if (e instanceof ErrorAuditoriaException error) throw error;
+                throw new ErrorAuditoriaException("No se pudo consultar la página de auditoría.", e);
+            }
+        } catch (SQLException e) {
+            throw new ErrorAuditoriaException("No se pudo consultar la página de auditoría.", e);
+        }
+    }
+
+    private static List<EventoAuditoria> buscar(java.sql.Connection conexion, FiltrosAuditoria filtros, String sql)
+            throws SQLException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            int indice = enlazarFiltros(sentencia, filtros);
+            sentencia.setInt(indice++, filtros.tamanoPagina());
+            sentencia.setLong(indice, (long) filtros.pagina() * filtros.tamanoPagina());
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                List<EventoAuditoria> eventos = new ArrayList<>();
+                while (resultado.next()) eventos.add(leer(resultado));
+                return List.copyOf(eventos);
+            }
+        }
+    }
+
+    private static long contar(java.sql.Connection conexion, FiltrosAuditoria filtros, String sql)
+            throws SQLException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
             enlazarFiltros(sentencia, filtros);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 return resultado.next() ? resultado.getLong(1) : 0;
             }
-        } catch (SQLException e) {
-            throw new ErrorAuditoriaException("No se pudo contar los eventos de auditoría.", e);
         }
     }
 

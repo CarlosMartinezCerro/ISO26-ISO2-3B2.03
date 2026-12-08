@@ -1,6 +1,5 @@
 package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
-import es.uclm.esi.iso2.radiodiagnostico.auditoria.ActorAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.FiltroAuditoriaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.FiltrosAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.ProveedorIdentidadAuditoria;
@@ -9,7 +8,6 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.time.Instant;
 import java.util.Objects;
-import java.util.Optional;
 
 /** Consulta REST de auditoría; la identidad procede solo de un proveedor del servidor. */
 public class RutasAuditoria implements Rutas {
@@ -17,28 +15,23 @@ public class RutasAuditoria implements Rutas {
 
     private final ControladorAuditoria controlador;
     private final ServicioAuditoria servicio;
-    private final ProveedorIdentidadAuditoria proveedorIdentidad;
+    private final FiltroAuditoriaHttp filtroAuditoria;
 
     public RutasAuditoria(ControladorAuditoria controlador, ServicioAuditoria servicio,
                           ProveedorIdentidadAuditoria proveedorIdentidad) {
         this.controlador = Objects.requireNonNull(controlador, "El controlador es obligatorio");
         this.servicio = Objects.requireNonNull(servicio, "El servicio de auditoría es obligatorio");
-        this.proveedorIdentidad = Objects.requireNonNull(proveedorIdentidad, "El proveedor de identidad es obligatorio");
+        this.filtroAuditoria = new FiltroAuditoriaHttp(servicio,
+                Objects.requireNonNull(proveedorIdentidad, "El proveedor de identidad es obligatorio"));
     }
 
     @Override
     public void registrar(Javalin app) {
-        new FiltroAuditoriaHttp(servicio, proveedorIdentidad).registrar(app);
+        filtroAuditoria.registrar(app);
         app.get(RUTA_AUDITORIA, this::consultar);
     }
 
     private void consultar(Context ctx) {
-        Optional<ActorAuditoria> identidad;
-        try {
-            identidad = proveedorIdentidad.obtener(ctx);
-        } catch (RuntimeException e) {
-            identidad = Optional.empty();
-        }
         ControladorAuditoria.Respuesta respuesta;
         try {
             FiltrosAuditoria filtros = new FiltrosAuditoria(
@@ -46,7 +39,7 @@ public class RutasAuditoria implements Rutas {
                     ctx.queryParam("accion"), ctx.queryParam("recurso"), ctx.queryParam("resultado"),
                     ctx.queryParam("actor"), entero(ctx.queryParam("pagina"), 0),
                     entero(ctx.queryParam("tamanoPagina"), 25));
-            respuesta = controlador.consultar(filtros, identidad.orElse(null));
+            respuesta = controlador.consultar(filtros, filtroAuditoria.actor(ctx));
         } catch (IllegalArgumentException e) {
             respuesta = new ControladorAuditoria.Respuesta(400,
                     es.uclm.esi.iso2.radiodiagnostico.auditoria.ResultadoConsultaAuditoria.error(e.getMessage()));

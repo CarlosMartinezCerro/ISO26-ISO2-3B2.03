@@ -26,14 +26,14 @@ final class HttpClientFalsoCdU35 extends HttpClient {
     int codigo = 200;
     String cuerpo = "";
     IOException fallo;
-    InterruptedException interrupcion;
+    boolean envioSincrono;
 
     @Override @SuppressWarnings("unchecked")
     public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler)
             throws IOException, InterruptedException {
+        envioSincrono = true;
         peticiones.add(request);
         if (fallo != null) throw fallo;
-        if (interrupcion != null) throw interrupcion;
         return (HttpResponse<T>) new Respuesta(codigo, cuerpo, request);
     }
 
@@ -45,8 +45,11 @@ final class HttpClientFalsoCdU35 extends HttpClient {
         @Override public HttpClient.Version version() { return HttpClient.Version.HTTP_1_1; }
     }
 
-    @Override public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest r, HttpResponse.BodyHandler<T> h) {
-        throw new UnsupportedOperationException();
+    @Override @SuppressWarnings("unchecked")
+    public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
+        peticiones.add(request);
+        if (fallo != null) return CompletableFuture.failedFuture(fallo);
+        return CompletableFuture.completedFuture((HttpResponse<T>) new Respuesta(codigo, cuerpo, request));
     }
     @Override public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest r, HttpResponse.BodyHandler<T> h,
             HttpResponse.PushPromiseHandler<T> p) { throw new UnsupportedOperationException(); }

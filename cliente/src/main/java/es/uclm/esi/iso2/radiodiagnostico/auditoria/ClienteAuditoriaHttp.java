@@ -14,8 +14,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
-/** Implementación HTTP de la consulta paginada de auditoría. */
+/** Asynchronous HTTP client for the paginated audit endpoint. */
 public class ClienteAuditoriaHttp implements ClienteAuditoria {
     private final String urlServidor;
     private final HttpClient http;
@@ -34,27 +36,69 @@ public class ClienteAuditoriaHttp implements ClienteAuditoria {
     }
 
     @Override
-    public ResultadoConsultaAuditoriaCliente consultar(FiltrosAuditoriaCliente filtros) {
+    public CompletableFuture<ResultadoConsultaAuditoriaCliente> consultar(FiltrosAuditoriaCliente filtros) {
         Objects.requireNonNull(filtros, "Los filtros son obligatorios");
-        String ruta = ruta(filtros);
+        final HttpRequest peticion;
         try {
-            HttpRequest peticion = HttpRequest.newBuilder(URI.create(urlServidor + ruta))
+            peticion = HttpRequest.newBuilder(URI.create(urlServidor + ruta(filtros)))
                     .timeout(Duration.ofSeconds(15)).GET().build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
-            ResultadoConsultaAuditoriaCliente resultado = json.readValue(
-                    respuesta.body(), ResultadoConsultaAuditoriaCliente.class);
-            if (resultado == null) {
-                throw new ErrorComunicacionAuditoriaException("El servidor no devolvió un resultado.", null);
-            }
-            return resultado;
-        } catch (IOException e) {
-            throw new ErrorComunicacionAuditoriaException("No se pudo interpretar la respuesta de auditoría.", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ErrorComunicacionAuditoriaException("Se interrumpió la consulta de auditoría.", e);
         } catch (IllegalArgumentException e) {
-            throw new ErrorComunicacionAuditoriaException("La URL del servidor no es válida.", e);
+            return CompletableFuture.failedFuture(
+                    new ErrorComunicacionAuditoriaException("La URL del servidor no es valida.", e));
         }
+
+        try {
+            return http.sendAsync(peticion, HttpResponse.BodyHandlers.ofString())
+                    .handle((respuesta, fallo) -> {
+                        if (fallo != null) {
+                            throw new CompletionException(errorTransporte(fallo));
+                        }
+                        boolean respuestaExitosa = respuesta.statusCode() >= 200 && respuesta.statusCode() < 300;
+                        try {
+                            ResultadoConsultaAuditoriaCliente resultado = json.readValue(
+                                    respuesta.body(), ResultadoConsultaAuditoriaCliente.class);
+                            if (resultado == null) {
+                                if (!respuestaExitosa) return errorHttp(respuesta.statusCode(), null);
+                                throw new ErrorComunicacionAuditoriaException(
+                                        "El servidor no devolvio un resultado.", null);
+                            }
+                            if (!respuestaExitosa) {
+                                return errorHttp(respuesta.statusCode(), resultado.correcto() ? null : resultado.mensaje());
+                            }
+                            return resultado;
+                        } catch (IOException e) {
+                            if (!respuestaExitosa) return errorHttp(respuesta.statusCode(), null);
+                            throw new CompletionException(new ErrorComunicacionAuditoriaException(
+                                    "No se pudo interpretar la respuesta de auditoria.", e));
+                        }
+                    });
+        } catch (RuntimeException e) {
+            return CompletableFuture.failedFuture(errorTransporte(e));
+        }
+    }
+
+    private static ResultadoConsultaAuditoriaCliente errorHttp(int codigo, String mensajeServidor) {
+        String mensaje = mensajeServidor;
+        if (mensaje == null || mensaje.isBlank()) {
+            mensaje = switch (codigo) {
+                case 400 -> "La solicitud de auditoria no es valida.";
+                case 401 -> "Se requiere una identidad autenticada para consultar la auditoria.";
+                case 403 -> "La identidad no tiene permiso para consultar la auditoria.";
+                case 503 -> "El servicio de auditoria no esta disponible.";
+                default -> "El servidor rechazo la consulta de auditoria (HTTP " + codigo + ").";
+            };
+        }
+        return new ResultadoConsultaAuditoriaCliente(false, mensaje, null);
+    }
+
+    private static ErrorComunicacionAuditoriaException errorTransporte(Throwable error) {
+        Throwable causa = error;
+        while ((causa instanceof CompletionException || causa instanceof java.util.concurrent.ExecutionException)
+                && causa.getCause() != null) {
+            causa = causa.getCause();
+        }
+        if (causa instanceof ErrorComunicacionAuditoriaException comunicacion) return comunicacion;
+        return new ErrorComunicacionAuditoriaException("No se pudo completar la consulta de auditoria.", causa);
     }
 
     static String ruta(FiltrosAuditoriaCliente filtros) {
