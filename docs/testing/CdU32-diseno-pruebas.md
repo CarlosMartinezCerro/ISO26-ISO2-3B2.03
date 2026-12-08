@@ -224,4 +224,14 @@ El modelo `CdU32-FI.pict.txt` tiene 36 combinaciones y 37 pares. Los 9 casos de 
 
 Total: 107 casos del CdU32 más 4 de integración. Fallos encontrados: ninguno.
 
-`mvn verify` → ___
+`mvn verify` → BUILD SUCCESS · cobertura de líneas: servidor 89 %, cliente 88 %.
+
+| Clase | Líneas | Ramas | Qué queda sin cubrir |
+|---|---|---|---|
+| `ServicioInformesOperativosImpl` | 100 % | 100 % | — |
+| `ControladorInformesOperativos`, `RutasInformesOperativos` | 100 % | sin ramas | — |
+| `InformeOperativo` (servidor) | 100 % | 50 % | Listas null en el constructor del record: el servicio nunca las crea null |
+| `ControladorGenerarInformeImpl`, `FormatoInformeOperativo` | 100 % | 100 % | — |
+| `ClienteInformesOperativosHttp` | 93 % | 100 % | El constructor que crea el `HttpClient` real (los tests usan el falso) |
+| `VentanaInformesOperativos` | 89 % | 83 % | `mostrarError` (diálogo, excluido en el apartado 2) |
+| `VentanaInformesOperativos.ConversorFecha` | 0 % | 0 % | Solo se usa al elegir la fecha en el calendario desplegable; los tests escriben la fecha, que es lo que lee la ventana |
