@@ -1,0 +1,7 @@
+# CdU36: estados representativos de las cinco secciones que renderiza la ventana.
+# Each use cubre los campos individuales y los formatos límite.
+contadores: PRESENTES	NULL
+prioridades: PRESENTES	NULL
+medicos: CON_PUNTUACIONES	SIN_PUNTUACIONES
+media: PRESENTE	NULL
+avisos: SIN_AVISOS	CON_AVISOS
