@@ -188,7 +188,7 @@ public final class Servidor {
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         // CdU28 y CdU31: las mismas agendas; los huecos bloqueados (CdU31) los respetan también la
-        // asignación (CdU25) y la reprogramación (CdU26) de citas (PX-3, D-026).
+        // asignación (CdU25) y la reprogramación (CdU26) de citas (PX-3, D-027).
         AgendaMedicoRepositorio agendas = new AgendaMedicoRepositorioEnMemoria();
         BloqueoHuecoRepositorio bloqueos = new BloqueoHuecoRepositorioEnMemoria();
         RolRepositorio repositorioRoles = new RolRepositorioEnMemoria();

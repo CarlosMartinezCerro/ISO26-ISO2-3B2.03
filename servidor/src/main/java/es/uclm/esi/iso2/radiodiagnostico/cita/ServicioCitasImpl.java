@@ -17,7 +17,7 @@ public class ServicioCitasImpl implements ServicioCitas {
     private final SolicitudRepositorio solicitudes;
     private final CitaRepositorio citas;
     private final Clock reloj;
-    /** CdU31 (D-026): huecos bloqueados en los que no se asignan citas (PX-3 del CdU28). */
+    /** CdU31 (D-027): huecos bloqueados en los que no se asignan citas (PX-3 del CdU28). */
     private final BloqueoHuecoRepositorio bloqueos;
 
     public ServicioCitasImpl(SolicitudRepositorio solicitudes, CitaRepositorio citas) {

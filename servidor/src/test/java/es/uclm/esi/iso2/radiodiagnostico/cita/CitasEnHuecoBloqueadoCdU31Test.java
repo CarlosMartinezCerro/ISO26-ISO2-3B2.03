@@ -22,7 +22,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * PX-3 del CdU28, cerrado en el CdU31 (D-026): el CdU25 (asignar) y el CdU26 (reprogramar) no dejan una
+ * PX-3 del CdU28, cerrado en el CdU31 (D-027): el CdU25 (asignar) y el CdU26 (reprogramar) no dejan una
  * cita en un hueco bloqueado. Unidades PA y PR de {@code docs/testing/CdU31-diseno-pruebas.md}.
  * Hueco bloqueado: 16/03/2027 de 10:00 a 10:30 en SALA-1.
  */

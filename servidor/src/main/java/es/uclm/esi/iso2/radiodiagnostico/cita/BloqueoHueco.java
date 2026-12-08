@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * CdU31: un hueco de la agenda de un médico que el personal administrativo ha bloqueado (D-026).
+ * CdU31: un hueco de la agenda de un médico que el personal administrativo ha bloqueado (D-027).
  * Se guarda la sala de la agenda para que el CdU25 y el CdU26 no asignen citas en él (PX-3 del CdU28).
  */
 public record BloqueoHueco(String dniMedico, LocalDate fecha, LocalTime horaInicio, String sala, String motivo) {

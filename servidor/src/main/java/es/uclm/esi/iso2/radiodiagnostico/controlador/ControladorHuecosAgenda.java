@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 /**
  * Controlador del servidor para el CdU31 · Gestionar huecos de agenda.
  * Convierte el texto de la petición (fecha y hora) y las excepciones del modelo en una respuesta con
- * el código HTTP que corresponde (D-026): 200, 400, 403, 404, 409 o 500.
+ * el código HTTP que corresponde (D-027): 200, 400, 403, 404, 409 o 500.
  */
 public class ControladorHuecosAgenda {
 

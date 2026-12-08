@@ -528,7 +528,7 @@ Fecha: 07/12 · It. 7 · RF-26.
 
 
 
-## D-026 · CdU31: huecos de agenda y huecos bloqueados
+## D-027 · CdU31: huecos de agenda y huecos bloqueados
 
 Fecha: 08/12 · It. 6 · Issue: #198
 

@@ -26,7 +26,7 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
     private final CitaRepositorio citas;
     private final Clock reloj;
     private final ServicioNotificacionCita notificacion;
-    /** CdU31 (D-026): huecos bloqueados a los que no se mueven citas (PX-3 del CdU28). */
+    /** CdU31 (D-027): huecos bloqueados a los que no se mueven citas (PX-3 del CdU28). */
     private final BloqueoHuecoRepositorio bloqueos;
 
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas) {

@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Implementación del CdU31 (D-026). Reutiliza la agenda del CdU28 y las citas del resto de casos de uso. */
+/** Implementación del CdU31 (D-027). Reutiliza la agenda del CdU28 y las citas del resto de casos de uso. */
 public class ServicioHuecosAgendaImpl implements ServicioHuecosAgenda {
 
     private final AgendaMedicoRepositorio agendas;

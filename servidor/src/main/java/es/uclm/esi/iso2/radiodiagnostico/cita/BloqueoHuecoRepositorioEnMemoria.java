@@ -11,7 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Bloqueos en memoria, como las agendas del CdU28 (D-021, D-026). Se pierden al parar el servidor. */
+/** Bloqueos en memoria, como las agendas del CdU28 (D-021, D-027). Se pierden al parar el servidor. */
 public class BloqueoHuecoRepositorioEnMemoria implements BloqueoHuecoRepositorio {
 
     private final Map<String, BloqueoHueco> bloqueos = new ConcurrentHashMap<>();

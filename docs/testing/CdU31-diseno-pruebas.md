@@ -4,7 +4,7 @@ Requisito: RF-22, el personal administrativo gestiona los huecos de agenda.
 Responsable: Lucas Cano · Iteración 6 · Issues #198 (#199 servidor, #200 cliente).
 Metodología: ISO II, T.4 Gestión de Testing, con el mismo formato que `CdU28-diseno-pruebas.md` y `CdU8-diseno-pruebas.md`. Todos los DNI son ficticios (RGPD).
 
-**Contexto.** El CdU31 trabaja sobre las agendas del CdU28 (D-021): cada agenda de un médico para un día se divide en huecos de la duración de una cita (30 minutos, `Cita.DURACION`). Cada hueco está **libre**, **ocupado** (tiene una cita no cancelada que se solapa con él) o **bloqueado** por el personal administrativo con un motivo. El administrativo consulta los huecos, bloquea uno libre y desbloquea uno bloqueado (D-026). Además cierra el **PX-3 del CdU28**: el CdU25 (asignar cita) y el CdU26 (reprogramar) rechazan una cita que caiga en un hueco bloqueado.
+**Contexto.** El CdU31 trabaja sobre las agendas del CdU28 (D-021): cada agenda de un médico para un día se divide en huecos de la duración de una cita (30 minutos, `Cita.DURACION`). Cada hueco está **libre**, **ocupado** (tiene una cita no cancelada que se solapa con él) o **bloqueado** por el personal administrativo con un motivo. El administrativo consulta los huecos, bloquea uno libre y desbloquea uno bloqueado (D-027). Además cierra el **PX-3 del CdU28**: el CdU25 (asignar cita) y el CdU26 (reprogramar) rechazan una cita que caiga en un hueco bloqueado.
 
 Reutiliza del CdU28 `AgendaMedicoRepositorio`, `AgendaMedico.contiene` y `AgendaNoEncontradaException`; de las citas, `CitaRepositorio.buscarEntreFechas`, `Cita.DURACION` y `HuecoOcupadoException` (CdU25); y `RegistroMedicos` con `UsuarioNoMedicoException` (CdU13/CdU14).
 
@@ -363,7 +363,7 @@ Each use se queda corto: con los valores no válidos, seis de los ocho casos aca
 
 | Id | Descripción | Estado |
 |---|---|---|
-| PX-3 (CdU28) | El CdU25 y el CdU26 no comprobaban los huecos de la agenda | Cerrado para los huecos bloqueados (D-026). Exigir que haya agenda para asignar una cita queda para el equipo: cambiaría el comportamiento del CdU25 y del CdU26 |
+| PX-3 (CdU28) | El CdU25 y el CdU26 no comprobaban los huecos de la agenda | Cerrado para los huecos bloqueados (D-027). Exigir que haya agenda para asignar una cita queda para el equipo: cambiaría el comportamiento del CdU25 y del CdU26 |
 | PX-4 | Los bloqueos están en memoria y se pierden al reiniciar el servidor, como las agendas del CdU28 (PX-2) | Pendiente del equipo |
 | PX-5 | Si se cierra una agenda (CdU28) que tiene huecos bloqueados, los bloqueos se quedan guardados y siguen impidiendo citas en esa sala a esa hora | Pendiente: decidir si cerrar la agenda borra sus bloqueos |
 
