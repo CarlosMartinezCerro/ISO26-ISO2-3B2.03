@@ -151,5 +151,15 @@ class ControladorSolicitudSeguimientoCdU13Test {
         public SolicitudSeguimiento setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public int getNumSolicitudes() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<PrioridadSolicitud, Integer> getPrioridadSolicitudes() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

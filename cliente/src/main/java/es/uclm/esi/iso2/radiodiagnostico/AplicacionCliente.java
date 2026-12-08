@@ -65,7 +65,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInforme
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorNotificarInformeImpl;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorResponderEncuesta;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorResponderEncuestaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaEstadisticas;
 import es.uclm.esi.iso2.radiodiagnostico.encuesta.ClienteEncuestasHttp;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ClienteEstadisticasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaResponderEncuesta;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.ClienteNotificacionInformeHttp;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaNotificarInforme;
@@ -193,7 +196,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CU29 · Gestionar lista de espera",
                         () -> abrirGestionarListaEspera(url)),
                 botonMenu("CdU30 · Gestionar prioridades",
-                        () -> abrirGestionarPrioridades(url)));
+                        () -> abrirGestionarPrioridades(url)),
+                botonMenu("CU36 · Generar estadísticas",
+                        () -> abrirEstadisticas(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -566,6 +571,14 @@ public class AplicacionCliente extends Application {
         vista.alPulsarEnviar(controlador::enviar);
 
         abrir(VentanaResponderEncuesta.TITULO, vista);
+    }
+
+    private static void abrirEstadisticas(String url) {
+        VentanaEstadisticas vista = new VentanaEstadisticas();
+        ControladorEstadisticasImpl controlador = new ControladorEstadisticasImpl(
+                vista, new ClienteEstadisticasHttp(url));
+        vista.alPulsarGenerar(controlador::cargarEstadisticas);
+        abrir(VentanaEstadisticas.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {

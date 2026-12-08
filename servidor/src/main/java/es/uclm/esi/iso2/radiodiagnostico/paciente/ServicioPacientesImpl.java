@@ -76,6 +76,11 @@ public class ServicioPacientesImpl implements ServicioPacientes {
         return paciente;
     }
 
+    @Override
+    public int getNumPacientes() {
+        return repositorio.contar();
+    }
+
     private void validarTexto(String valor, String campo) {
         if (valor == null || valor.trim().isBlank()) {
             throw new DatosInvalidosException("El campo " + campo + " es obligatorio.");

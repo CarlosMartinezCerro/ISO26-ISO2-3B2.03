@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.solicitud;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ServicioSolicitudes {
 
@@ -11,4 +12,8 @@ public interface ServicioSolicitudes {
     List<SolicitudPrueba> listarSolicitudesPendientes();
 
     SolicitudPrueba setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad);
+
+    int getNumSolicitudes();
+
+    Map<PrioridadSolicitud, Integer> getPrioridadSolicitudes();
 }

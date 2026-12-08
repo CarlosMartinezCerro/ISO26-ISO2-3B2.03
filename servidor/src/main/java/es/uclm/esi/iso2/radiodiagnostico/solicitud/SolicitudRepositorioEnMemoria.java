@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.solicitud;
 
 import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +40,21 @@ public class SolicitudRepositorioEnMemoria implements SolicitudRepositorio {
     @Override
     public synchronized void guardar(SolicitudPrueba solicitud) {
         solicitudes.put(solicitud.id(), solicitud);
+    }
+
+    @Override
+    public synchronized int contar() {
+        return solicitudes.size();
+    }
+
+    @Override
+    public synchronized Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+        Map<PrioridadSolicitud, Integer> resultado = new EnumMap<>(PrioridadSolicitud.class);
+        for (PrioridadSolicitud prioridad : PrioridadSolicitud.values()) {
+            resultado.put(prioridad, 0);
+        }
+        solicitudes.values().forEach(solicitud -> resultado.merge(solicitud.prioridad(), 1, Integer::sum));
+        return resultado;
     }
 
     @Override
