@@ -117,6 +117,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import java.util.concurrent.ForkJoinPool;
@@ -202,8 +203,13 @@ public class AplicacionCliente extends Application {
 
         menu.setPadding(new Insets(16));
 
+        ScrollPane desplazamiento = new ScrollPane(menu);
+        desplazamiento.setFitToWidth(true);
+        desplazamiento.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        desplazamiento.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
         ventana.setTitle(TITULO);
-        ventana.setScene(new Scene(menu));
+        ventana.setScene(new Scene(desplazamiento, 420, 600));
         ventana.show();
     }
 
