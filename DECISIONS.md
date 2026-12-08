@@ -490,3 +490,37 @@ La clase `JavaFxEnTests` intenta iniciar JavaFX y, cuando no dispone de un entor
 - Se mantendrá la compatibilidad con la ejecución local de los tests, tanto en entornos con pantalla gráfica como en entornos sin ella.
 - La configuración será transversal a los módulos y casos de uso, no exclusiva del CdU6.
 - Se comprobará el comportamiento del workflow después de integrar la modificación.
+
+
+## D-025 · CdU35: auditoría de actividades y accesos a datos clínicos
+
+Fecha: 07/12 · It. 7 · RF-26.
+
+**Contexto:** el CdU35 requiere registrar accesos y operaciones funcionales relevantes sobre información clínica y permitir su consulta a administradores autorizados. CdU34 define `AUDITAR_ACCESOS`, pero el inicio de sesión de CdU38 todavía no está implementado en esta iteración. Las operaciones de negocio usan repositorios MySQL independientes y no comparten una transacción con la auditoría.
+
+**Decisión:**
+
+1. Los eventos se guardarán de forma persistente en MySQL, en una tabla propia, con identificador, instante UTC, actor y rol cuando una fuente de identidad de confianza los proporcione, acción, recurso, identificador del recurso cuando corresponda, resultado y detalle técnico breve no clínico. Las consultas se ordenan de forma determinista y usan paginación acotada.
+2. Los eventos serán de solo inserción desde la aplicación. La API no expondrá edición ni borrado. No se guardarán cuerpos de peticiones, diagnósticos, informes, imágenes, credenciales, cookies ni tokens.
+3. La identidad solo podrá proceder de un proveedor de identidad del servidor. Mientras CdU38 no lo integre, se guardará como desconocida; no se inferirá a partir del DNI, rol o cualquier otro campo enviado por el cliente.
+4. La consulta de auditoría exigirá una identidad autenticada y que `ServicioRoles.tienePermiso(rol, AUDITAR_ACCESOS)` sea verdadero. Hasta que CdU38 proporcione esa identidad, la ruta responderá `401` y la consulta desde la interfaz quedará pendiente; no se crea un mecanismo de autenticación alternativo.
+5. Se guardará un evento de inicio antes de ejecutar una operación auditada y un evento final inmutable con resultado `EXITOSA`, `RECHAZADA` o `ERROR` cuando termine. Si no se puede guardar el inicio, la operación no se ejecuta y se responde `503`. Si falla el evento final, se responde `503` indicando que el resultado de negocio puede haberse aplicado y debe comprobarse antes de repetirlo. La auditoría y la operación de negocio no son atómicas; no se afirmará que un cambio se revirtió.
+6. El acceso a los datos de auditoría y los filtros se validan en el servidor. Los filtros de fecha se interpretan como instantes ISO-8601; página desde cero y tamaño limitado entre 1 y 100. No se incorporan valores de filtros al SQL salvo mediante parámetros.
+7. El permiso `AUDITAR_ACCESOS` ya existente en D-024 se reutiliza sin modificar los roles por defecto.
+
+**Alternativas:**
+
+- Tratar un DNI o rol del JSON como identidad: descartada, porque el cliente podría atribuir acciones a otra persona o elevar permisos.
+- Permitir la consulta antes de CdU38: descartada, porque hoy no se puede distinguir a un administrador autenticado.
+- Ignorar fallos de persistencia de auditoría: descartada, porque expondría datos o aceptaría operaciones sin la traza exigida.
+- Actualizar o borrar el evento inicial para fijar su resultado final: descartada, porque los eventos deben ser inmutables; se añade un evento final vinculado a la misma operación.
+- Afirmar atomicidad entre el evento y el cambio clínico: descartada, porque los repositorios actuales abren sus propias conexiones.
+
+**Motivo:** dejar constancia útil sin atribuciones falsas, proteger la lectura de la auditoría y explicitar los límites de consistencia del diseño existente.
+
+**Consecuencias:**
+
+- Se añade una tabla de auditoría y una migración `CREATE TABLE IF NOT EXISTS` para bases existentes.
+- CdU38 deberá adaptar su identidad autenticada al proveedor del servidor y a la visibilidad de la opción en el cliente antes de habilitar la consulta.
+- Ante fallo al guardar el evento final, el cliente recibirá un error explícito con resultado de negocio potencialmente incierto; se debe consultar el recurso antes de repetir una operación.
+- Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
