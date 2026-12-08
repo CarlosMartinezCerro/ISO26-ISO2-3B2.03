@@ -26,6 +26,8 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
     private final CitaRepositorio citas;
     private final Clock reloj;
     private final ServicioNotificacionCita notificacion;
+    /** CdU31 (D-026): huecos bloqueados a los que no se mueven citas (PX-3 del CdU28). */
+    private final BloqueoHuecoRepositorio bloqueos;
 
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas) {
         this(citas, Clock.systemDefaultZone(), null);
@@ -38,9 +40,16 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
 
     public ServicioReprogramacionCitasImpl(
             CitaRepositorio citas, Clock reloj, ServicioNotificacionCita notificacion) {
+        this(citas, reloj, notificacion, new BloqueoHuecoRepositorioEnMemoria());
+    }
+
+    /** CdU31: con los huecos bloqueados del servicio de huecos, para no mover citas a ellos. */
+    public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj,
+            ServicioNotificacionCita notificacion, BloqueoHuecoRepositorio bloqueos) {
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
         this.notificacion = notificacion;
+        this.bloqueos = Objects.requireNonNull(bloqueos, "El repositorio de bloqueos es obligatorio");
     }
 
     @Override
@@ -71,6 +80,10 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
         validarHorario(nuevaFechaHora);
         if (citas.existeSolapamiento(cita.sala(), nuevaFechaHora, Cita.DURACION, cita.id())) {
             throw new HuecoOcupadoException("La sala " + cita.sala() + " ya está ocupada el "
+                    + nuevaFechaHora.format(FORMATO_FECHA) + ".");
+        }
+        if (bloqueos.existeBloqueo(cita.sala(), nuevaFechaHora, Cita.DURACION)) {
+            throw new HuecoBloqueadoException("La sala " + cita.sala() + " tiene un hueco bloqueado el "
                     + nuevaFechaHora.format(FORMATO_FECHA) + ".");
         }
 

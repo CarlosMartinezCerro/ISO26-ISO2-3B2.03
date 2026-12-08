@@ -527,3 +527,33 @@ Fecha: 07/12 · It. 7 · RF-26.
 - Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
 
 
+
+## D-026 · CdU31: huecos de agenda y huecos bloqueados
+
+Fecha: 08/12 · It. 6 · Issue: #198
+
+**Contexto:** el CdU31 (RF-22) pide que el personal administrativo gestione los huecos de agenda. El CdU28 (D-021) ya guarda la agenda de cada médico para un día (franja y sala), y en sus consecuencias dejó dos cosas para el CdU31: calcular los huecos y que el CdU25 y el CdU26 comprueben la agenda (PX-3).
+
+**Decisión:**
+
+1. Un hueco es un tramo de la agenda de la duración de una cita (`Cita.DURACION`, 30 min), empezando en la hora de inicio de la agenda.
+2. Cada hueco está LIBRE, OCUPADO (se solapa con una cita no cancelada de la agenda, aunque no empiece a su hora) o BLOQUEADO (el administrativo lo ha bloqueado con un motivo).
+3. El administrativo puede consultar los huecos de una agenda, bloquear un hueco libre y desbloquear uno bloqueado. No se puede bloquear un hueco con cita ni uno ya bloqueado.
+4. Las validaciones son las del CdU28: médico con `RegistroMedicos`, DNI sin espacios y en mayúsculas, no se bloquea ni desbloquea en días pasados (sí se consulta). La hora tiene que ser el inicio de un hueco de la agenda. El motivo es obligatorio y tiene como mucho 200 caracteres.
+5. PX-3 del CdU28: el CdU25 (asignar cita) y el CdU26 (reprogramar) rechazan una cita que se solape con un hueco bloqueado de su sala. La excepción `HuecoBloqueadoException` hereda de `HuecoOcupadoException`, así que sus controladores responden igual que con un hueco ocupado sin cambiarlos. Sus constructores anteriores siguen funcionando, sin bloqueos.
+6. API REST: `GET /medicos/{dniMedico}/agenda/{fecha}/huecos`, y `POST` y `DELETE /medicos/{dniMedico}/agenda/{fecha}/huecos/{hora}/bloqueo` (cuerpo del `POST` `{"motivo"}`, hora `HH:mm`). Responde `200`, `400`, `403`, `404` (sin agenda), `409` (hueco ocupado, ya bloqueado o no bloqueado) o `500`, siempre con `{"correcto","mensaje","agenda","huecos"}`, como el CdU28.
+7. Los bloqueos se guardan en memoria (`BloqueoHuecoRepositorioEnMemoria`), como las agendas del CdU28. `Servidor.main` comparte el mismo repositorio de agendas entre el CdU28 y el CdU31, y el mismo de bloqueos entre el CdU31, el CdU25 y el CdU26.
+
+**Alternativas:**
+
+- Exigir que haya agenda para asignar o reprogramar una cita: descartada de momento porque cambia el comportamiento del CdU25 y del CdU26 y sus pruebas; queda para el equipo.
+- Guardar los huecos libres en vez de calcularlos: descartada, porque se desincronizarían al asignar, cancelar o reprogramar citas.
+- Una excepción nueva para el hueco bloqueado en el CdU25 y el CdU26: descartada, porque obligaría a tocar sus controladores.
+
+**Motivo:** cumplir RF-22 reutilizando la agenda del CdU28 y cerrar el PX-3 tocando lo mínimo el código de otros casos de uso.
+
+**Consecuencias:**
+
+- El CdU25 y el CdU26 tienen un constructor nuevo con el repositorio de bloqueos (cambio revisado con Ana y Roberto en la PR).
+- Pendiente del equipo: guardar agendas y bloqueos en MySQL y decidir si cerrar una agenda (CdU28) borra sus bloqueos.
+
