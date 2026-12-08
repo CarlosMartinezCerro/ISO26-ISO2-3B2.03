@@ -112,5 +112,10 @@ final class CasoAlta {
             // CdU24 añadió eliminar a la interfaz; el caso CdU22 no lo usa.
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

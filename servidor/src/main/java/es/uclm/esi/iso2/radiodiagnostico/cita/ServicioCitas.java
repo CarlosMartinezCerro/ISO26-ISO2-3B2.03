@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico.cita;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudNoEncontradaException;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Contrato del servidor para el CdU25 · Asignar cita solicitada. */
@@ -26,4 +27,8 @@ public interface ServicioCitas {
 
     Optional<Cita> buscarCitaPorSolicitud(String idSolicitud);
     List<Cita> buscarCitasPorPaciente(String dniPaciente);
+
+    int getNumCitas();
+
+    Map<EstadoCita, Integer> getEstadosCitas();
 }

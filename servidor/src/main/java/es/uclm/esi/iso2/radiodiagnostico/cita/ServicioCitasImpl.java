@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Map;
 
 public class ServicioCitasImpl implements ServicioCitas {
 
@@ -76,6 +77,16 @@ public class ServicioCitasImpl implements ServicioCitas {
     @Override
     public List<Cita> buscarCitasPorPaciente(String dniPaciente) {
         return citas.buscarPorDniPaciente(dniPaciente);
+    }
+
+    @Override
+    public int getNumCitas() {
+        return citas.contar();
+    }
+
+    @Override
+    public Map<EstadoCita, Integer> getEstadosCitas() {
+        return citas.contarPorEstado();
     }
 
     private void validar(DatosAsignacionCita datos) {

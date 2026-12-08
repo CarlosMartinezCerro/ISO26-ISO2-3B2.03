@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.solicitud;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface SolicitudRepositorio {
@@ -17,6 +18,10 @@ public interface SolicitudRepositorio {
 
     /** Guarda la solicitud, sustituyendo la que tenga el mismo id. */
     void guardar(SolicitudPrueba solicitud);
+
+    int contar();
+
+    Map<PrioridadSolicitud, Integer> contarPorPrioridad();
 
     /** Cambia atómicamente a CANCELADA solo si el propietario coincide y sigue PENDIENTE. */
     default boolean cancelarPendiente(String id, String dniMedico) {

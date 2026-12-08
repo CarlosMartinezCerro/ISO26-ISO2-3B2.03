@@ -327,6 +327,11 @@ class ServicioNotificacionesImplCdU5Test {
                     // CdU24 añadió eliminar a la interfaz; este test no lo usa.
                     throw new UnsupportedOperationException();
                 }
+
+                @Override
+                public int contar() {
+                    throw new UnsupportedOperationException();
+                }
             } : memoria;
             notificaciones = new RepositorioNotificacionesFalso(r);
             previas = switch (n) {

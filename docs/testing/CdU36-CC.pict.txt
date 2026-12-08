@@ -1,0 +1,4 @@
+# CdU36: ramas del controlador cliente. Excepción y respuesta null se cubren en each use.
+correcto: SI, NO
+estadisticas: PRESENTES	NULL
+mensaje: TEXTO, BLANCO

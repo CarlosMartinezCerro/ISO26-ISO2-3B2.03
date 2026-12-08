@@ -33,4 +33,9 @@ public class PacienteRepositorioEnMemoria implements PacienteRepositorio {
         Objects.requireNonNull(dni, "El DNI es obligatorio");
         return pacientes.remove(dni) != null;
     }
+
+    @Override
+    public int contar() {
+        return pacientes.size();
+    }
 }

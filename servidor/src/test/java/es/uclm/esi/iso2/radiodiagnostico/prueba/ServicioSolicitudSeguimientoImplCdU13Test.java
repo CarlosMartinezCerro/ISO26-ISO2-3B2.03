@@ -338,5 +338,15 @@ class ServicioSolicitudSeguimientoImplCdU13Test {
         public void guardar(SolicitudSeguimiento solicitud) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

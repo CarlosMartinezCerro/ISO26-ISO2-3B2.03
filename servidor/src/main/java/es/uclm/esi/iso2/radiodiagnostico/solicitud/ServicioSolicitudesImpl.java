@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico.solicitud;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicos;
@@ -93,5 +94,15 @@ public class ServicioSolicitudesImpl implements ServicioSolicitudes {
         SolicitudPrueba actualizada = solicitud.conPrioridad(nuevaPrioridad);
         solicitudes.guardar(actualizada);
         return actualizada;
+    }
+
+    @Override
+    public int getNumSolicitudes() {
+        return solicitudes.contar();
+    }
+
+    @Override
+    public Map<PrioridadSolicitud, Integer> getPrioridadSolicitudes() {
+        return solicitudes.contarPorPrioridad();
     }
 }

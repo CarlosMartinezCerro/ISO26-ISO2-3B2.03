@@ -4,9 +4,15 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.Cita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaNoEncontradaException;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoCita;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedia;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedico;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorio;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
+import java.util.TreeMap;
 
 /** Implementación del CdU9: comprueba la encuesta y la cita, y la guarda una sola vez por cita. */
 public class ServicioEncuestasImpl implements ServicioEncuestas {
@@ -16,15 +22,27 @@ public class ServicioEncuestasImpl implements ServicioEncuestas {
     static final int MAXIMO_COMENTARIO = 500;
 
     private final CitaRepositorio citas;
+    private final SolicitudRepositorio solicitudes;
     private final EncuestaRepositorio encuestas;
     private final Clock reloj;
 
     public ServicioEncuestasImpl(CitaRepositorio citas, EncuestaRepositorio encuestas) {
-        this(citas, encuestas, Clock.systemDefaultZone());
+        this(citas, null, encuestas, Clock.systemDefaultZone());
     }
 
     public ServicioEncuestasImpl(CitaRepositorio citas, EncuestaRepositorio encuestas, Clock reloj) {
+        this(citas, null, encuestas, reloj);
+    }
+
+    public ServicioEncuestasImpl(CitaRepositorio citas, SolicitudRepositorio solicitudes,
+                                 EncuestaRepositorio encuestas) {
+        this(citas, solicitudes, encuestas, Clock.systemDefaultZone());
+    }
+
+    public ServicioEncuestasImpl(CitaRepositorio citas, SolicitudRepositorio solicitudes,
+                                 EncuestaRepositorio encuestas, Clock reloj) {
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
+        this.solicitudes = solicitudes;
         this.encuestas = Objects.requireNonNull(encuestas, "El repositorio de encuestas es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
     }
@@ -59,6 +77,68 @@ public class ServicioEncuestasImpl implements ServicioEncuestas {
                 LocalDateTime.now(reloj));
         encuestas.guardar(encuesta);
         return encuesta;
+    }
+
+    @Override
+    public List<PuntuacionMedico> getPuntuacionesMedicos() {
+        TreeMap<String, AcumuladorPuntuaciones> puntuaciones = new TreeMap<>();
+        for (Encuesta encuesta : encuestas.buscarTodas()) {
+            puntuaciones.computeIfAbsent(dniMedico(encuesta), clave -> new AcumuladorPuntuaciones())
+                    .agregar(encuesta);
+        }
+        return puntuaciones.entrySet().stream()
+                .map(entrada -> entrada.getValue().aPuntuacionMedico(entrada.getKey()))
+                .toList();
+    }
+
+    @Override
+    public PuntuacionMedia getPuntuacionMedia() {
+        AcumuladorPuntuaciones puntuaciones = new AcumuladorPuntuaciones();
+        encuestas.buscarTodas().forEach(puntuaciones::agregar);
+        return puntuaciones.aPuntuacionMedia();
+    }
+
+    private String dniMedico(Encuesta encuesta) {
+        if (solicitudes == null) {
+            return "DESCONOCIDO";
+        }
+        return citas.buscarPorId(encuesta.idCita())
+                .flatMap(cita -> solicitudes.buscarPorId(cita.idSolicitud()))
+                .map(SolicitudPrueba::dniMedico)
+                .filter(dni -> dni != null && !dni.isBlank())
+                .orElse("DESCONOCIDO");
+    }
+
+    private static final class AcumuladorPuntuaciones {
+        private double atencion;
+        private double puntualidad;
+        private double instalaciones;
+        private double informacion;
+        private double global;
+        private int cantidad;
+
+        private void agregar(Encuesta encuesta) {
+            atencion += encuesta.atencion();
+            puntualidad += encuesta.puntualidad();
+            instalaciones += encuesta.instalaciones();
+            informacion += encuesta.informacion();
+            global += encuesta.media();
+            cantidad++;
+        }
+
+        private PuntuacionMedia aPuntuacionMedia() {
+            if (cantidad == 0) {
+                return new PuntuacionMedia(null, null, null, null, null, 0);
+            }
+            return new PuntuacionMedia(atencion / cantidad, puntualidad / cantidad, instalaciones / cantidad,
+                    informacion / cantidad, global / cantidad, cantidad);
+        }
+
+        private PuntuacionMedico aPuntuacionMedico(String dniMedico) {
+            PuntuacionMedia media = aPuntuacionMedia();
+            return new PuntuacionMedico(dniMedico, media.atencion(), media.puntualidad(), media.instalaciones(),
+                    media.informacion(), media.global(), media.numEncuestas());
+        }
     }
 
     private static String obligatorio(String valor, String campo) {
