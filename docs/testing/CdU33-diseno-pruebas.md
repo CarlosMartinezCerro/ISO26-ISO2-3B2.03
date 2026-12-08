@@ -1216,13 +1216,13 @@ Hay 7 filas marcadas con ⚠ sin contar las repetidas.
 | SU-8 | El CdU25 y el horario | El CdU25 sigue sin comprobarlo | Fuera del alcance | Acordada |
 | SU-9 | Permisos | Sin comprobación de rol; `TODO(permisos)` | Como en los demás casos de uso | Acordada |
 | SU-10 | Código del alta | 200, no 201 | Para seguir la lista de códigos acordada | Acordada |
-| SU-11 | Cómo se busca el tipo de la URL | Recortado y sin distinguir mayúsculas (`␣tac␣` es TAC) | Como el duplicado del alta | Propuesta |
-| SU-12 | Espacios internos | `Resonancia␣␣magnética` y `Resonancia magnética` son tipos distintos | Solo se recortan los extremos | Propuesta |
-| SU-13 | Cómo compara cada caso de uso el tipo | El CdU12, el nombre exacto recortado; el CdU13, sin mayúsculas (como antes del CdU33) | No cambiar el comportamiento de los dos | Propuesta |
-| SU-14 | Cliente HTTP con el nombre null | `NullPointerException` sin enviar nada | Precondición: el controlador solo envía el tipo seleccionado | Propuesta |
-| SU-15 | Qué se muestra si el cambio sale bien y la recarga falla | El éxito y después el error de conexión | Como en el CdU26 y el CdU30 | Propuesta |
-| SU-16 | Medianoche | 00:00 vale como apertura y no como cierre: el horario no puede cruzar la medianoche | Un horario es un tramo de un mismo día | Propuesta |
-| SU-17 | Orden de validación del horario | Presencia, duración, segundos, orden y tramos | Para que el oráculo de pairwise sea exacto | Propuesta |
+| SU-11 | Cómo se busca el tipo de la URL | Recortado y sin distinguir mayúsculas (`␣tac␣` es TAC) | Como el duplicado del alta | Acordada |
+| SU-12 | Espacios internos | `Resonancia␣␣magnética` y `Resonancia magnética` son tipos distintos | Solo se recortan los extremos | Acordada |
+| SU-13 | Cómo compara cada caso de uso el tipo | El CdU12, el nombre exacto recortado; el CdU13, sin mayúsculas (como antes del CdU33) | No cambiar el comportamiento de los dos | Acordada |
+| SU-14 | Cliente HTTP con el nombre null | `NullPointerException` sin enviar nada | Precondición: el controlador solo envía el tipo seleccionado | Acordada |
+| SU-15 | Qué se muestra si el cambio sale bien y la recarga falla | El éxito y después el error de conexión | Como en el CdU26 y el CdU30 | Acordada |
+| SU-16 | Medianoche | 00:00 vale como apertura y no como cierre: el horario no puede cruzar la medianoche | Un horario es un tramo de un mismo día | Acordada |
+| SU-17 | Orden de validación del horario | Presencia, duración, segundos, orden y tramos | Para que el oráculo de pairwise sea exacto | Acordada |
 
 ---
 
