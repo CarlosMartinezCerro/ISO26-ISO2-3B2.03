@@ -375,8 +375,32 @@ Las clases de prueba de la tabla del apartado 2 implementan todos los casos de e
 
 ### C.1 Primera ejecución
 
-*(Rellenar con la salida de `mvn clean verify`.)*
+Antes de `mvn` se ejecutaron las pruebas que no necesitan ni Javalin ni JavaFX con un ejecutor local: 192 correctas y 0 fallidas (servicio, bloqueo, PX-3 y controlador del servidor; cliente HTTP y controlador del cliente). Quedaban pendientes de `mvn` las 3 pruebas de rutas y las 14 de la ventana.
 
-### C.2 Cobertura (JaCoCo)
+### C.2 `mvn clean verify` y cobertura (JaCoCo)
 
-*(Rellenar con los porcentajes de JaCoCo de `servidor` y `cliente`.)*
+`mvn clean verify` (08/12/2026, versión 0.35.0-SNAPSHOT) → **BUILD SUCCESS**: servidor 3715 tests y cliente 2686, 0 fallos y 0 errores; se cumplen las reglas de cobertura del proyecto. Las 209 pruebas del CdU31 pasan todas a la primera, y también las del CdU25 y el CdU26 tras añadir la comprobación del PX-3.
+
+| Clase de prueba | Ejecuciones |
+|---|---|
+| `ServicioHuecosAgendaImplCdU31Test` | 100 |
+| `ControladorHuecosAgendaCdU31Test` | 28 |
+| `CitasEnHuecoBloqueadoCdU31Test` | 12 |
+| `BloqueoHuecoCdU31Test` | 11 |
+| `RutasHuecosAgendaCdU31Test` | 3 |
+| `ClienteHuecosAgendaHttpCdU31Test` | 16 |
+| `ControladorGestionarHuecosImplCdU31Test` | 25 |
+| `VentanaGestionarHuecosCdU31Test` | 14 |
+| **Total** | **209** |
+
+| Módulo | Instrucciones | Ramas |
+|---|---|---|
+| Servidor, paquete `cita` | 92 % | 88 % |
+| Servidor, paquete `controlador` | 86 % | 69 % |
+| Servidor (total) | 83 % | 76 % |
+| Cliente, paquete `cita` | 95 % | 82 % |
+| Cliente, paquete `controlador` | 95 % | 92 % |
+| Cliente, paquete `vista` | 86 % | 74 % |
+| Cliente (total) | 87 % | 83 % |
+
+El aviso de JaCoCo sobre `ControladorAltaPacienteImpl` (regla propia del CdU22) ya aparecía antes de este caso de uso y no lo afecta.
