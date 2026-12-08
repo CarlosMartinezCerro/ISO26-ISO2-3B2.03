@@ -5,7 +5,13 @@ import es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedia;
 import es.uclm.esi.iso2.radiodiagnostico.estadisticas.PuntuacionMedico;
 import java.util.Locale;
 import java.util.Map;
+import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -58,6 +64,10 @@ public class VentanaEstadisticas extends VBox implements VistaEstadisticas {
         contenido.getChildren().add(new Label("Citas realizadas: " + valor(estadisticas.citasRealizadas())));
         contenido.getChildren().add(new Label("Citas canceladas: " + valor(estadisticas.citasCanceladas())));
 
+        contenido.getChildren().add(crearGraficoSolicitudesPorPrioridad(estadisticas.solicitudesPorPrioridad()));
+        contenido.getChildren().add(crearGraficoCitasAsignadasConfirmadas(
+                estadisticas.citasAsignadas(), estadisticas.citasConfirmadas()));
+
         contenido.getChildren().add(new Label("Puntuaciones medias por médico:"));
         if (estadisticas.puntuacionesMedicos() == null || estadisticas.puntuacionesMedicos().isEmpty()) {
             contenido.getChildren().add(new Label("No hay puntuaciones disponibles."));
@@ -70,6 +80,7 @@ public class VentanaEstadisticas extends VBox implements VistaEstadisticas {
                         valor(puntuacion.global()), puntuacion.numEncuestas())));
             }
         }
+        contenido.getChildren().add(crearGraficoPuntuacionesGlobales(estadisticas.puntuacionesMedicos()));
         contenido.getChildren().add(new Label("Puntuación media global: "
                 + puntuacionMedia(estadisticas.puntuacionMedia())));
 
@@ -93,6 +104,74 @@ public class VentanaEstadisticas extends VBox implements VistaEstadisticas {
         alerta.setHeaderText("No se han podido generar las estadísticas");
         alerta.setContentText(mensaje);
         alerta.showAndWait();
+    }
+
+    private static PieChart crearGraficoSolicitudesPorPrioridad(Map<String, Integer> prioridades) {
+        int urgente = prioridades == null ? 0 : prioridades.getOrDefault("URGENTE", 0);
+        int preferente = prioridades == null ? 0 : prioridades.getOrDefault("PREFERENTE", 0);
+        int ordinario = prioridades == null ? 0 : prioridades.getOrDefault("ORDINARIO", 0);
+
+        PieChart grafico = new PieChart(FXCollections.observableArrayList(
+                new PieChart.Data("Urgente (" + urgente + ")", urgente),
+                new PieChart.Data("Preferente (" + preferente + ")", preferente),
+                new PieChart.Data("Ordinario (" + ordinario + ")", ordinario)));
+        grafico.setId("graficoSolicitudesPrioridad");
+        grafico.setTitle("Solicitudes por prioridad");
+        grafico.setLegendVisible(true);
+        grafico.setLabelsVisible(false);
+        grafico.setClockwise(true);
+        grafico.setPrefHeight(280);
+        grafico.setMinHeight(280);
+        return grafico;
+    }
+
+    private static PieChart crearGraficoCitasAsignadasConfirmadas(Integer asignadas, Integer confirmadas) {
+        int valorAsignadas = asignadas == null ? 0 : asignadas;
+        int valorConfirmadas = confirmadas == null ? 0 : confirmadas;
+
+        PieChart grafico = new PieChart(FXCollections.observableArrayList(
+                new PieChart.Data("Asignadas (" + valorAsignadas + ")", valorAsignadas),
+                new PieChart.Data("Confirmadas (" + valorConfirmadas + ")", valorConfirmadas)));
+        grafico.setId("graficoCitasAsignadasConfirmadas");
+        grafico.setTitle("Citas asignadas frente a confirmadas");
+        grafico.setLegendVisible(true);
+        grafico.setLabelsVisible(false);
+        grafico.setClockwise(true);
+        grafico.setPrefHeight(280);
+        grafico.setMinHeight(280);
+        return grafico;
+    }
+
+    private static BarChart<String, Number> crearGraficoPuntuacionesGlobales(
+            java.util.List<PuntuacionMedico> puntuacionesMedicos) {
+        CategoryAxis ejeX = new CategoryAxis();
+        ejeX.setLabel("Médico");
+        NumberAxis ejeY = new NumberAxis();
+        ejeY.setLabel("Puntuación global");
+        ejeY.setAutoRanging(false);
+        ejeY.setLowerBound(0);
+        ejeY.setUpperBound(5);
+        ejeY.setTickUnit(1);
+
+        BarChart<String, Number> grafico = new BarChart<>(ejeX, ejeY);
+        grafico.setId("graficoPuntuacionesGlobales");
+        grafico.setTitle("Puntuaciones globales por médico");
+        grafico.setLegendVisible(false);
+        grafico.setAnimated(false);
+        grafico.setPrefHeight(320);
+        grafico.setMinHeight(320);
+
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        serie.setName("Global");
+        if (puntuacionesMedicos != null) {
+            for (PuntuacionMedico puntuacion : puntuacionesMedicos) {
+                String medico = puntuacion.dniMedico() == null ? "Desconocido" : puntuacion.dniMedico();
+                double global = puntuacion.global() == null ? 0.0 : puntuacion.global();
+                serie.getData().add(new XYChart.Data<>(medico, global));
+            }
+        }
+        grafico.getData().add(serie);
+        return grafico;
     }
 
     private static String totalSolicitudes(Estadisticas estadisticas) {

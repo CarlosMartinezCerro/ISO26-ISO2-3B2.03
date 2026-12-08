@@ -258,6 +258,7 @@ class VentanaEstadisticasCdU36Test {
     private List<String> textosContenido() {
         VBox contenido = (VBox) ((ScrollPane) ventana.getChildren().get(2)).getContent();
         return contenido.getChildren().stream()
+                .filter(Label.class::isInstance)
                 .map(Label.class::cast)
                 .map(Label::getText)
                 .toList();
