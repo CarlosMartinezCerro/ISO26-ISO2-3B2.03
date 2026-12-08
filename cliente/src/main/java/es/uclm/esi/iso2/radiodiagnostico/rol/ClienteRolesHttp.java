@@ -15,7 +15,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
-/** Implementación de {@link ClienteRoles} sobre la API REST del servidor (D-009, D-022). */
+/** Implementación de {@link ClienteRoles} sobre la API REST del servidor (D-009, D-024). */
 public class ClienteRolesHttp implements ClienteRoles {
 
     private static final Duration TIEMPO_CONEXION = Duration.ofSeconds(10);

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 /**
  * CdU34 · Configurar roles y permisos (MVC, D-007). Guarda los roles que ha devuelto el servidor para marcar
  * los permisos al cambiar de rol sin volver a pedirlos. Las reglas (por ejemplo, que el administrador no pierda
- * la gestión de roles) las comprueba el servidor (D-022).
+ * la gestión de roles) las comprueba el servidor (D-024).
  */
 public class ControladorConfigurarRolesImpl implements ControladorConfigurarRoles {
 

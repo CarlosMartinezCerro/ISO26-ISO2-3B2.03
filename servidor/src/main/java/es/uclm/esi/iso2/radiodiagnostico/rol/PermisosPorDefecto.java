@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Permisos con los que arranca cada rol y a los que vuelve al restablecerlo (CdU34, D-022). Salen del diagrama
+ * Permisos con los que arranca cada rol y a los que vuelve al restablecerlo (CdU34, D-024). Salen del diagrama
  * de casos de uso: el médico hereda del usuario de historial, que hereda del paciente.
  */
 public final class PermisosPorDefecto {
