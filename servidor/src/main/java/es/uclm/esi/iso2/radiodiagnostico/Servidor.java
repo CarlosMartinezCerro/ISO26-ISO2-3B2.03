@@ -18,6 +18,11 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAgendaMedico;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorInformesOperativos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasInformesOperativos;
+import es.uclm.esi.iso2.radiodiagnostico.informeoperativo.ServicioInformesOperativosImpl;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioCancelacionCitas;
@@ -199,8 +204,11 @@ public final class Servidor {
         ImagenRepositorio imagenes = repositorioImagenes();
         // CdU27 (administrativo) y CdU4 (paciente) cancelan con el mismo servicio, para que sigan las
         // mismas reglas (D-016) y sus cancelaciones queden en el mismo registro.
+        // CdU32: el informe operativo lee las mismas cancelaciones y agendas que registran el CdU27/CdU4 y el CdU28.
+        CancelacionRepositorio registroCancelaciones = new CancelacionRepositorioEnMemoria();
+        AgendaMedicoRepositorio agendasMedicos = new AgendaMedicoRepositorioEnMemoria();
         ServicioCancelacionCitas cancelacion = new ServicioCancelacionCitasImpl(citas, solicitudes,
-                new CancelacionRepositorioEnMemoria());
+                registroCancelaciones);
         // Los mismos informes para el CdU de informes y para el CdU7 (notificar informe).
         ServicioInforme informes = new ServicioInformeImpl(new HistorialClinicoSimulado());
         // El mismo servicio de notificaciones se reutiliza por CdU5, CdU6 y CdU7.
@@ -216,6 +224,10 @@ public final class Servidor {
                 // CdU23: consultar y modificar un paciente.
                 new RutasModificacionPacientes(new ControladorModificacionPacientes(
                         new ServicioModificacionPacientesImpl(pacientes))),
+                // CdU32: informes operativos de ocupación de agendas, tiempos de espera y cancelaciones.
+                new RutasInformesOperativos(new ControladorInformesOperativos(
+                        new ServicioInformesOperativosImpl(agendasMedicos, citas, solicitudes,
+                                registroCancelaciones))),
                 // CdU34: configurar roles y permisos.
                 new RutasRoles(new ControladorRoles(
                         roles)),
@@ -262,7 +274,7 @@ public final class Servidor {
 
                 // CdU28: agendas de los médicos sobre las mismas citas, para ver y proteger las ya asignadas.
                 new RutasAgendaMedico(new ControladorAgendaMedico(
-                        new ServicioAgendaMedicoImpl(new AgendaMedicoRepositorioEnMemoria(), citas,
+                        new ServicioAgendaMedicoImpl(agendasMedicos, citas,
                                 new RegistroMedicosSimulado()))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(

@@ -527,3 +527,35 @@ Fecha: 07/12 · It. 7 · RF-26.
 - Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
 
 
+## D-026 · CdU32: informes operativos
+
+Fecha: 08/12 · It. 6 · RF-23
+
+**Contexto:** el CdU32 (RF-23) pide informes operativos sobre ocupación de agendas, tiempos de espera y cancelaciones. Los datos ya existen:
+- las agendas del CdU28;
+- las citas de los CdU25, CdU26, CdU27 y CdU4 (las canceladas no se borran);
+- la fecha de las solicitudes del CdU12/CdU30;
+- el registro de cancelaciones del CdU27.
+
+**Decisión:**
+
+1. El informe se pide para un periodo entre dos fechas, ambas incluidas, de como mucho 366 días. Las fechas van en formato `aaaa-mm-dd`.
+2. **Ocupación:** cada agenda del periodo se divide en huecos de 30 minutos (`Cita.DURACION`), redondeando hacia abajo. Un hueco está ocupado si tiene una cita no cancelada que empieza y termina dentro de la franja, en la misma sala (`AgendaMedico.contiene`). El porcentaje nunca pasa del 100 %. Las agendas salen ordenadas por día, sala y médico.
+3. **Tiempo de espera:** son los días entre la fecha de la solicitud y el día de la cita, para las citas no canceladas del periodo. Si la solicitud no existe o no tiene fecha (solicitudes anteriores al CdU30), la cita se cuenta aparte como «sin fecha». Una espera negativa, que sería un dato erróneo, cuenta como 0.
+4. **Cancelaciones:** son las citas canceladas sobre el total de citas del periodo, de cualquier estado. Los motivos se sacan del registro de cancelaciones de las citas del periodo, agrupados por texto sin los espacios de los extremos, con «Sin motivo» si está vacío y ordenados de más a menos veces.
+5. Los porcentajes y la media llevan un decimal. Si no hay nada que contar valen 0, sin dividir por cero.
+6. **API REST:** `GET /informes-operativos?desde=...&hasta=...` responde `200`, `400` (fechas) o `500` (error interno), siempre con `{"correcto","mensaje","informe"}`, como el CdU34 (D-024).
+7. El informe solo lee datos. Para que vea lo mismo que el resto de casos de uso, `Servidor` comparte un único repositorio de agendas (CdU28) y uno de cancelaciones (CdU27/CdU4).
+8. El cliente muestra el informe como texto. `FormatoInformeOperativo` está separado de la ventana para poder probarlo sin JavaFX.
+
+**Alternativas:**
+
+- Guardar los informes generados: descartada, porque se pueden volver a generar en cualquier momento a partir de los datos.
+- Exportar a PDF o CSV: queda fuera de RF-23. El texto se puede copiar desde la ventana.
+
+**Motivo:** cumplir RF-23 reutilizando los datos que ya guardan otros casos de uso, sin tocar sus reglas.
+
+**Consecuencias:**
+
+- Cuando esté el CdU38, solo podrá generar informes quien tenga el permiso `GENERAR_INFORMES_OPERATIVOS` (D-024).
+- Las agendas y las cancelaciones siguen en memoria, así que al reiniciar el servidor el informe empieza vacío.

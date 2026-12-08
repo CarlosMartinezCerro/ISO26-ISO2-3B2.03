@@ -92,6 +92,10 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaBajaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaModificarPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfigurarRoles;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaInformesOperativos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGenerarInforme;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGenerarInformeImpl;
+import es.uclm.esi.iso2.radiodiagnostico.informeoperativo.ClienteInformesOperativosHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarRoles;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ClienteRolesHttp;
@@ -150,6 +154,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirBajaPaciente(url)),
                 botonMenu("CdU34 · Configurar roles y permisos",
                         () -> abrirConfigurarRoles(url)),
+                botonMenu("CdU32 · Generar informes operativos",
+                        () -> abrirInformesOperativos(url)),
                 botonMenu("CdU17 · Crear imagen",
                         () -> abrirCrearImagen(url)),
                 botonMenu("CdU19 · Consultar imagen",
@@ -224,6 +230,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarAlta(controlador::darDeAlta);
 
         abrir(VentanaAltaPaciente.TITULO, vista);
+    }
+
+    private static void abrirInformesOperativos(String url) {
+        VentanaInformesOperativos vista = new VentanaInformesOperativos();
+
+        ControladorGenerarInforme controlador =
+                new ControladorGenerarInformeImpl(
+                        vista,
+                        new ClienteInformesOperativosHttp(url));
+
+        vista.alPulsarGenerar(controlador::generar);
+
+        abrir(VentanaInformesOperativos.TITULO, vista);
     }
 
     private static void abrirConfigurarRoles(String url) {
