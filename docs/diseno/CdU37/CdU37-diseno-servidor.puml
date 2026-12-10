@@ -1,0 +1,66 @@
+@startuml CdU37-diseno-servidor
+title CdU37 · Registrar admisión · diseño del servidor
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+package controlador {
+  class RutasAdmisiones {
+    +RUTA = "/admisiones"
+    +registrar(app : Javalin)
+  }
+  class ControladorAdmisiones {
+    +registrarAdmision(datos : DatosAdmision) : Respuesta
+    +consultarAdmisiones(fecha : String) : Respuesta
+  }
+}
+package admision {
+  interface ServicioAdmision {
+    +registrarAdmision(idCita, dniPaciente) : Admision
+    +consultarAdmisiones(fecha : LocalDate) : List<Admision>
+  }
+  class ServicioAdmisionImpl
+  interface AdmisionRepositorio {
+    +guardarSiNoExiste(a : Admision) : boolean
+    +buscarPorCita(idCita) : Optional<Admision>
+    +buscarPorFecha(fecha) : List<Admision>
+  }
+  class AdmisionRepositorioEnMemoria
+  class Admision <<record>> {
+    idCita, dniPaciente, tipoPrueba, sala
+    fechaHoraCita, fechaHoraLlegada, numeroEpisodio
+  }
+  class DatosAdmision <<record>>
+  class ResultadoAdmision <<record>>
+  class CitaNoAdmisibleException
+  class AdmisionYaRegistradaException
+  class DatosAdmisionInvalidosException
+  class SistemaAdmisionNoDisponibleException
+}
+package sistemasexternos {
+  interface SistemaAdmision {
+    +registrar(a : Admision) : String
+  }
+  class SistemaAdmisionSimulado
+  interface HistorialClinico
+}
+package cita <<reutilizado>> {
+  interface CitaRepositorio
+  class Cita <<record>>
+  enum EstadoCita
+  class CitaNoEncontradaException
+}
+package paciente <<reutilizado>> {
+  interface PacienteRepositorio
+  class PacienteNoEncontradoException
+}
+RutasAdmisiones --> ControladorAdmisiones
+ControladorAdmisiones --> ServicioAdmision
+ServicioAdmisionImpl ..|> ServicioAdmision
+ServicioAdmisionImpl --> CitaRepositorio
+ServicioAdmisionImpl --> PacienteRepositorio
+ServicioAdmisionImpl --> AdmisionRepositorio
+ServicioAdmisionImpl --> SistemaAdmision
+AdmisionRepositorioEnMemoria ..|> AdmisionRepositorio
+SistemaAdmisionSimulado ..|> SistemaAdmision
+AdmisionRepositorio ..> Admision
+ResultadoAdmision o-- Admision
+@enduml

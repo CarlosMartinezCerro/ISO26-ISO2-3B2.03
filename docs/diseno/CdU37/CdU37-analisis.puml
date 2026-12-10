@@ -1,0 +1,21 @@
+@startuml CdU37-analisis
+title CdU37 · Registrar admisión · modelo de análisis
+skinparam shadowing false
+actor "Personal administrativo" as PA
+boundary "VentanaRegistrarAdmision" as V
+control "ControladorRegistrarAdmision" as CC
+boundary "API REST /admisiones" as API
+control "ServicioAdmision" as S
+entity "Cita (CdU25)" as Ci
+entity "Paciente (CdU22)" as Pa
+entity "Admision" as Ad
+boundary "Sistema de admisión\ndel hospital (RF-27)" as SA
+PA -- V
+V -- CC
+CC -- API
+API -- S
+S -- Ci
+S -- Pa
+S -- Ad
+S -- SA
+@enduml
