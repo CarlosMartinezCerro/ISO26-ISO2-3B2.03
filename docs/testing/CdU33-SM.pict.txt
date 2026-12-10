@@ -1,0 +1,13 @@
+# CdU33, unidad SM: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU33-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU33-SM.pict.txt
+# Comprobar:  pict CdU33-SM.pict.txt /e:CdU33-SM.semilla.txt
+#             La semilla son los 28 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+nombre: N1, N2, N3, N4, N5, N6, N7
+disponible: D1, D2, D3
+admiteSeguimiento: S1, S2, S3
+catalogo: E1, E2, E3, E4

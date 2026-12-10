@@ -527,3 +527,30 @@ Fecha: 07/12 · It. 7 · RF-26.
 - Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
 
 
+## D-026 · CdU33: configurar parámetros
+
+- **Fecha:** 08/12/2026 · **Responsable:** Roberto
+- **Contexto:** RF-24 habla de tipos de prueba, protocolos, horarios, políticas de citación y prioridades. Hoy el horario son constantes de `Cita` (con un `TODO(CdU33)`) y los tipos de prueba están duplicados en dos catálogos (`CatalogoPruebas` del CdU12 y `CatalogoTiposPruebaSimulado` del CdU13). Los protocolos y las políticas de citación no existen.
+- **Decisión:**
+  - Son configurables el **horario de citación** (apertura, cierre y duración: 10, 15, 20, 30 o 60 min) y el **catálogo de tipos de prueba** (alta, disponible o no, admite seguimiento).
+  - Hay un único catálogo para el CdU12 y el CdU13.
+  - Los demás casos de uso leen los valores a través de `ParametrosSistema`, cuyos valores por defecto son los actuales (08:00-20:00, 30 min y los 5 tipos).
+  - Los cambios no son retroactivos.
+  - No se puede dejar el catálogo sin ningún tipo disponible.
+  - Quedan fuera las prioridades (el enum se guarda en la base de datos), los protocolos, las políticas de citación y las longitudes máximas (dependen del tamaño de las columnas).
+  - Rutas: `/parametros`, `/parametros/horario` y `/parametros/tipos-prueba`.
+- **Consecuencias:** nuevas tablas `parametro_horario` y `tipo_prueba` en `schema.sql`. El CdU25 sigue sin comprobar el horario (pendiente).
+
+## D-027 · CdU30: gestionar prioridades
+
+- **Fecha:** 05/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU29 ya lista las solicitudes pendientes y cambia su prioridad, pero sin motivo, sin comprobar el estado y sin registro. Las solicitudes no guardaban ninguna fecha.
+- **Decisión:**
+  - El CdU30 (RF-21) solo gestiona solicitudes diagnósticas PENDIENTES; los seguimientos siguen en el CdU29.
+  - Motivo obligatorio (máximo 200 caracteres). Se rechaza si la solicitud no está PENDIENTE o si la prioridad es la misma.
+  - Cada cambio se registra en `cambio_prioridad` (memoria y MySQL), en una operación de todo o nada.
+  - Se añade `fechaSolicitud` a `SolicitudPrueba` (`fecha_solicitud` NULL) para ordenar por antigüedad.
+  - El cambio es atómico (`SolicitudRepositorio.cambiarPrioridadPendiente`).
+  - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
+  - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
+- **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
