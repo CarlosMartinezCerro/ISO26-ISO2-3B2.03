@@ -8,7 +8,7 @@ import io.javalin.http.HttpStatus;
 import java.util.Objects;
 
 /**
- * API REST del CdU31 (D-009, D-027).
+ * API REST del CdU31 (D-009, D-028).
  *
  * <pre>
  * GET    /medicos/{dniMedico}/agenda/{fecha}/huecos                 huecos de la agenda con su estado

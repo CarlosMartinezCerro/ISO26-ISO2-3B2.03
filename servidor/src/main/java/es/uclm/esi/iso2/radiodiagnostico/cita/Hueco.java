@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico.cita;
 import java.time.LocalTime;
 
 /**
- * CdU31: un tramo de la agenda de un médico, de la duración de una cita (D-027).
+ * CdU31: un tramo de la agenda de un médico, de la duración de una cita (D-028).
  *
  * @param idCita la cita que lo ocupa (solo si está OCUPADO)
  * @param motivo el motivo del bloqueo (solo si está BLOQUEADO)

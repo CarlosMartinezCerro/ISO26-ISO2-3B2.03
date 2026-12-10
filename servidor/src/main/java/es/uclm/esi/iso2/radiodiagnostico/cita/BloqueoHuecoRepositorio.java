@@ -7,7 +7,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
-/** CdU31: huecos bloqueados de las agendas de los médicos (D-027). */
+/** CdU31: huecos bloqueados de las agendas de los médicos (D-028). */
 public interface BloqueoHuecoRepositorio {
 
     void guardar(BloqueoHueco bloqueo);

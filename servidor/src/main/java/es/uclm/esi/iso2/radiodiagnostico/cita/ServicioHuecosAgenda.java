@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 /**
- * CdU31 · Gestionar huecos de agenda (RF-22, D-027). Trabaja sobre las agendas del CdU28: cada agenda
+ * CdU31 · Gestionar huecos de agenda (RF-22, D-028). Trabaja sobre las agendas del CdU28: cada agenda
  * se divide en huecos de la duración de una cita, que pueden estar libres, ocupados o bloqueados.
  */
 public interface ServicioHuecosAgenda {

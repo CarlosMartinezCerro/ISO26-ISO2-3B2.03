@@ -133,7 +133,15 @@ import es.uclm.esi.iso2.radiodiagnostico.rol.RolRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRoles;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ServicioPacientesImpl;
-import es.uclm.esi.iso2.radiodiagnostico.prueba.CatalogoTiposPruebaSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.CatalogoTiposPruebaConfigurable;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosRepositorioMySql;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ServicioConfiguracion;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ServicioConfiguracionImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfiguracion;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasConfiguracion;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicosSimulado;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioConsultaSeguimientoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimiento;
@@ -147,6 +155,9 @@ import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioGestionSolicitudesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEstadisticasMedico;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ServicioEstadisticasMedicoImpl;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
 
@@ -179,16 +190,18 @@ public final class Servidor {
     public static void main(String[] args) {
         // Un único repositorio de pacientes: los que se dan de alta (CdU22) son los que se notifican (CdU5).
         PacienteRepositorio pacientes = repositorioPacientes();
+        // CdU33 (D-026): una sola configuración, la que leen el CdU12, el CdU13, el CdU26 y el CdU28.
+        ServicioConfiguracion configuracion = new ServicioConfiguracionImpl(repositorioParametros());
         // CdU14: el médico consulta las mismas solicitudes de seguimiento que crea el CdU13.
         SolicitudSeguimientoRepositorio repositorioSeguimientos =
         new SolicitudSeguimientoRepositorioEnMemoria();
-        ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos(repositorioSeguimientos);
+        ServicioSolicitudSeguimiento seguimientos = servicioSeguimientos(repositorioSeguimientos, configuracion);
 
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
         // CdU28 y CdU31: las mismas agendas; los huecos bloqueados (CdU31) los respetan también la
-        // asignación (CdU25) y la reprogramación (CdU26) de citas (PX-3, D-027).
+        // asignación (CdU25) y la reprogramación (CdU26) de citas (PX-3, D-028).
         AgendaMedicoRepositorio agendas = new AgendaMedicoRepositorioEnMemoria();
         BloqueoHuecoRepositorio bloqueos = new BloqueoHuecoRepositorioEnMemoria();
         RolRepositorio repositorioRoles = new RolRepositorioEnMemoria();
@@ -199,7 +212,8 @@ public final class Servidor {
         // y la consulta de auditoría permanece cerrada.
         ProveedorIdentidadAuditoria identidadAuditoria = contexto -> java.util.Optional.empty();
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
-        ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes);
+        ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
+                java.time.Clock.systemDefaultZone(), configuracion);
         ServicioPacientes servicioPacientes = new ServicioPacientesImpl(pacientes);
         ServicioCitas servicioCitas = servicioCitas(solicitudes, citas, bloqueos);
         ServicioEncuestas servicioEncuestas = new ServicioEncuestasImpl(
@@ -257,7 +271,7 @@ public final class Servidor {
 
                 new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
                         new ServicioReprogramacionCitasImpl(citas, java.time.Clock.systemDefaultZone(),
-                                new ServicioNotificacionCitaImpl(notificaciones), bloqueos))),
+                                new ServicioNotificacionCitaImpl(notificaciones), configuracion, bloqueos))),
                 // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
                 new RutasCancelacionCitas(new ControladorCancelacionCitas(cancelacion)),
                 // CdU4: el paciente cancela una de sus citas.
@@ -273,7 +287,7 @@ public final class Servidor {
                 // CdU28: agendas de los médicos sobre las mismas citas, para ver y proteger las ya asignadas.
                 new RutasAgendaMedico(new ControladorAgendaMedico(
                         new ServicioAgendaMedicoImpl(agendas, citas,
-                                new RegistroMedicosSimulado()))),
+                                new RegistroMedicosSimulado(), java.time.Clock.systemDefaultZone(), configuracion))),
 
                 // CdU31: huecos de las mismas agendas del CdU28.
                 new RutasHuecosAgenda(new ControladorHuecosAgenda(
@@ -281,7 +295,11 @@ public final class Servidor {
                                 new RegistroMedicosSimulado()))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
-                        new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado()))),
+                        new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
+                                java.time.Clock.systemDefaultZone(), configuracion))),
+
+                // CdU33: parámetros del sistema (D-026).
+                new RutasConfiguracion(new ControladorConfiguracion(configuracion)),
 
                 new RutasListaEspera(new ControladorListaEspera(
                         new ServicioListaEsperaImpl(servicioSolicitudes, seguimientos))),
@@ -308,7 +326,13 @@ public final class Servidor {
                         
                 new RutasEstadisticas(new ControladorEstadisticas(
                         new ServicioEstadisticasImpl(servicioPacientes, servicioSolicitudes, seguimientos,
-                                servicioCitas, servicioEncuestas)))
+                                servicioCitas, servicioEncuestas))),
+
+                // CdU21: el médico consulta las estadísticas de sus solicitudes, con las mismas solicitudes,
+                // citas y seguimientos que el resto de casos de uso.
+                new RutasEstadisticasMedico(new ControladorEstadisticasMedico(
+                        new ServicioEstadisticasMedicoImpl(solicitudes, citas, repositorioSeguimientos,
+                                new RegistroMedicosSimulado())))
         ).start(puerto());
     }
 
@@ -317,10 +341,11 @@ public final class Servidor {
      * uso creara la suya, las solicitudes registradas no aparecerían en la consulta.
      */
     private static ServicioSolicitudSeguimiento servicioSeguimientos(
-                SolicitudSeguimientoRepositorio repositorio) {
+                SolicitudSeguimientoRepositorio repositorio, ParametrosSistema parametros) {
         return new ServicioSolicitudSeguimientoImpl(
                 repositorio,
-                new CatalogoTiposPruebaSimulado(),
+                // CdU33: el catálogo configurado sustituye al simulado (D-026).
+                new CatalogoTiposPruebaConfigurable(parametros),
                 new RegistroMedicosSimulado());
         }
 
@@ -493,6 +518,19 @@ public final class Servidor {
         }
 
         return new EncuestaRepositorioMySql();
+    }
+
+    /** CdU33: los parámetros van a MySQL (D-010) si está configurado. */
+    private static ParametrosRepositorio repositorioParametros() {
+        String url = System.getenv("MYSQL_URL");
+
+        if (url == null || url.isBlank()) {
+            System.err.println(
+                    "MYSQL_URL no está definida: los parámetros se guardarán en memoria.");
+            return new ParametrosRepositorioEnMemoria();
+        }
+
+        return new ParametrosRepositorioMySql();
     }
 
     private static AuditoriaRepositorio repositorioAuditoria() {

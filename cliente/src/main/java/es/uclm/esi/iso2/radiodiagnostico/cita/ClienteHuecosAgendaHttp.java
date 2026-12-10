@@ -16,7 +16,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
-/** Implementación de {@link ClienteHuecosAgenda} sobre la API REST del servidor (D-009, D-027). */
+/** Implementación de {@link ClienteHuecosAgenda} sobre la API REST del servidor (D-009, D-028). */
 public class ClienteHuecosAgendaHttp implements ClienteHuecosAgenda {
 
     private static final Duration TIEMPO_CONEXION = Duration.ofSeconds(10);
