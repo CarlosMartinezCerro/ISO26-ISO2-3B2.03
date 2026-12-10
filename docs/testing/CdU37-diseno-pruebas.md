@@ -1,7 +1,7 @@
 # CdU37 · Registrar admisión: diseño de las pruebas
 
 Requisito: RF-27, el sistema se integra con otros sistemas hospitalarios (aquí, el sistema de admisión).
-Responsable: Lucas Cano · Iteración 7 · Issues #PADRE (#SERVIDOR servidor, #CLIENTE cliente).
+Responsable: Lucas Cano · Iteración 7 · Issues #207 (#208 servidor, #209 cliente).
 Metodología: ISO II, T.4 Gestión de Testing, con el mismo formato que `CdU31-diseno-pruebas.md` y `CdU8-diseno-pruebas.md`. Todos los DNI son ficticios (RGPD).
 
 **Contexto.** Cuando un paciente llega al servicio para hacerse la prueba, el personal administrativo registra su **admisión**: indica el código de la cita y el DNI del paciente, el sistema lo comunica al **sistema de admisión del hospital** (RF-27), que devuelve un número de episodio, y la admisión queda guardada. También se pueden consultar las admisiones de un día (D-030).
