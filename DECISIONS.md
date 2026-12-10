@@ -585,3 +585,20 @@ Fecha: 08/12 · It. 6 · Issue: #198
 - El CdU25 y el CdU26 tienen un constructor nuevo con el repositorio de bloqueos (cambio revisado con Ana y Roberto en la PR).
 - Pendiente del equipo: guardar agendas y bloqueos en MySQL y decidir si cerrar una agenda (CdU28) borra sus bloqueos.
 
+
+## D-028 · CdU39: guardar informe local
+
+**Contexto:** el CdU16 (Crear informe), en su alternativa A5 (sin conexión con el servidor), deja pendiente guardar el informe en local. No hay especificación propia del CdU39; sale de ese A5 y de RF-11.
+
+**Decisión:**
+1. Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
+2. Ventana propia «CdU39 · Guardar informe local» con los campos del CdU16; los antecedentes se escriben a mano. No se modifica la ventana del CdU16.
+3. El informe se guarda como JSON en UTF-8 con la estructura de `DatosCreacionInforme` (fechas `aaaa-mm-dd`), para poder enviarlo en el futuro a `POST /informes`.
+4. La ruta se elige con `FileChooser`; nombre propuesto `informe-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+5. Se escribe en un temporal de la misma carpeta y se mueve sobre el destino, para no dejar a medias un fichero anterior. La sobrescritura la confirma el diálogo del sistema.
+6. La fecha se lee con `dd/MM/uuuu` estricto (`ResolverStyle.STRICT`), y una fecha mal escrita se conserva en el campo para avisar al médico.
+7. Clases: `AlmacenInformesLocal`/`AlmacenInformesLocalJson` y `ErrorGuardadoLocalException` (paquete `informe`), `ControladorGuardarInformeLocal(Impl)` y `VistaGuardarInformeLocal`/`VentanaGuardarInformeLocal`.
+
+**Alternativas descartadas:** texto plano (no se puede reenviar al servidor); integrarlo en la ventana del CdU16 (obliga a modificar otro caso de uso).
+
+**Fuera de alcance:** cargar o reenviar al servidor un informe guardado en local.

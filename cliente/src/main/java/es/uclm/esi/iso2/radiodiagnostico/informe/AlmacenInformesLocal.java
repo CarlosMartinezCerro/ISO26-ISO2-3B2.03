@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico.informe;
 import java.nio.file.Path;
 
 /**
- * CdU39 (D-0XX): guarda un informe en un fichero del equipo del médico, sin pasar por el
+ * CdU39 (D-028): guarda un informe en un fichero del equipo del médico, sin pasar por el
  * servidor. Ocupa el lugar que en otros casos de uso tiene el cliente HTTP.
  */
 public interface AlmacenInformesLocal {

@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 import es.uclm.esi.iso2.radiodiagnostico.informe.DatosCreacionInforme;
 
-/** Lo que el controlador necesita de cualquier vista del CdU39 (D-0XX). */
+/** Lo que el controlador necesita de cualquier vista del CdU39 (D-028). */
 public interface VistaGuardarInformeLocal {
 
     /**

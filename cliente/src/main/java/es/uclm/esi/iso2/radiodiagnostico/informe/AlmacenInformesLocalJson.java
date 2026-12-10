@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 /**
- * CdU39 (D-0XX): guarda el informe como JSON con la misma estructura que
+ * CdU39 (D-028): guarda el informe como JSON con la misma estructura que
  * {@link DatosCreacionInforme}, para que en el futuro pueda enviarse tal cual a
  * {@code POST /informes}.
  */

@@ -12,7 +12,7 @@ import es.uclm.esi.iso2.radiodiagnostico.informe.ErrorGuardadoLocalException;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VistaGuardarInformeLocal;
 
 /**
- * CdU39 (D-0XX): guarda en un fichero local un informe que no se puede enviar al servidor.
+ * CdU39 (D-028): guarda en un fichero local un informe que no se puede enviar al servidor.
  * Los campos obligatorios son los del CdU16 (SU-5).
  */
 public class ControladorGuardarInformeLocalImpl implements ControladorGuardarInformeLocal {

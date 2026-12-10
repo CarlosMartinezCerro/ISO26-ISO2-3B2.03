@@ -337,7 +337,7 @@ public class AplicacionCliente extends Application {
         abrir(VentanaConfigurarParametros.TITULO, vista);
     }
 
-    /** CdU39 (D-0XX): solo cliente, no necesita la URL del servidor. */
+    /** CdU39 (D-028): solo cliente, no necesita la URL del servidor. */
     private static void abrirGuardarInformeLocal() {
         VentanaGuardarInformeLocal vista = new VentanaGuardarInformeLocal();
         ControladorGuardarInformeLocal controlador =

@@ -27,7 +27,7 @@ import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
 
 /**
- * Vista de escritorio (JavaFX, D-008) del CdU39 (D-0XX). No contiene lógica: todo lo
+ * Vista de escritorio (JavaFX, D-008) del CdU39 (D-028). No contiene lógica: todo lo
  * decide el controlador. Todos los campos están activos porque no se consulta al servidor.
  */
 public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInformeLocal {
