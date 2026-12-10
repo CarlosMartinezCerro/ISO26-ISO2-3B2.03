@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Permisos que se pueden dar a un rol (CdU34, D-022). Cada permiso agrupa los casos de uso de un bloque
+ * Permisos que se pueden dar a un rol (CdU34, D-024). Cada permiso agrupa los casos de uso de un bloque
  * funcional del diagrama de casos de uso.
  */
 public enum Permiso {

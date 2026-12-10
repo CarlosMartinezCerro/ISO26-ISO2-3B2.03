@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Permisos de los roles en memoria (D-022, como las agendas del CdU28 en D-021). Arranca con
+ * Permisos de los roles en memoria (D-024, como las agendas del CdU28 en D-021). Arranca con
  * {@link PermisosPorDefecto}. Los métodos son {@code synchronized} porque Javalin atiende peticiones en paralelo.
  */
 public class RolRepositorioEnMemoria implements RolRepositorio {
