@@ -29,7 +29,7 @@ public class ClienteAgendaMedicoHttp implements ClienteAgendaMedico {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteAgendaMedicoHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteAgendaMedicoHttp(String urlServidor, HttpClient http) {
@@ -95,7 +95,7 @@ public class ClienteAgendaMedicoHttp implements ClienteAgendaMedico {
     /** El servidor responde con un ResultadoAgendaMedico con cualquier código (200, 400, 403, 404, 409, 500). */
     private ResultadoAgendaMedico enviar(HttpRequest peticion) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             ResultadoAgendaMedico resultado = json.readValue(respuesta.body(), ResultadoAgendaMedico.class);
             if (resultado == null) {
                 throw new ErrorComunicacionException("El servidor no ha devuelto ningún resultado", null);

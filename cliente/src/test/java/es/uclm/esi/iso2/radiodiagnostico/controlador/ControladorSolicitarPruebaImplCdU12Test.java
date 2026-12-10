@@ -55,10 +55,10 @@ class ControladorSolicitarPruebaImplCdU12Test {
     @NullSource
     @ValueSource(strings = {"", "   "})
     @DisplayName("CS-CE-03: DNI médico ausente o en blanco")
-    void dniMedicoObligatorioNoEnviaSolicitud(String dniMedico) {
+    void dniPacienteObligatorioNoEnviaSolicitud(String dniMedico) {
         VistaFalsa v = new VistaFalsa();
         ClienteFalso c = new ClienteFalso();
-        v.dniMedico = dniMedico;
+        v.dniPaciente = dniMedico;
         v.tipo = "TAC";
         v.prioridad = "URGENTE";
 
@@ -101,11 +101,12 @@ class ControladorSolicitarPruebaImplCdU12Test {
         return new ControladorSolicitarPruebaImpl(v, c, e, Runnable::run);
     }
     private static class VistaFalsa implements VistaSolicitarPrueba {
-        String tipo, prioridad, exito, error; String dniMedico = "00000001R"; boolean enviando; List<String> pruebas = List.of();
+        String tipo, prioridad, exito, error; String dniMedico = "00000001R"; String dniPaciente = "00000002W"; boolean enviando; List<String> pruebas = List.of();
         public void mostrarPruebas(List<String> p) { pruebas = p; }
         public String obtenerTipoPrueba() { return tipo; }
         public String obtenerPrioridad() { return prioridad; }
         public String obtenerDniMedico() { return dniMedico; }
+        public String obtenerDniPaciente() { return dniPaciente; }
         public void establecerEnviando(boolean b) { enviando = b; }
         public void mostrarExito(String s) { exito = s; }
         public void mostrarError(String s) { error = s; }

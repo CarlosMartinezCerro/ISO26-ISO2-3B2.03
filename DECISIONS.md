@@ -1,5 +1,15 @@
 # Decisiones del proyecto
 
+## D-031 · CdU38: cuentas, credenciales y sesiones autenticadas
+
+- **Fecha:** 10/12/2026 · **Contexto:** los casos de uso requieren una identidad confiable compartida entre peticiones y hoy el servidor no dispone de altas de cuentas ni de login.
+- **Decisión:** las cuentas se almacenan en MySQL en la tabla `cuenta`, separadas de los registros funcionales y vinculadas por `dni_funcional` al `Rol` existente. Las contraseñas usan PBKDF2-HMAC-SHA256 con salt aleatorio y coste configurable, nunca texto plano. La primera cuenta solo se provisiona mediante las variables de entorno `AUTH_BOOTSTRAP_ID`, `AUTH_BOOTSTRAP_PASSWORD`, `AUTH_BOOTSTRAP_DNI` y `AUTH_BOOTSTRAP_ROLE`; no hay credenciales de demostración ni registro público.
+- Las sesiones son tokens aleatorios de 256 bits en cookie `HttpOnly`, `SameSite=Lax`, `Secure` bajo HTTPS y duración fija de 30 minutos. El servidor conserva solo el digest del token y elimina sesiones expiradas al acceder; cerrar sesión invalida el token.
+- Las peticiones modificadoras que aportan `Origin` o `Referer` deben ser del mismo origen; se rechazan con `403` si no coinciden. Los clientes nativos pueden omitir esas cabeceras.
+- La autorización se consulta en cada petición mediante la misma instancia de `ServicioRoles` de CdU34. La auditoría obtiene actor y rol de esa sesión (CdU35). Los permisos CdU34 siguen siendo en memoria según la decisión existente.
+- El cliente comparte un único `HttpClient` con `CookieManager` para toda la aplicación.
+- **Consecuencias y límites:** ejecutar `schema.sql` en instalaciones existentes para crear `cuenta`; no hay migración de cuentas anteriores porque no existían credenciales. Si falta MySQL, la autenticación falla cerrada. La sesión se guarda en memoria del proceso, por lo que reiniciar servidor cierra todas las sesiones y no se admite despliegue distribuido sin almacenamiento compartido. El mapa de permisos por rutas necesita mantenerse al incorporar endpoints.
+
 ## D-001 · Agente para implementar
 
 Fecha: 13/10 · It. 0 · Acta: 13/10
@@ -554,8 +564,6 @@ Fecha: 07/12 · It. 7 · RF-26.
   - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
   - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
 - **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
-
-
 ## D-028 · CdU31: huecos de agenda y huecos bloqueados
 
 Fecha: 08/12 · It. 6 · Issue: #198

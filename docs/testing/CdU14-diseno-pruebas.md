@@ -1419,3 +1419,7 @@ Lo que falta:
 - **Records `Resultado...`:** la rama de la lista null del constructor compacto. Los records están excluidos en el apartado 2.
 
 Módulo completo, con el código de todos los casos de uso: servidor, 90,9 % de LINE y 81,5 % de BRANCH; cliente, 85,7 % y 89,8 %. Las reglas del `pom.xml` se cumplen.
+
+
+## Integración CdU38
+En producción, /medicos/{dniMedico}/solicitudes compara la ruta con el DNI funcional de la sesión. /agenda filtra las citas por los identificadores de solicitudes diagnósticas y de seguimiento del médico autenticado. Las pruebas directas de rutas sin RutasAutenticacion documentan el contrato legado y no acreditan por sí solas la seguridad de producción.

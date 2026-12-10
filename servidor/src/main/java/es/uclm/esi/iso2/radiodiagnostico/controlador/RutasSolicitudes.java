@@ -26,13 +26,6 @@ public class RutasSolicitudes implements Rutas {
     }
 
     private void solicitar(Context ctx) {
-        String dniPaciente = ctx.sessionAttribute("dniPaciente");
-        if (dniPaciente == null || dniPaciente.isBlank()) {
-            ctx.status(HttpStatus.UNAUTHORIZED)
-                    .json(Map.of("correcto", false, "mensaje", "El paciente no está autenticado."));
-            return;
-        }
-
         DatosSolicitudPrueba datos;
         try {
             datos = ctx.bodyAsClass(DatosSolicitudPrueba.class);
@@ -40,6 +33,29 @@ public class RutasSolicitudes implements Rutas {
             ctx.status(HttpStatus.BAD_REQUEST).json(new ResultadoSolicitud(
                     false, "La petición no tiene un formato válido.", null, null));
             return;
+        }
+
+        es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada identidad =
+                ctx.attribute("identidadAutenticada");
+        String dniPaciente;
+        if (identidad != null) {
+            if (identidad.rol() != es.uclm.esi.iso2.radiodiagnostico.rol.Rol.MEDICO) {
+                ctx.status(HttpStatus.FORBIDDEN).json(Map.of("correcto", false,
+                        "mensaje", "Solo un médico puede solicitar pruebas."));
+                return;
+            }
+            dniPaciente = datos.dniPaciente();
+            // Se ignora cualquier dniMedico del JSON: la sesión autenticada es la única fuente.
+            datos = new DatosSolicitudPrueba(identidad.dniFuncional(), datos.tipoPrueba(),
+                    datos.prioridad(), dniPaciente);
+        } else {
+            // Compatibilidad para los ensamblajes antiguos sin middleware de CdU38.
+            dniPaciente = ctx.sessionAttribute("dniPaciente");
+            if (dniPaciente == null || dniPaciente.isBlank()) {
+                ctx.status(HttpStatus.UNAUTHORIZED).json(Map.of("correcto", false,
+                        "mensaje", "El paciente no está autenticado."));
+                return;
+            }
         }
 
         try {

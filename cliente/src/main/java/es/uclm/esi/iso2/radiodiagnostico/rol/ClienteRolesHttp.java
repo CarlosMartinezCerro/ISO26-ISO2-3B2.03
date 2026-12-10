@@ -28,7 +28,7 @@ public class ClienteRolesHttp implements ClienteRoles {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteRolesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteRolesHttp(String urlServidor, HttpClient http) {
@@ -93,7 +93,7 @@ public class ClienteRolesHttp implements ClienteRoles {
     /** El servidor responde con un ResultadoRoles con cualquier código (200, 400, 404, 409, 500). */
     private ResultadoRoles enviar(HttpRequest peticion) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             ResultadoRoles resultado = json.readValue(respuesta.body(), ResultadoRoles.class);
             if (resultado == null) {
                 throw new ErrorComunicacionException("El servidor no ha devuelto ningún resultado", null);

@@ -42,7 +42,6 @@ public class RutasConsultaEstado implements Rutas {
 
     @Override
     public void registrar(Javalin app) {
-        // TODO(permisos): cuando exista el inicio de sesión, permitir estas rutas solo a los médicos.
         app.get(RUTA_SOLICITUDES_MEDICO, this::consultarSolicitudes);
         app.get(RUTA_AGENDA, this::consultarAgenda);
     }
@@ -77,7 +76,11 @@ public class RutasConsultaEstado implements Rutas {
             return;
         }
         try {
-            ResultadoConsultaAgenda resultado = controlador.consultarAgenda(desde, hasta);
+            es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada identidad =
+                    ctx.attribute("identidadAutenticada");
+            ResultadoConsultaAgenda resultado = identidad == null
+                    ? controlador.consultarAgenda(desde, hasta)
+                    : controlador.consultarAgenda(identidad.dniFuncional(), desde, hasta);
             ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
         } catch (IllegalStateException e) {
             ctx.status(HttpStatus.INTERNAL_SERVER_ERROR)

@@ -22,10 +22,7 @@ public class ClienteSolicitudesHttp implements ClienteSolicitudes {
     private final ObjectMapper json = new ObjectMapper();
 
     public ClienteSolicitudesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder()
-                .connectTimeout(TIEMPO_MAXIMO)
-                .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
-                .build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteSolicitudesHttp(String urlServidor, HttpClient http) {
@@ -74,7 +71,7 @@ public class ClienteSolicitudesHttp implements ClienteSolicitudes {
 
     private HttpResponse<String> enviar(HttpRequest request) {
         try {
-            return http.send(request, HttpResponse.BodyHandlers.ofString());
+            return es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
             throw new ErrorComunicacionException("No se pudo contactar con el servidor.", e);
         } catch (InterruptedException e) {

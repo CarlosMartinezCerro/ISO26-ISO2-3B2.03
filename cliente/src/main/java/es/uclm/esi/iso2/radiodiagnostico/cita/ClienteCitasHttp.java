@@ -37,9 +37,7 @@ public class ClienteCitasHttp implements ClienteCitas {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteCitasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder()
-                .connectTimeout(TIEMPO_MAXIMO)
-                .build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteCitasHttp(String urlServidor, HttpClient http) {
@@ -72,7 +70,7 @@ public class ClienteCitasHttp implements ClienteCitas {
                     .GET()
                     .build();
 
-            HttpResponse<String> respuesta = http.send(
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, 
                     peticion, HttpResponse.BodyHandlers.ofString());
 
             if (respuesta.statusCode() == 400 && dni != null && dni.isBlank()) {
@@ -141,7 +139,7 @@ public class ClienteCitasHttp implements ClienteCitas {
      */
     private <T> T enviar(HttpRequest peticion, Class<T> tipo) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             T valor = respuesta.body() == null || respuesta.body().isBlank()
                     ? null : json.readValue(respuesta.body(), tipo);
             if (valor == null) {

@@ -229,9 +229,11 @@ public class AplicacionCliente extends Application {
                 botonMenu("CU36 · Generar estadísticas",
                         () -> abrirEstadisticas(url)),
                 botonMenu("CdU21 · Consultar estadísticas de mis solicitudes",
-                        () -> abrirEstadisticasMedico(url)));
+                        () -> abrirEstadisticasMedico(url)),
+                botonMenu("CdU35 · Auditar actividades y accesos", () -> abrirAuditoria(url)));
 
         menu.setPadding(new Insets(16));
+        java.util.List<javafx.scene.Node> opcionesOriginales = java.util.List.copyOf(menu.getChildren());
 
         ScrollPane desplazamiento = new ScrollPane(menu);
         desplazamiento.setFitToWidth(true);
@@ -239,8 +241,106 @@ public class AplicacionCliente extends Application {
         desplazamiento.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         ventana.setTitle(TITULO);
-        ventana.setScene(new Scene(desplazamiento, 420, 600));
+        Scene escenaMenu = new Scene(desplazamiento, 420, 600);
+        var clienteAuth = new es.uclm.esi.iso2.radiodiagnostico.autenticacion.ClienteAutenticacionHttp(url);
+        javafx.scene.control.TextField identificador = new javafx.scene.control.TextField();
+        identificador.setId("loginIdentificador");
+        identificador.setPromptText("Identificador de usuario");
+        javafx.scene.control.PasswordField contrasena = new javafx.scene.control.PasswordField();
+        contrasena.setId("loginContrasena");
+        contrasena.setPromptText("Contraseña");
+        javafx.scene.control.Label error = new javafx.scene.control.Label();
+        javafx.scene.control.Button entrar = new javafx.scene.control.Button("Iniciar sesión");
+        entrar.setId("loginButton");
+        entrar.setDefaultButton(true);
+        entrar.setOnAction(evento -> {
+            entrar.setDisable(true);
+            error.setText("Conectando…");
+            char[] secreto = contrasena.getText().toCharArray();
+            contrasena.clear();
+            java.util.concurrent.CompletableFuture.supplyAsync(() -> clienteAuth.iniciar(identificador.getText(), secreto))
+                    .whenComplete((identidad, fallo) -> {
+                        java.util.Arrays.fill(secreto, '\0');
+                        javafx.application.Platform.runLater(() -> {
+                            entrar.setDisable(false);
+                            if (fallo != null) {
+                                Throwable causa = fallo.getCause() == null ? fallo : fallo.getCause();
+                                error.setText(causa.getMessage());
+                            } else {
+                                menu.getChildren().setAll(opcionesOriginales.stream()
+                                        .filter(nodo -> nodo instanceof Button boton
+                                                && identidad.permisos().contains(permisoMenu(boton.getText())))
+                                        .toList());
+                                javafx.scene.control.Button salir = new javafx.scene.control.Button("Cerrar sesión");
+                                salir.setOnAction(e -> java.util.concurrent.CompletableFuture.runAsync(() -> {
+                                    try { clienteAuth.cerrar(); }
+                                    finally { javafx.application.Platform.runLater(() -> ventana.setScene(escenaLogin(identificador, contrasena, error, entrar))); }
+                                }));
+                                javafx.scene.layout.HBox cabecera = new javafx.scene.layout.HBox(10,
+                                        new javafx.scene.control.Label(identidad.identificador() + " · " + identidad.rol()), salir);
+                                cabecera.setId("authHeader");
+                                menu.getChildren().add(0, cabecera);
+                                ventana.setScene(escenaMenu);
+                            }
+                        });
+                    });
+        });
+        javafx.scene.layout.VBox login = new javafx.scene.layout.VBox(12,
+                new javafx.scene.control.Label("Radiodiagnóstico · Iniciar sesión"), identificador, contrasena, entrar, error);
+        login.setPadding(new Insets(24));
+        Scene escenaLoginInicial = new Scene(login, 360, 240);
+        es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.alExpirar(() ->
+                javafx.application.Platform.runLater(() -> {
+                    if (ventana.isShowing()) {
+                        es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.limpiarCookies();
+                        error.setText("La sesión ha expirado. Inicia sesión de nuevo.");
+                        ventana.setScene(escenaLogin(identificador, contrasena, error, entrar));
+                    }
+                }));
+        ventana.setScene(escenaLoginInicial);
         ventana.show();
+    }
+
+    private static Scene escenaLogin(javafx.scene.control.TextField identificador,
+            javafx.scene.control.PasswordField contrasena, javafx.scene.control.Label error,
+            javafx.scene.control.Button entrar) {
+        javafx.scene.layout.VBox login = new javafx.scene.layout.VBox(12,
+                new javafx.scene.control.Label("Radiodiagnóstico · Iniciar sesión"), identificador, contrasena, entrar, error);
+        login.setPadding(new Insets(24));
+        return new Scene(login, 360, 240);
+    }
+
+    private static String permisoMenu(String texto) {
+        if (texto.startsWith("CdU22") || texto.startsWith("CdU23") || texto.startsWith("CU24")
+                || texto.startsWith("CdU5") || texto.startsWith("CdU7")) return "GESTIONAR_PACIENTES";
+        if (texto.startsWith("CdU34")) return "GESTIONAR_ROLES_Y_PERMISOS";
+        if (texto.startsWith("CdU17") || texto.startsWith("CdU · Crear informe")) return "CREAR_INFORMES_E_IMAGENES";
+        if (texto.startsWith("CdU19") || texto.startsWith("CU18")) return "CONSULTAR_INFORMES_E_IMAGENES";
+        if (texto.startsWith("CU1")) return "CONSULTAR_CITAS";
+        if (texto.startsWith("CU3") || texto.startsWith("CdU2") || texto.startsWith("CdU4")
+                || texto.startsWith("CdU9")) return "GESTIONAR_CITAS_PROPIAS";
+        if (texto.startsWith("CdU13") || texto.startsWith("CU12")) return "SOLICITAR_PRUEBAS";
+        if (texto.startsWith("CdU20")) return "REGISTRAR_REALIZACION";
+        if (texto.startsWith("CdU11") || texto.startsWith("CdU10")) return "CONSULTAR_HISTORIAL";
+        if (texto.startsWith("CdU25") || texto.startsWith("CdU26") || texto.startsWith("CdU27")) return "GESTIONAR_CITAS";
+        if (texto.startsWith("CdU28") || texto.startsWith("CU29") || texto.startsWith("CdU30")) return "GESTIONAR_AGENDAS";
+        if (texto.startsWith("CdU14")) return "GESTIONAR_SOLICITUDES";
+        if (texto.startsWith("CdU21")) return "CONSULTAR_ESTADISTICAS";
+        if (texto.startsWith("CdU8")) return "GESTIONAR_CITAS_PROPIAS";
+        if (texto.startsWith("CdU33")) return "CONFIGURAR_PARAMETROS";
+        if (texto.startsWith("CU36")) return "CONSULTAR_ESTADISTICAS";
+        if (texto.startsWith("CdU35")) return "AUDITAR_ACCESOS";
+        return "__NO_DISPONIBLE__";
+    }
+
+    private static void abrirAuditoria(String url) {
+        var vista = new es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAuditoria();
+        var controlador = new es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAuditoriaImpl(
+                vista, new es.uclm.esi.iso2.radiodiagnostico.auditoria.ClienteAuditoriaHttp(url));
+        vista.alPulsarConsultar(controlador::consultar);
+        vista.alPulsarAnterior(controlador::anterior);
+        vista.alPulsarSiguiente(controlador::siguiente);
+        abrir(es.uclm.esi.iso2.radiodiagnostico.vista.VentanaAuditoria.TITULO, vista);
     }
 
     private static void abrirAltaPaciente(String url) {

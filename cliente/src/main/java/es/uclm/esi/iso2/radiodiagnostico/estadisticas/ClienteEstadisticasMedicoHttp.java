@@ -28,7 +28,7 @@ public class ClienteEstadisticasMedicoHttp implements ClienteEstadisticasMedico 
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     public ClienteEstadisticasMedicoHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteEstadisticasMedicoHttp(String urlServidor, HttpClient http) {
@@ -61,7 +61,7 @@ public class ClienteEstadisticasMedicoHttp implements ClienteEstadisticasMedico 
                     .header("Accept", "application/json")
                     .GET()
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoEstadisticasMedico tanto con 200 como con 400.
             ResultadoEstadisticasMedico resultado =
                     json.readValue(respuesta.body(), ResultadoEstadisticasMedico.class);
