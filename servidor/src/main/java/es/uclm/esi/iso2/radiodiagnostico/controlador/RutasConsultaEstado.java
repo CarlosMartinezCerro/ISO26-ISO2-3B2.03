@@ -55,8 +55,13 @@ public class RutasConsultaEstado implements Rutas {
             return;
         }
         try {
+            es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada identidad =
+                    ctx.attribute("identidadAutenticada");
+            String dniMedico = identidad == null
+                    ? ctx.pathParam("dniMedico")
+                    : identidad.dniFuncional();
             ResultadoConsultaSolicitudes resultado =
-                    controlador.consultarSolicitudes(ctx.pathParam("dniMedico"), estado);
+                    controlador.consultarSolicitudes(dniMedico, estado);
             ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
         } catch (IllegalStateException e) {
             // Fallo de la base de datos: no se muestran detalles internos al cliente.

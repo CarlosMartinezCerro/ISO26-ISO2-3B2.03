@@ -53,6 +53,13 @@ class AutenticacionCdU38Test {
             HttpResponse<String> solicitud = http.send(HttpRequest.newBuilder(URI.create(base + "/solicitudes"))
                     .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(201, solicitud.statusCode());
+            HttpResponse<String> sinPermiso = http.send(HttpRequest.newBuilder(URI.create(base + "/parametros"))
+                    .GET().build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(403, sinPermiso.statusCode());
+            HttpResponse<String> recursoAjeno = http.send(HttpRequest.newBuilder(
+                    URI.create(base + "/medicos/00000002W/solicitudes")).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals(403, recursoAjeno.statusCode());
             HttpResponse<String> cierre = http.send(HttpRequest.newBuilder(URI.create(base + "/auth/logout"))
                     .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(204, cierre.statusCode());
