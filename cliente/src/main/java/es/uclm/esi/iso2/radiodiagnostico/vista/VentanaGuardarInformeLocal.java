@@ -5,10 +5,12 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Objects;
 import java.util.function.Function;
 
 import es.uclm.esi.iso2.radiodiagnostico.informe.DatosCreacionInforme;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -32,7 +34,9 @@ public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInfo
 
     public static final String TITULO = "Radiodiagnóstico - CdU39: Guardar informe local";
     static final String DESCRIPCION_FILTRO = "Informe (*.json)";
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    // PX-8: STRICT (con uuuu) rechaza los días que no existen en lugar de corregirlos (29/02/2026 no es 28/02).
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     private final TextField campoDniMedico = new TextField();
     private final TextField campoDniPaciente = new TextField();
@@ -46,6 +50,7 @@ public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInfo
     private final TextArea campoTratamiento = crearArea();
     private final TextArea campoAnamnesis = crearArea();
     private final DatePicker campoFecha = new DatePicker(LocalDate.now());
+    private final ConversorFecha conversor = new ConversorFecha();
     private final Button botonGuardar = new Button("Guardar en fichero…");
 
     /** Abre el diálogo de guardado; las pruebas lo sustituyen para no abrir el FileChooser. */
@@ -78,7 +83,8 @@ public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInfo
         campoEspecialidad.setPromptText("Especialidad");
         campoMotivoConsulta.setPromptText("Motivo de consulta");
         campoFecha.setPromptText("dd/mm/aaaa");
-        campoFecha.setConverter(new ConversorFecha());
+        campoFecha.setConverter(conversor);
+        campoFecha.getEditor().textProperty().addListener((propiedad, antes, ahora) -> reponerTextoNoValido(ahora));
 
         int fila = 0;
         agregarCampo(formulario, fila++, "DNI del médico:", campoDniMedico);
@@ -168,7 +174,10 @@ public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInfo
         campoPruebas.clear();
         campoTratamiento.clear();
         campoAnamnesis.clear();
-        campoFecha.setValue(LocalDate.now());
+        // PX-9: setValue no repinta el campo si el valor ya era hoy y el texto no se había confirmado.
+        LocalDate hoy = LocalDate.now();
+        campoFecha.setValue(hoy);
+        campoFecha.getEditor().setText(FORMATO_FECHA.format(hoy));
         campoDniMedico.requestFocus();
     }
 
@@ -217,7 +226,24 @@ public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInfo
         alerta.showAndWait();
     }
 
+    /**
+     * PX-10: al confirmar un texto que no es una fecha, el valor queda null y el skin de JavaFX vacía el
+     * campo sin consultar el conversor. Aquí se repone lo escrito en ese mismo evento, para que el
+     * controlador pueda avisar de que la fecha está mal escrita (A2) y el médico no pierda lo que escribió.
+     */
+    private void reponerTextoNoValido(String ahora) {
+        String pendiente = conversor.textoNoValido;
+        if (ahora.isEmpty() && pendiente != null && campoFecha.getValue() == null) {
+            campoFecha.getEditor().setText(pendiente);
+        }
+    }
+
+    /** JavaFX lo usa al confirmar el campo de fecha (por ejemplo, al perder el foco al pulsar el botón). */
     private static final class ConversorFecha extends StringConverter<LocalDate> {
+
+        /** El último texto no válido confirmado; solo vale durante el evento que lo confirmó (PX-10). */
+        private String textoNoValido;
+
         @Override
         public String toString(LocalDate fecha) {
             return fecha == null ? "" : FORMATO_FECHA.format(fecha);
@@ -225,12 +251,15 @@ public class VentanaGuardarInformeLocal extends VBox implements VistaGuardarInfo
 
         @Override
         public LocalDate fromString(String texto) {
+            textoNoValido = null;
             if (texto == null || texto.isBlank()) {
                 return null;
             }
             try {
                 return LocalDate.parse(texto.trim(), FORMATO_FECHA);
             } catch (DateTimeParseException excepcion) {
+                textoNoValido = texto;
+                Platform.runLater(() -> textoNoValido = null);
                 return null;
             }
         }

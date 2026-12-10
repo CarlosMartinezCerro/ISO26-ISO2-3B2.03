@@ -64,7 +64,9 @@ public class AlmacenInformesLocalJson implements AlmacenInformesLocal {
         try {
             Path absoluta = destino.toAbsolutePath().normalize();
             Path nombre = absoluta.getFileName();
-            if (nombre == null) {
+            // PX-11: la carpeta se comprueba con el destino elegido, antes de añadir la extensión; si no,
+            // una carpeta «informes» acabaría en un fichero hermano «informes.json».
+            if (nombre == null || Files.isDirectory(absoluta)) {
                 throw new ErrorGuardadoLocalException(
                         "No se pudo guardar el informe en " + absoluta + ": la ruta elegida es una carpeta.", null);
             }

@@ -685,6 +685,9 @@ PX-1 a PX-7 son los riesgos de la fase 0; la fase 1 los tuvo en cuenta, así que
 | PX-8 | `dd/MM/yyyy` con el estilo `SMART` **corrige sin avisar** los días que no existen: `29/02/2026` → 28/02/2026, `30/02/2028` → 29/02/2028 y `31/04/2026` → 30/04/2026. Pasa en `obtenerFecha` y en `ConversorFecha` | La fecha es null y se avisa de que no tiene un formato válido | Un informe clínico no puede cambiar de fecha sin que el médico lo vea | VD-PW-13, 14, 17, 18, 21 y 22 |
 | PX-9 | `limpiar()` hace `setValue(hoy)`; si el valor ya era hoy y el texto se escribió sin confirmar, JavaFX no repinta el campo y la fecha escrita sigue ahí | Tras limpiar, el campo muestra la fecha de hoy | Es el contrato de `limpiar` (SU-8). **Fallo latente:** en la ventana real no se ve, porque el botón confirma la fecha al quitarle el foco; sí lo ve cualquier uso de la vista que no pase por el foco | VR-EU-03 |
 | PX-10 | Al confirmar una fecha mal escrita (lo que hace JavaFX al pulsar el botón), `ConversorFecha` devuelve null y el campo **se vacía**: el controlador dice «Faltan campos obligatorios: fecha» en lugar del aviso A2, y el médico pierde lo que escribió | Se conserva el texto escrito y se muestra el aviso de formato (A2) | A2 de la fase 0; con el fallo, A2 no se puede alcanzar desde la ventana real | VD-PW-08, 10, 14, 18, 22, 28, 32 y 34 |
+| PX-11 | **Encontrado en la fase 3, no en el diseño.** `rutaFinal` añade `.json` **antes** de comprobar si el destino es una carpeta: una carpeta `informes` acaba en un fichero hermano `informes.json` y el almacén devuelve éxito. Con la propia carpeta de trabajo como destino, el fichero se escribiría fuera de ella | `ERROR(carpeta)` sin escribir nada | PX-7: el destino no puede ser una carpeta, tenga la extensión que tenga | AG-EU-09 (fase 3, con `T/carpeta`) y AG-EU-19 (fase 4) |
+
+Los once se han corregido o prevenido; los resultados están en el anexo C.
 
 PX-8 y PX-10 también están en `VentanaCrearInforme` (CdU16), que usa el mismo `ConversorFecha`. No se tocan; se avisa para que lo decida el responsable del CdU16.
 
@@ -748,4 +751,112 @@ Como en los casos de uso anteriores, la cobertura se mide en una copia del proye
 
 ## Anexo C. Resultados de la ejecución
 
-Se rellena en la fase 4.
+### Primera ejecución: fallos encontrados
+
+Con el código tal como quedó en la fase 1, `mvn -pl cliente test -Dtest='*CdU39Test'` (fase 3):
+
+| Clase de test | Ejecutados | Pasan | Fallan | Omitidos |
+|---|---|---|---|---|
+| `ControladorGuardarInformeLocalImplCdU39Test` | 93 (88 T.4 y 5 IT) | 93 | 0 | 0 |
+| `AlmacenInformesLocalJsonCdU39Test` | 40 | 39 | 1 | 0 |
+| `VentanaGuardarInformeLocalCdU39Test` | 46 | 33 | 13 | 0 |
+| **Total** | **179** (174 casos ✘ y 5 IT) | **165** | **14** | **0** |
+
+E3 se ejecutó con el fichero de solo lectura (Windows) y no se omitió. Fallaron los 12 casos ⚠ y dos más que el diseño no esperaba:
+
+| Código | Casos que fallaron | Qué hacía el código |
+|---|---|---|
+| PX-8 | 6: VD-PW-13, 14, 17, 18, 21 y 22 | Devolvía 2026-02-28 para `29/02/2026`, 2028-02-29 para `30/02/2028` y 2026-04-30 para `31/04/2026`; al confirmar, el campo pasaba a mostrar la fecha corregida |
+| PX-10 | 5: VD-PW-08, 10, 28, 32 y 34 (y 14, 18 y 22, que ya fallaban por PX-8) | Al confirmar, el campo quedaba vacío (`""`) en lugar de conservar lo escrito |
+| PX-9 | 1: VR-EU-03 | Tras `limpiar()`, el campo seguía mostrando `29/02/2028` |
+| PX-11 (nuevo) | 1: AG-EU-09 | Con la carpeta `T/carpeta` como destino, escribió `T/carpeta.json` y devolvió éxito, sin `ErrorGuardadoLocalException` |
+| — (oráculo) | 1: VD-PW-06 | Ver «Correcciones de los oráculos» |
+
+### Correcciones de los oráculos (no del código)
+
+- **VD-PW-06 dependía del día de la ejecución.** El diseño (apartado 7.4) decía que, al confirmar ` 10/12/2026 `, el campo pierde los espacios. JavaFX solo repinta el campo cuando el valor cambia, y el campo empieza con la fecha de hoy: la fase 3 se ejecutó el 10/12/2026, así que el valor no cambió y el texto se quedó con los espacios. El código no tiene fallo (la fecha devuelta, 2026-12-10, era correcta). Se mantiene la comprobación del texto, pero ahora **todos los casos VD ponen antes el campo a 01/01/2020** (`setValue`), de modo que confirmar siempre cambia el valor y el resultado no depende del día.
+- **D6 en la fase 3.** El diseño dice que D6 es la propia carpeta de trabajo `T`. Al implementar AG-EU-09 se vio que, si el almacén le añadía la extensión (PX-11), escribiría `T.json` **fuera** de `@TempDir`; por eso en la fase 3 D6 fue la subcarpeta `T/carpeta`. Con PX-11 corregido, D6 vuelve a ser `T`, como en el diseño, y no se escribe nada.
+
+### Fallos corregidos
+
+Solo se ha cambiado código de las clases del CdU39 (`VentanaGuardarInformeLocal` y `AlmacenInformesLocalJson`). El CdU16 no se toca.
+
+| Código | Por qué se corrige | Corrección | Casos que ahora pasan |
+|---|---|---|---|
+| PX-8 | Un informe clínico no puede cambiar de fecha sin que el médico lo vea | `FORMATO_FECHA` pasa a `dd/MM/uuuu` con `ResolverStyle.STRICT` (con `yyyy`, STRICT exigiría la era). Lo usan `obtenerFecha` y `ConversorFecha` | VD-PW-13, 14, 17, 18, 21 y 22 |
+| PX-10 | El aviso A2 no se podía alcanzar desde la ventana real y el médico perdía lo escrito | `ConversorFecha.fromString` recuerda el texto no válido durante el evento que lo confirma (se olvida con `Platform.runLater`), y un listener del texto del editor lo repone si el skin de JavaFX vacía el campo con el valor null. Se probaron antes dos alternativas: devolver el texto desde `toString(null)` no sirve (el skin pone `""` siempre que el valor es null, sin consultar el conversor) y lanzar la excepción desde `fromString` conserva el texto pero deja una excepción sin capturar en el hilo de JavaFX al perder el foco | VD-PW-08, 10, 14, 18, 22, 28, 32 y 34 |
+| PX-9 | `limpiar` debe dejar la fecha de hoy | Además de `setValue(hoy)`, escribe la fecha de hoy en el editor | VR-EU-03 |
+| PX-11 | Un destino que es una carpeta no se puede convertir en otro fichero | `rutaFinal` rechaza el destino si es una carpeta **antes** de añadir `.json` | AG-EU-09 (con `T`) y AG-EU-19 (caso nuevo) |
+
+### Fallos sin corregir: tests desactivados
+
+Ninguno. El CdU39 no tiene ningún test con `@Disabled`.
+
+### Qué cambia la corrección en el diseño
+
+Los apartados 1 a 10 describen el código de la fase 1. Lo que cambia es esto:
+
+**AG (PX-11).** En 1.2, a3 pasa a ser `nombre == null || Files.isDirectory(absoluta)`: se rechaza la raíz o una carpeta antes de añadir la extensión. a5 sigue existiendo, pero ahora solo es true si el destino no es una carpeta y el nombre con `.json` sí lo es; para eso se añade D16 (`T/sub`, con `T/sub.json` carpeta). AG-EU-09 y AG-EU-10 dan ahora true en a3, no en a5.
+
+| Id | Objetivo | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| AG-EU-19 = AG-DC-05 (true) | PX-11: el nombre con `.json` es una carpeta | I1 D16 E1 | ERROR(carpeta) | ✔ `AlmacenInformesLocalJsonCdU39Test.destinos` |
+
+MC/DC de a3, `nombre == null || Files.isDirectory(absoluta)` (A sin nombre, B es carpeta):
+
+| Id | Fila (A, B) | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| AG-MC-04 | (true, –): domina A | I1 D9 E1 | ERROR(carpeta) | = AG-EU-12 |
+| AG-MC-05 | (false, true): domina B | I1 D6 E1 | ERROR(carpeta) | = AG-EU-09 |
+| AG-MC-06 | (false, false) | I1 D1 E1 | OK(informe.json) | = AG-EU-01 |
+
+**VD (PX-8, PX-9 y PX-10).** En 1.3, el formato es `dd/MM/uuuu` estricto; `limpiar` escribe también la fecha de hoy en el editor; y hay una decisión nueva en el listener del editor, v6: `ahora.isEmpty() && textoNoValido != null && valor == null` → reponer el texto.
+
+| Id | Fila (A texto vacío, B hay texto no válido, C valor null) | Entradas | Resultado esperado | Test actual |
+|---|---|---|---|---|
+| VD-MC-04 | (false, –, –): domina A | T1 C1 (se escribe texto) | F(2026-12-10) | = VD-PW-01 |
+| VD-MC-05 | (true, false, –): domina B | T2 C2 | NULO, campo vacío | = VD-PW-04 |
+| VD-MC-06 | (true, true, false): domina C | — | — | imposible |
+| VD-MC-07 | (true, true, true) | T4 C2 | NULO+TEXTO | = VD-PW-08 |
+
+VD-MC-06 es imposible: el texto no válido solo se recuerda cuando `fromString` devuelve null, y ese null es el valor que JavaFX pone a continuación.
+
+Con esto, el diseño gana un caso de each use (AG-EU-19); los casos de MC/DC repiten entradas o son imposibles.
+
+### Surefire (segunda ejecución)
+
+Pruebas del CdU39 (`mvn -pl cliente test -Dtest='*CdU39Test'`): **180 ejecutadas, 180 pasan, 0 fallan, 0 omitidas**.
+
+| Clase de test | Primera ejecución | Fallan | Ejecución final | Fallan |
+|---|---|---|---|---|
+| `ControladorGuardarInformeLocalImplCdU39Test` | 93 | 0 | 93 | 0 |
+| `AlmacenInformesLocalJsonCdU39Test` | 40 | 1 (PX-11) | 41 | 0 |
+| `VentanaGuardarInformeLocalCdU39Test` | 46 | 13 (12 ⚠ y VD-PW-06) | 46 | 0 |
+| **Total** | **179** | **14** | **180** | **0** |
+
+`mvn test` completo (los dos módulos), para comprobar que no se ha roto nada de otros CdU:
+
+| Módulo | Ejecutados | Pasan | Fallan | Omitidos |
+|---|---|---|---|---|
+| servidor | 3939 | 3922 | 0 | 17 |
+| cliente | 3073 | 3073 | 0 | 0 |
+
+Los 17 omitidos son del servidor y son tests de otros CdU desactivados con `@Disabled` en sus anexos C; ninguno es del CdU39. Resultado: BUILD SUCCESS.
+
+### JaCoCo (segunda ejecución, copia sin `º`)
+
+Cobertura que dan **solo los tests del CdU39** (`mvn -pl cliente clean test jacoco:report -Dtest='*CdU39Test'`).
+
+| Clase | Instrucciones | LINE | BRANCH | Criterio A.3 (instrucciones / ramas) |
+|---|---|---|---|---|
+| `ControladorGuardarInformeLocalImpl` (crítica) | 218/218 (100 %) | 58/58 (100 %) | 22/22 (100 %) | 100 % / 100 %: **se cumple** |
+| `AlmacenInformesLocalJson` (crítica) | 193/248 (77,8 %) | 46/60 (76,7 %) | 18/30 (60,0 %) | ≥ 90 % / ≥ 85 %: **no se cumple** |
+| `VentanaGuardarInformeLocal` (con `ConversorFecha`) | 524/602 (87,0 %) | 128/145 (88,3 %) | 14/20 (70,0 %) | ≥ 85 % / ≥ 90 %: instrucciones sí, **ramas no** |
+| `ErrorGuardadoLocalException` | 5/5 (100 %) | 2/2 (100 %) | sin ramas | 100 %: **se cumple** |
+
+Todo lo que falta está excluido en el apartado 2 o es una fila imposible; no queda sin cubrir ninguna decisión que se pueda provocar:
+
+- **`AlmacenInformesLocalJson`** (14 líneas y 12 ramas): el `catch` de `rutaFinal` y el de `serializar`; el movimiento no atómico (a8); en `motivo`, las ramas de `InvalidPathException`, `SecurityException`, «otra excepción» y `FileSystemException` sin razón (6 líneas, 10 ramas); el `catch` de `borrarSinFallar`; la rama imposible `carpeta == null` de a6; y a10 true, que en Windows no se alcanza (E3 falla al mover, con el temporal ya creado; en POSIX falla al crearlo).
+- **`VentanaGuardarInformeLocal`** (17 líneas y 6 ramas): `abrirSelector` (el `FileChooser`, 9 líneas y 4 ramas), `mostrarExito`, `mostrarError` y `mostrarDialogo` (8 líneas), y las dos filas imposibles (VD-MC-01 en `fromString` y VD-MC-06 en el listener).
+
+**Comparación con el anexo A.3.** El criterio del controlador se cumple. En el almacén y en las ramas de la ventana la estimación del diseño fue optimista: no contó cuántas instrucciones y ramas tienen el método `motivo` y `abrirSelector`, que ya estaban excluidos. Llegar al criterio obligaría a provocar excepciones que no se pueden provocar con el sistema de ficheros real (haría falta un doble del disco o del `FileChooser`), así que se propone dejar el criterio como cumplido «salvo exclusiones» y no añadir código solo para las pruebas.

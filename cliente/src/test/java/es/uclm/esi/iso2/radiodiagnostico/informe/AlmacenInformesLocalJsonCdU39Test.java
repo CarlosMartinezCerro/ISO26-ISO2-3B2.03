@@ -97,13 +97,14 @@ class AlmacenInformesLocalJsonCdU39Test {
         }
 
         @ParameterizedTest(name = "{0}")
-        @DisplayName("AG-EU-08 a AG-EU-18 · destinos no válidos y límites")
+        @DisplayName("AG-EU-08 a AG-EU-19 · destinos no válidos y límites")
         @CsvSource(delimiter = '|', value = {
                 "AG-EU-08 = AG-DC-02 (true) | D5 | ERROR(sin destino)",
-                "AG-EU-09 = AG-DC-05 (true) | D6 | ERROR(carpeta)",
+                "AG-EU-09 = AG-DC-03 (true, carpeta) = AG-MC-05 · PX-11 | D6 | ERROR(carpeta)",
                 "AG-EU-10 | D7 | ERROR(carpeta)",
                 "AG-EU-11 = AG-DC-06 (true) = AG-MC-02 | D8 | ERROR(no existe)",
-                "AG-EU-12 = AG-DC-03 (true) | D9 | ERROR(carpeta)",
+                "AG-EU-12 = AG-DC-03 (true, raíz) = AG-MC-04 | D9 | ERROR(carpeta)",
+                "AG-EU-19 = AG-DC-05 (true) · PX-11 | D16 | ERROR(carpeta)",
                 "AG-EU-13 | D10 | OK(249)",
                 "AG-EU-14 | D11 | OK(250)",
                 "AG-EU-15 = AG-DC-08 (false) | D12 | ERROR(sistema)",
@@ -113,9 +114,11 @@ class AlmacenInformesLocalJsonCdU39Test {
         void destinos(String id, String destino, String esperado) throws IOException {
             Path ruta = switch (destino) {
                 case "D5" -> null;
-                // Diseño: «la propia carpeta de trabajo». Se usa una subcarpeta de T para no escribir
-                // fuera de @TempDir si el almacén le añadiera la extensión (anexo C).
-                case "D6" -> Files.createDirectory(t.resolve("carpeta"));
+                // La propia carpeta de trabajo. Con PX-11 corregido se rechaza antes de escribir nada
+                // (en la fase 3 se usó T/carpeta para no escribir fuera de @TempDir; anexo C).
+                case "D6" -> t;
+                // D16 (fase 4, PX-11): T/sub no existe, pero T/sub.json es una carpeta (a5 true).
+                case "D16" -> Files.createDirectory(t.resolve("sub.json")).resolveSibling("sub");
                 case "D7" -> Files.createDirectory(t.resolve("sub.json"));
                 case "D8" -> t.resolve("no-existe").resolve("informe.json");
                 case "D9" -> t.getRoot();

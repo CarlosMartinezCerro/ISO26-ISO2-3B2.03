@@ -294,6 +294,9 @@ class VentanaGuardarInformeLocalCdU39Test {
         String escrito = TEXTO[Integer.parseInt(c[0].substring(1)) - 1];
         boolean confirmar = "C2".equals(c[1]);
         Object[] leido = enHiloFx(() -> {
+            // Corrección del oráculo (anexo C): se parte de otra fecha para que, al confirmar, JavaFX
+            // reescriba siempre el campo aunque la fecha escrita sea la de hoy (VD-PW-06).
+            fecha().setValue(LocalDate.of(2020, 1, 1));
             fecha().getEditor().setText(escrito);
             if (confirmar) {
                 fecha().commitValue();
