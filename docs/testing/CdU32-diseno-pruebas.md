@@ -1,7 +1,7 @@
 # CdU32 · Generar informes operativos: diseño de las pruebas
 
 Requisito: RF-23. El personal administrativo genera informes operativos sobre la ocupación de las agendas, los tiempos de espera y las cancelaciones.
-Metodología: ISO II, T.4 Gestión de Testing, con `CdU34-diseno-pruebas.md` como referencia. Las reglas son las de la decisión D-026.
+Metodología: ISO II, T.4 Gestión de Testing, con `CdU34-diseno-pruebas.md` como referencia. Las reglas son las de la decisión D-029.
 
 **Unidades:**
 - **Servicio:** `SV` validación de las fechas, `SO` ocupación de las agendas, `SE` tiempos de espera, `SC` cancelaciones (`ServicioInformesOperativosImpl`).
@@ -21,7 +21,7 @@ generar(textoDesde, textoHasta)
     citas <- todas las citas cuyo día está en [desde, hasta]
 
     ocupación: para cada día y cada agenda de ese día
-        huecos <- minutos de la franja / 30 (redondeando hacia abajo)
+        huecos <- minutos de la franja / duración de una cita (30 por defecto, CdU33), hacia abajo
         ocupados <- mín(huecos, citas no canceladas que caben en la franja y la sala)   [d5: cancelada]
         porcentaje <- d6: huecos = 0 ? 0 : 100 · ocupados / huecos, con un decimal
         orden por día, sala y médico
@@ -105,6 +105,7 @@ Fechas {las dos, falta desde, falta hasta, faltan las dos} · respuesta {K1 corr
 - **SO-VL-05 a SO-VL-08:** redondeo 0, 33,3, 66,7 y 100 %.
 - **SO-EU-03:** agendas del día anterior, primer día, último día y día siguiente.
 - **SO-EU-04:** orden por día, sala (sin distinguir mayúsculas) y médico, con el total.
+- **SO-EU-05:** con citas de 20 minutos configuradas en el CdU33 (D-026), una franja de una hora tiene 3 huecos.
 - **SO-CE-01:** dos citas a la misma hora no hacen pasar del 100 %.
 
 ### 5.3 SE
@@ -214,7 +215,7 @@ El modelo `CdU32-FI.pict.txt` tiene 36 combinaciones y 37 pares. Los 9 casos de 
 
 | Clase | Casos | Resultado |
 |---|---|---|
-| `ServicioInformesOperativosImplCdU32Test` | 58 | Pasan |
+| `ServicioInformesOperativosImplCdU32Test` | 59 | Pasan |
 | `ControladorInformesOperativosCdU32Test` | 4 | Pasan |
 | `ClienteInformesOperativosHttpCdU32Test` | 12 | Pasan |
 | `FormatoInformeOperativoCdU32Test` | 15 | Pasan |
@@ -222,7 +223,7 @@ El modelo `CdU32-FI.pict.txt` tiene 36 combinaciones y 37 pares. Los 9 casos de 
 | `VentanaInformesOperativosCdU32Test` | 9 | Se ejecutan con `mvn verify` (necesitan JavaFX) |
 | `RutasInformesOperativosTest` (integración) | 4 | Se ejecutan con `mvn verify` (arrancan el servidor) |
 
-Total: 107 casos del CdU32 más 4 de integración. Fallos encontrados: ninguno.
+Total: 108 casos del CdU32 más 4 de integración. Fallos encontrados: ninguno.
 
 `mvn verify` → BUILD SUCCESS · cobertura de líneas: servidor 89 %, cliente 88 %.
 

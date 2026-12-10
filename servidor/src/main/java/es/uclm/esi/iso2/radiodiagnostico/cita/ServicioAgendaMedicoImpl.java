@@ -1,6 +1,9 @@
 package es.uclm.esi.iso2.radiodiagnostico.cita;
 
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.RegistroMedicos;
+import java.time.Duration;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.UsuarioNoMedicoException;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -22,6 +25,7 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
     private final CitaRepositorio citas;
     private final RegistroMedicos medicos;
     private final Clock reloj;
+    private final ParametrosSistema parametros;
 
     public ServicioAgendaMedicoImpl(AgendaMedicoRepositorio agendas, CitaRepositorio citas,
                                     RegistroMedicos medicos) {
@@ -31,10 +35,17 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
     /** El reloj se inyecta para poder probar la regla de "no se gestionan días pasados". */
     public ServicioAgendaMedicoImpl(AgendaMedicoRepositorio agendas, CitaRepositorio citas,
                                     RegistroMedicos medicos, Clock reloj) {
+        this(agendas, citas, medicos, reloj, ParametrosSistema.POR_DEFECTO);
+    }
+
+    /** CdU33 (D-026): el horario del servicio y la duración de las citas se leen de los parámetros. */
+    public ServicioAgendaMedicoImpl(AgendaMedicoRepositorio agendas, CitaRepositorio citas,
+                                    RegistroMedicos medicos, Clock reloj, ParametrosSistema parametros) {
         this.agendas = Objects.requireNonNull(agendas, "El repositorio de agendas es obligatorio");
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.medicos = Objects.requireNonNull(medicos, "El registro de médicos es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
+        this.parametros = Objects.requireNonNull(parametros, "Los parámetros son obligatorios");
     }
 
     @Override
@@ -42,7 +53,8 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
                                       String sala) {
         String dni = validarMedico(dniMedico);
         validarFechaGestionable(fecha);
-        validarFranja(horaInicio, horaFin);
+        HorarioCitacion horario = parametros.horario();
+        validarFranja(horaInicio, horaFin, horario);
         String salaLimpia = validarSala(sala);
 
         AgendaMedico nueva = new AgendaMedico(dni, fecha, horaInicio, horaFin, salaLimpia);
@@ -54,7 +66,8 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
         }
         Optional<AgendaMedico> anterior = agendas.buscar(dni, fecha);
         if (anterior.isPresent()) {
-            List<Cita> fuera = citasActivas(anterior.get()).stream().filter(c -> !nueva.contiene(c)).toList();
+            List<Cita> fuera = citasActivas(anterior.get(), horario.duracion()).stream()
+                    .filter(c -> !nueva.contiene(c, horario.duracion())).toList();
             if (!fuera.isEmpty()) {
                 throw new AgendaEnConflictoException("No se puede cambiar la agenda: la cita " + fuera.get(0).id()
                         + " de las " + fuera.get(0).fechaHora().toLocalTime() + " quedaría fuera.");
@@ -71,8 +84,9 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
             throw new DatosAgendaInvalidosException("El campo fecha es obligatorio.");
         }
         AgendaMedico agenda = buscarAgenda(dni, fecha);
+        Duration duracion = parametros.horario().duracion();
         List<Cita> delDia = citas.buscarEntreFechas(fecha, fecha).stream()
-                .filter(cita -> cita.estado() != EstadoCita.CANCELADA && agenda.contiene(cita))
+                .filter(cita -> cita.estado() != EstadoCita.CANCELADA && agenda.contiene(cita, duracion))
                 .sorted(Comparator.comparing(Cita::fechaHora))
                 .toList();
         return new AgendaDia(agenda, delDia);
@@ -83,7 +97,7 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
         String dni = validarMedico(dniMedico);
         validarFechaGestionable(fecha);
         AgendaMedico agenda = buscarAgenda(dni, fecha);
-        List<Cita> activas = citasActivas(agenda);
+        List<Cita> activas = citasActivas(agenda, parametros.horario().duracion());
         if (!activas.isEmpty()) {
             throw new AgendaEnConflictoException("No se puede cerrar la agenda: tiene " + activas.size()
                     + " cita(s) asignada(s) o confirmada(s). Cancélelas o reprográmelas antes.");
@@ -97,9 +111,9 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
                 "El médico " + dni + " no tiene agenda el " + fecha + "."));
     }
 
-    private List<Cita> citasActivas(AgendaMedico agenda) {
+    private List<Cita> citasActivas(AgendaMedico agenda, Duration duracion) {
         return citas.buscarEntreFechas(agenda.fecha(), agenda.fecha()).stream()
-                .filter(cita -> ESTADOS_ACTIVOS.contains(cita.estado()) && agenda.contiene(cita))
+                .filter(cita -> ESTADOS_ACTIVOS.contains(cita.estado()) && agenda.contiene(cita, duracion))
                 .sorted(Comparator.comparing(Cita::fechaHora))
                 .toList();
     }
@@ -126,21 +140,21 @@ public class ServicioAgendaMedicoImpl implements ServicioAgendaMedico {
     }
 
     /** Franja dentro del horario del servicio (el mismo del CdU26) y en tramos de la duración de una cita. */
-    private void validarFranja(LocalTime inicio, LocalTime fin) {
+    private void validarFranja(LocalTime inicio, LocalTime fin, HorarioCitacion horario) {
         if (inicio == null || fin == null) {
             throw new DatosAgendaInvalidosException("Los campos horaInicio y horaFin son obligatorios.");
         }
         if (!inicio.isBefore(fin)) {
             throw new DatosAgendaInvalidosException("La hora de inicio debe ser anterior a la hora de fin.");
         }
-        if (inicio.isBefore(Cita.HORA_APERTURA) || fin.isAfter(Cita.HORA_CIERRE)) {
+        if (inicio.isBefore(horario.apertura()) || fin.isAfter(horario.cierre())) {
             throw new FueraDeHorarioException("La agenda debe estar dentro del horario del servicio ("
-                    + Cita.HORA_APERTURA + "-" + Cita.HORA_CIERRE + ").");
+                    + horario.apertura() + "-" + horario.cierre() + ").");
         }
-        long tramo = Cita.DURACION.toMinutes();
+        long tramo = horario.duracionMinutos();
         if (!enTramo(inicio, tramo) || !enTramo(fin, tramo)) {
-            throw new DatosAgendaInvalidosException("Las horas deben ser en punto o y media (tramos de "
-                    + tramo + " minutos).");
+            // CdU33: con otra duración ya no son «en punto o y media», así que se indica el tramo.
+            throw new DatosAgendaInvalidosException("Las horas deben caer en tramos de " + tramo + " minutos.");
         }
     }
 

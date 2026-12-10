@@ -15,6 +15,9 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.Cita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoCita;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.TipoPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
@@ -114,6 +117,8 @@ class ServicioInformesOperativosImplCdU32Test {
                     () -> new ServicioInformesOperativosImpl(agendas, citas, null, cancelaciones));
             assertThrows(NullPointerException.class,
                     () -> new ServicioInformesOperativosImpl(agendas, citas, solicitudes, null));
+            assertThrows(NullPointerException.class,
+                    () -> new ServicioInformesOperativosImpl(agendas, citas, solicitudes, cancelaciones, null));
         }
     }
 
@@ -195,6 +200,32 @@ class ServicioInformesOperativosImplCdU32Test {
             assertEquals(6, informe.huecos());
             assertEquals(1, informe.huecosOcupados());
             assertEquals(16.7, informe.porcentajeOcupacion());
+        }
+
+        @Test
+        @DisplayName("SO-EU-05: con citas de 20 minutos configuradas (CdU33) la franja tiene más huecos")
+        void duracionConfigurada() {
+            ParametrosSistema veinteMinutos = new ParametrosSistema() {
+                @Override
+                public HorarioCitacion horario() {
+                    return new HorarioCitacion(LocalTime.of(8, 0), LocalTime.of(20, 0), 20);
+                }
+
+                @Override
+                public List<TipoPrueba> tiposPrueba() {
+                    return TipoPrueba.POR_DEFECTO;
+                }
+            };
+            agenda("11111111H", DIA, "09:00", "10:00", "S1");
+            cita(DIA.atTime(9, 0), "S1", EstadoCita.ASIGNADA, null);
+            cita(DIA.atTime(9, 40), "S1", EstadoCita.ASIGNADA, null);
+
+            OcupacionAgenda ocupacion = new ServicioInformesOperativosImpl(agendas, citas, solicitudes, cancelaciones,
+                    veinteMinutos).generar(DESDE, HASTA).agendas().get(0);
+
+            assertEquals(3, ocupacion.huecos());
+            assertEquals(2, ocupacion.ocupados());
+            assertEquals(66.7, ocupacion.porcentaje());
         }
 
         @Test

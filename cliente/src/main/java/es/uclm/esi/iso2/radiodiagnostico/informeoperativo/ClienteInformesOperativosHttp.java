@@ -12,7 +12,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/** Implementación de {@link ClienteInformesOperativos} sobre la API REST del servidor (D-009, D-026). */
+/** Implementación de {@link ClienteInformesOperativos} sobre la API REST del servidor (D-009, D-029). */
 public class ClienteInformesOperativosHttp implements ClienteInformesOperativos {
 
     private static final Duration TIEMPO_CONEXION = Duration.ofSeconds(10);

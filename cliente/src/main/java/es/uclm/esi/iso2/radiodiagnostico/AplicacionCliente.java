@@ -6,6 +6,10 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCancelacionCitasPacienteHtt
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteListaEsperaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ClienteGestionPrioridadesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ClienteConfiguracionHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarParametros;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConfigurarParametrosImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfigurarParametros;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridades;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridadesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarPrioridades;
@@ -20,6 +24,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteAgendaMedicoHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteHuecosAgendaHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarHuecos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarHuecosImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarHuecos;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidencia;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidenciaImpl;
@@ -115,6 +123,10 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarCambioCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarListaEspera;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRealizarPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasMedicoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ClienteEstadisticasMedicoHttp;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaEstadisticasMedico;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -188,6 +200,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirCancelarCita(url)),
                 botonMenu("CdU28 · Gestionar agenda médico",
                         () -> abrirGestionarAgenda(url)),
+                botonMenu("CdU31 · Gestionar huecos de agenda",
+                        () -> abrirGestionarHuecos(url)),
                 botonMenu("CdU14 · Consultar estado y agenda",
                         () -> abrirConsultarEstado(url)),
                 botonMenu("CdU4 · Cancelar mi cita",
@@ -204,8 +218,12 @@ public class AplicacionCliente extends Application {
                         () -> abrirGestionarListaEspera(url)),
                 botonMenu("CdU30 · Gestionar prioridades",
                         () -> abrirGestionarPrioridades(url)),
+                botonMenu("CdU33 · Configurar parámetros",
+                        () -> abrirConfigurarParametros(url)),
                 botonMenu("CU36 · Generar estadísticas",
-                        () -> abrirEstadisticas(url)));
+                        () -> abrirEstadisticas(url)),
+                botonMenu("CdU21 · Consultar estadísticas de mis solicitudes",
+                        () -> abrirEstadisticasMedico(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -318,6 +336,18 @@ public class AplicacionCliente extends Application {
         vista.alPulsarRecargar(controlador::cargarSolicitudes);
         abrir(VentanaAsignarCita.TITULO, vista);
         controlador.cargarSolicitudes();
+    }
+
+    private static void abrirConfigurarParametros(String url) {
+        VentanaConfigurarParametros vista = new VentanaConfigurarParametros();
+        ControladorConfigurarParametros controlador =
+                new ControladorConfigurarParametrosImpl(vista, new ClienteConfiguracionHttp(url));
+        vista.alPulsarGuardarHorario(controlador::cambiarHorario);
+        vista.alPulsarRestablecer(controlador::restablecerHorario);
+        vista.alPulsarGuardarTipo(controlador::modificarTipoPrueba);
+        vista.alPulsarAlta(controlador::darDeAltaTipoPrueba);
+        controlador.cargar();
+        abrir(VentanaConfigurarParametros.TITULO, vista);
     }
 
     private static void abrirGestionarPrioridades(String url) {
@@ -557,6 +587,21 @@ public class AplicacionCliente extends Application {
         abrir(VentanaComunicarIncidencia.TITULO, vista);
     }
 
+    private static void abrirGestionarHuecos(String url) {
+        VentanaGestionarHuecos vista = new VentanaGestionarHuecos();
+
+        ControladorGestionarHuecos controlador =
+                new ControladorGestionarHuecosImpl(
+                        vista,
+                        new ClienteHuecosAgendaHttp(url));
+
+        vista.alPulsarConsultar(controlador::consultarHuecos);
+        vista.alPulsarBloquear(controlador::bloquearHueco);
+        vista.alPulsarDesbloquear(controlador::desbloquearHueco);
+
+        abrir(VentanaGestionarHuecos.TITULO, vista);
+    }
+
     private static void abrirGestionarAgenda(String url) {
         VentanaGestionarAgenda vista = new VentanaGestionarAgenda();
 
@@ -604,6 +649,19 @@ public class AplicacionCliente extends Application {
                 vista, new ClienteEstadisticasHttp(url));
         vista.alPulsarGenerar(controlador::cargarEstadisticas);
         abrir(VentanaEstadisticas.TITULO, vista);
+    }
+
+    private static void abrirEstadisticasMedico(String url) {
+        VentanaEstadisticasMedico vista = new VentanaEstadisticasMedico();
+
+        ControladorEstadisticasMedico controlador =
+                new ControladorEstadisticasMedicoImpl(
+                        vista,
+                        new ClienteEstadisticasMedicoHttp(url));
+
+        vista.alPulsarConsultar(controlador::consultar);
+
+        abrir(VentanaEstadisticasMedico.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {

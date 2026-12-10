@@ -527,7 +527,66 @@ Fecha: 07/12 · It. 7 · RF-26.
 - Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
 
 
-## D-026 · CdU32: informes operativos
+## D-026 · CdU33: configurar parámetros
+
+- **Fecha:** 08/12/2026 · **Responsable:** Roberto
+- **Contexto:** RF-24 habla de tipos de prueba, protocolos, horarios, políticas de citación y prioridades. Hoy el horario son constantes de `Cita` (con un `TODO(CdU33)`) y los tipos de prueba están duplicados en dos catálogos (`CatalogoPruebas` del CdU12 y `CatalogoTiposPruebaSimulado` del CdU13). Los protocolos y las políticas de citación no existen.
+- **Decisión:**
+  - Son configurables el **horario de citación** (apertura, cierre y duración: 10, 15, 20, 30 o 60 min) y el **catálogo de tipos de prueba** (alta, disponible o no, admite seguimiento).
+  - Hay un único catálogo para el CdU12 y el CdU13.
+  - Los demás casos de uso leen los valores a través de `ParametrosSistema`, cuyos valores por defecto son los actuales (08:00-20:00, 30 min y los 5 tipos).
+  - Los cambios no son retroactivos.
+  - No se puede dejar el catálogo sin ningún tipo disponible.
+  - Quedan fuera las prioridades (el enum se guarda en la base de datos), los protocolos, las políticas de citación y las longitudes máximas (dependen del tamaño de las columnas).
+  - Rutas: `/parametros`, `/parametros/horario` y `/parametros/tipos-prueba`.
+- **Consecuencias:** nuevas tablas `parametro_horario` y `tipo_prueba` en `schema.sql`. El CdU25 sigue sin comprobar el horario (pendiente).
+
+## D-027 · CdU30: gestionar prioridades
+
+- **Fecha:** 05/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU29 ya lista las solicitudes pendientes y cambia su prioridad, pero sin motivo, sin comprobar el estado y sin registro. Las solicitudes no guardaban ninguna fecha.
+- **Decisión:**
+  - El CdU30 (RF-21) solo gestiona solicitudes diagnósticas PENDIENTES; los seguimientos siguen en el CdU29.
+  - Motivo obligatorio (máximo 200 caracteres). Se rechaza si la solicitud no está PENDIENTE o si la prioridad es la misma.
+  - Cada cambio se registra en `cambio_prioridad` (memoria y MySQL), en una operación de todo o nada.
+  - Se añade `fechaSolicitud` a `SolicitudPrueba` (`fecha_solicitud` NULL) para ordenar por antigüedad.
+  - El cambio es atómico (`SolicitudRepositorio.cambiarPrioridadPendiente`).
+  - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
+  - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
+- **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
+
+
+## D-028 · CdU31: huecos de agenda y huecos bloqueados
+
+Fecha: 08/12 · It. 6 · Issue: #198
+
+**Contexto:** el CdU31 (RF-22) pide que el personal administrativo gestione los huecos de agenda. El CdU28 (D-021) ya guarda la agenda de cada médico para un día (franja y sala), y en sus consecuencias dejó dos cosas para el CdU31: calcular los huecos y que el CdU25 y el CdU26 comprueben la agenda (PX-3).
+
+**Decisión:**
+
+1. Un hueco es un tramo de la agenda de la duración de una cita (`Cita.DURACION`, 30 min), empezando en la hora de inicio de la agenda.
+2. Cada hueco está LIBRE, OCUPADO (se solapa con una cita no cancelada de la agenda, aunque no empiece a su hora) o BLOQUEADO (el administrativo lo ha bloqueado con un motivo).
+3. El administrativo puede consultar los huecos de una agenda, bloquear un hueco libre y desbloquear uno bloqueado. No se puede bloquear un hueco con cita ni uno ya bloqueado.
+4. Las validaciones son las del CdU28: médico con `RegistroMedicos`, DNI sin espacios y en mayúsculas, no se bloquea ni desbloquea en días pasados (sí se consulta). La hora tiene que ser el inicio de un hueco de la agenda. El motivo es obligatorio y tiene como mucho 200 caracteres.
+5. PX-3 del CdU28: el CdU25 (asignar cita) y el CdU26 (reprogramar) rechazan una cita que se solape con un hueco bloqueado de su sala. La excepción `HuecoBloqueadoException` hereda de `HuecoOcupadoException`, así que sus controladores responden igual que con un hueco ocupado sin cambiarlos. Sus constructores anteriores siguen funcionando, sin bloqueos.
+6. API REST: `GET /medicos/{dniMedico}/agenda/{fecha}/huecos`, y `POST` y `DELETE /medicos/{dniMedico}/agenda/{fecha}/huecos/{hora}/bloqueo` (cuerpo del `POST` `{"motivo"}`, hora `HH:mm`). Responde `200`, `400`, `403`, `404` (sin agenda), `409` (hueco ocupado, ya bloqueado o no bloqueado) o `500`, siempre con `{"correcto","mensaje","agenda","huecos"}`, como el CdU28.
+7. Los bloqueos se guardan en memoria (`BloqueoHuecoRepositorioEnMemoria`), como las agendas del CdU28. `Servidor.main` comparte el mismo repositorio de agendas entre el CdU28 y el CdU31, y el mismo de bloqueos entre el CdU31, el CdU25 y el CdU26.
+
+**Alternativas:**
+
+- Exigir que haya agenda para asignar o reprogramar una cita: descartada de momento porque cambia el comportamiento del CdU25 y del CdU26 y sus pruebas; queda para el equipo.
+- Guardar los huecos libres en vez de calcularlos: descartada, porque se desincronizarían al asignar, cancelar o reprogramar citas.
+- Una excepción nueva para el hueco bloqueado en el CdU25 y el CdU26: descartada, porque obligaría a tocar sus controladores.
+
+**Motivo:** cumplir RF-22 reutilizando la agenda del CdU28 y cerrar el PX-3 tocando lo mínimo el código de otros casos de uso.
+
+**Consecuencias:**
+
+- El CdU25 y el CdU26 tienen un constructor nuevo con el repositorio de bloqueos (cambio revisado con Ana y Roberto en la PR).
+- Pendiente del equipo: guardar agendas y bloqueos en MySQL y decidir si cerrar una agenda (CdU28) borra sus bloqueos.
+
+
+## D-029 · CdU32: informes operativos
 
 Fecha: 08/12 · It. 6 · RF-23
 

@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * Controlador del servidor para el CdU32 · Generar informes operativos. Convierte las excepciones del modelo en
- * una respuesta con el código HTTP que corresponde (D-026): 200, 400 o 500, como el CdU34 (D-024).
+ * una respuesta con el código HTTP que corresponde (D-029): 200, 400 o 500, como el CdU34 (D-024).
  */
 public class ControladorInformesOperativos {
 

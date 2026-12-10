@@ -10,7 +10,7 @@ import java.util.Objects;
 
 /**
  * CdU32 · Generar informes operativos (MVC, D-007). Solo comprueba que hay dos fechas; el resto de reglas
- * (orden de las fechas, periodo máximo) las comprueba el servidor (D-026).
+ * (orden de las fechas, periodo máximo) las comprueba el servidor (D-029).
  */
 public class ControladorGenerarInformeImpl implements ControladorGenerarInforme {
 

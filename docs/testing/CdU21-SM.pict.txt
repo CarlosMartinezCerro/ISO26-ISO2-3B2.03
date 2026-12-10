@@ -1,0 +1,15 @@
+# CdU21, unidad SM (ServicioEstadisticasMedicoImpl.consultar): modelo de entrada para PICT.
+# Valores validos de M y H, todos los de D (D3 y D4 dan periodos no validos segun H) y todos los estados (S, G, R).
+# Los codigos son los del apartado 4.1 de CdU21-diseno-pruebas.md.
+#
+# Generar:    pict CdU21-SM.pict.txt
+# Comprobar:  pict CdU21-SM.pict.txt /e:CdU21-SM.semilla.txt
+#             La semilla son los 16 casos del apartado 7.1. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+M: M1, M2
+D: D1, D2, D3, D4
+H: H1, H2, H4
+S: S0, S1, S2, S3
+G: G0, G1
+R: R1, R2

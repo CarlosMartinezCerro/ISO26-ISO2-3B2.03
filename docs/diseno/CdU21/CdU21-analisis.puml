@@ -1,0 +1,29 @@
+@startuml CdU21-analisis
+' Modelo de análisis del CdU21 · Consultar estadísticas de mis solicitudes (clases de interfaz, control y entidad)
+title CdU21 · Consultar estadísticas de mis solicitudes — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Médico" as Medico
+
+boundary "VentanaEstadisticasMedico" as Ventana
+control "ControladorEstadisticasMedico\n(cliente)" as CtrlCliente
+control "ControladorEstadisticasMedico\n(servidor)" as CtrlServidor
+control "ServicioEstadisticasMedico" as Servicio
+control "RegistroMedicos\n(CdU13)" as Registro
+entity "SolicitudPrueba\n(CdU12)" as Solicitud
+entity "Cita\n(CdU25, CdU20)" as Cita
+entity "SolicitudSeguimiento\ny sus repeticiones (CdU13)" as Seguimiento
+entity "EstadisticasSolicitudesMedico" as Estadisticas
+
+Medico -- Ventana : DNI y periodo
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : GET /medicos/{dni}/estadisticas
+CtrlServidor -- Servicio
+Servicio -- Registro : ¿es médico?
+Servicio -- Solicitud : sus solicitudes\nen el periodo
+Servicio -- Cita : espera y\nuso de recursos
+Servicio -- Seguimiento : adherencia
+Servicio -- Estadisticas : calcula
+@enduml

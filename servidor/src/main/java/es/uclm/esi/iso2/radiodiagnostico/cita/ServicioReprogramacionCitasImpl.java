@@ -1,5 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.cita;
 
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.NotificacionInvalidaException;
 import es.uclm.esi.iso2.radiodiagnostico.notificacion.PacienteNoEncontradoException;
@@ -26,6 +28,9 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
     private final CitaRepositorio citas;
     private final Clock reloj;
     private final ServicioNotificacionCita notificacion;
+    private final ParametrosSistema parametros;
+    /** CdU31 (D-028): huecos bloqueados a los que no se mueven citas (PX-3 del CdU28). */
+    private final BloqueoHuecoRepositorio bloqueos;
 
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas) {
         this(citas, Clock.systemDefaultZone(), null);
@@ -36,11 +41,32 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
         this(citas, reloj, null);
     }
 
+    /** Con el horario por defecto, el que había antes del CdU33. */
     public ServicioReprogramacionCitasImpl(
             CitaRepositorio citas, Clock reloj, ServicioNotificacionCita notificacion) {
+        this(citas, reloj, notificacion, ParametrosSistema.POR_DEFECTO);
+    }
+
+    /** CdU33 (D-026): el horario y la duración de las citas se leen de los parámetros configurados. */
+    public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj,
+                                           ServicioNotificacionCita notificacion, ParametrosSistema parametros) {
+        this(citas, reloj, notificacion, parametros, new BloqueoHuecoRepositorioEnMemoria());
+    }
+
+    /** CdU31: con los huecos bloqueados del servicio de huecos, para no mover citas a ellos. */
+    public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj,
+            ServicioNotificacionCita notificacion, BloqueoHuecoRepositorio bloqueos) {
+        this(citas, reloj, notificacion, ParametrosSistema.POR_DEFECTO, bloqueos);
+    }
+
+    /** CdU33 y CdU31: con los parámetros configurados y los huecos bloqueados. */
+    public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj, ServicioNotificacionCita notificacion,
+                                           ParametrosSistema parametros, BloqueoHuecoRepositorio bloqueos) {
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
         this.notificacion = notificacion;
+        this.parametros = Objects.requireNonNull(parametros, "Los parámetros son obligatorios");
+        this.bloqueos = Objects.requireNonNull(bloqueos, "El repositorio de bloqueos es obligatorio");
     }
 
     @Override
@@ -68,9 +94,15 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
                     + " no se puede reprogramar porque está " + cita.estado() + ".");
         }
         validarFecha(cita, nuevaFechaHora);
-        validarHorario(nuevaFechaHora);
-        if (citas.existeSolapamiento(cita.sala(), nuevaFechaHora, Cita.DURACION, cita.id())) {
+        // Se lee una sola vez, para validar el horario y el solape con los mismos valores (CdU33).
+        HorarioCitacion horario = parametros.horario();
+        validarHorario(nuevaFechaHora, horario);
+        if (citas.existeSolapamiento(cita.sala(), nuevaFechaHora, horario.duracion(), cita.id())) {
             throw new HuecoOcupadoException("La sala " + cita.sala() + " ya está ocupada el "
+                    + nuevaFechaHora.format(FORMATO_FECHA) + ".");
+        }
+        if (bloqueos.existeBloqueo(cita.sala(), nuevaFechaHora, horario.duracion())) {
+            throw new HuecoBloqueadoException("La sala " + cita.sala() + " tiene un hueco bloqueado el "
                     + nuevaFechaHora.format(FORMATO_FECHA) + ".");
         }
 
@@ -127,11 +159,11 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
      * Solo compara horas: no suma la duración a la fecha, que con fechas extremas se desbordaría
      * (PX-5). La última hora de inicio es la de cierre menos la duración.
      */
-    private void validarHorario(LocalDateTime inicio) {
+    private void validarHorario(LocalDateTime inicio, HorarioCitacion horario) {
         LocalTime hora = inicio.toLocalTime();
-        if (hora.isBefore(Cita.HORA_APERTURA) || hora.isAfter(Cita.HORA_CIERRE.minus(Cita.DURACION))) {
+        if (hora.isBefore(horario.apertura()) || hora.isAfter(horario.cierre().minus(horario.duracion()))) {
             throw new FueraDeHorarioException("La cita debe empezar y terminar dentro del horario del servicio ("
-                    + Cita.HORA_APERTURA + "-" + Cita.HORA_CIERRE + ").");
+                    + horario.apertura() + "-" + horario.cierre() + ").");
         }
     }
 

@@ -4,7 +4,7 @@ import io.javalin.Javalin;
 import java.util.Objects;
 
 /**
- * API REST del CdU32 (D-009, D-026).
+ * API REST del CdU32 (D-009, D-029).
  *
  * <pre>
  * GET /informes-operativos?desde=aaaa-mm-dd&amp;hasta=aaaa-mm-dd

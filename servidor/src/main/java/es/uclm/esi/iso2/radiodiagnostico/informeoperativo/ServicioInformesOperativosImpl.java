@@ -7,6 +7,7 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.CancelacionRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.Cita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoCita;
+import es.uclm.esi.iso2.radiodiagnostico.configuracion.ParametrosSistema;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorio;
 import java.time.Duration;
@@ -22,7 +23,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 /**
- * Implementación del CdU32 con las reglas de D-026. Solo lee: no cambia citas, agendas, solicitudes ni
+ * Implementación del CdU32 con las reglas de D-029. Solo lee: no cambia citas, agendas, solicitudes ni
  * cancelaciones.
  */
 public class ServicioInformesOperativosImpl implements ServicioInformesOperativos {
@@ -38,13 +39,22 @@ public class ServicioInformesOperativosImpl implements ServicioInformesOperativo
     private final CitaRepositorio citas;
     private final SolicitudRepositorio solicitudes;
     private final CancelacionRepositorio cancelaciones;
+    private final ParametrosSistema parametros;
 
+    /** Con la duración de las citas por defecto (30 minutos). */
     public ServicioInformesOperativosImpl(AgendaMedicoRepositorio agendas, CitaRepositorio citas,
             SolicitudRepositorio solicitudes, CancelacionRepositorio cancelaciones) {
+        this(agendas, citas, solicitudes, cancelaciones, ParametrosSistema.POR_DEFECTO);
+    }
+
+    /** Con la duración de las citas configurada en el CdU33 (D-026). */
+    public ServicioInformesOperativosImpl(AgendaMedicoRepositorio agendas, CitaRepositorio citas,
+            SolicitudRepositorio solicitudes, CancelacionRepositorio cancelaciones, ParametrosSistema parametros) {
         this.agendas = Objects.requireNonNull(agendas, "El repositorio de agendas es obligatorio");
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.solicitudes = Objects.requireNonNull(solicitudes, "El repositorio de solicitudes es obligatorio");
         this.cancelaciones = Objects.requireNonNull(cancelaciones, "El repositorio de cancelaciones es obligatorio");
+        this.parametros = Objects.requireNonNull(parametros, "Los parámetros del sistema son obligatorios");
     }
 
     @Override
@@ -86,13 +96,15 @@ public class ServicioInformesOperativosImpl implements ServicioInformesOperativo
     /** Agendas del periodo ordenadas por día, sala y médico, con sus citas no canceladas. */
     private List<OcupacionAgenda> ocupacion(LocalDate desde, LocalDate hasta, List<Cita> delPeriodo) {
         List<Cita> activas = delPeriodo.stream().filter(c -> c.estado() != EstadoCita.CANCELADA).toList();
+        Duration duracion = parametros.horario().duracion();
         List<OcupacionAgenda> resultado = new ArrayList<>();
         for (LocalDate dia = desde; !dia.isAfter(hasta); dia = dia.plusDays(1)) {
             for (AgendaMedico agenda : agendas.buscarPorFecha(dia)) {
                 int huecos = (int) (Duration.between(agenda.horaInicio(), agenda.horaFin()).toMinutes()
-                        / Cita.DURACION.toMinutes());
+                        / duracion.toMinutes());
                 // Dos citas no pueden pisarse en una sala (CdU25, CdU26), pero por si acaso nunca más del 100 %.
-                int ocupados = (int) Math.min(huecos, activas.stream().filter(agenda::contiene).count());
+                int ocupados = (int) Math.min(huecos,
+                        activas.stream().filter(cita -> agenda.contiene(cita, duracion)).count());
                 resultado.add(new OcupacionAgenda(agenda.dniMedico(), agenda.fecha(), agenda.sala(),
                         agenda.horaInicio(), agenda.horaFin(), huecos, ocupados, porcentaje(ocupados, huecos)));
             }
