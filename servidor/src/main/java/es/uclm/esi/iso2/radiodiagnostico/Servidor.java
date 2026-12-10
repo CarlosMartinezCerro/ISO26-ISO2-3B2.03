@@ -149,6 +149,9 @@ import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioSolicitudes;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.ServicioGestionSolicitudesImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasEstadisticasMedico;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ServicioEstadisticasMedicoImpl;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
 
@@ -308,7 +311,13 @@ public final class Servidor {
                         
                 new RutasEstadisticas(new ControladorEstadisticas(
                         new ServicioEstadisticasImpl(servicioPacientes, servicioSolicitudes, seguimientos,
-                                servicioCitas, servicioEncuestas)))
+                                servicioCitas, servicioEncuestas))),
+
+                // CdU21: el médico consulta las estadísticas de sus solicitudes, con las mismas solicitudes,
+                // citas y seguimientos que el resto de casos de uso.
+                new RutasEstadisticasMedico(new ControladorEstadisticasMedico(
+                        new ServicioEstadisticasMedicoImpl(solicitudes, citas, repositorioSeguimientos,
+                                new RegistroMedicosSimulado())))
         ).start(puerto());
     }
 

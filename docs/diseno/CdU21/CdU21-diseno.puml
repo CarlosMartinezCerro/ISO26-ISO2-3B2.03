@@ -1,0 +1,88 @@
+@startuml CdU21-diseno
+' Modelo de diseño del CdU21 · Consultar estadísticas de mis solicitudes
+title CdU21 · Consultar estadísticas de mis solicitudes — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaEstadisticasMedico {
+      +obtenerDniMedico() : String
+      +obtenerDesde() : LocalDate
+      +obtenerHasta() : LocalDate
+      +mostrarEstadisticas(String, EstadisticasSolicitudesMedico)
+      +mostrarError(String)
+    }
+    class VentanaEstadisticasMedico {
+      +alPulsarConsultar(Runnable)
+    }
+  }
+  package "controlador" as cc {
+    interface "ControladorEstadisticasMedico" as CCI {
+      +consultar()
+    }
+    class ControladorEstadisticasMedicoImpl
+  }
+  package "estadisticas" as ce {
+    interface ClienteEstadisticasMedico {
+      +consultar(String, LocalDate, LocalDate) : ResultadoEstadisticasMedico
+    }
+    class ClienteEstadisticasMedicoHttp
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasEstadisticasMedico {
+      +registrar(Javalin)
+    }
+    class "ControladorEstadisticasMedico" as CS {
+      +consultar(String, LocalDate, LocalDate) : ResultadoEstadisticasMedico
+    }
+  }
+  package "estadisticas" as se {
+    interface ServicioEstadisticasMedico {
+      +consultar(String, LocalDate, LocalDate) : EstadisticasSolicitudesMedico
+    }
+    class ServicioEstadisticasMedicoImpl
+    class EstadisticasSolicitudesMedico <<record>> {
+      solicitudes, pendientes, citadas, canceladas
+      citasConEspera, esperaMediaDias, esperaMinimaDias, esperaMaximaDias
+      citasPorTipoPrueba, citasPorSala, citasRealizadas
+      repeticionesVencidas, repeticionesCitadas, adherenciaPorcentaje
+    }
+  }
+  package "solicitud / cita / prueba" as datos {
+    interface SolicitudRepositorio {
+      +buscarPorMedico(String)
+    }
+    interface CitaRepositorio {
+      +buscarPorSolicitud(String)
+    }
+    interface SolicitudSeguimientoRepositorio {
+      +buscarPorMedico(String)
+    }
+    interface RegistroMedicos {
+      +esMedico(String)
+    }
+  }
+}
+
+VentanaEstadisticasMedico ..|> VistaEstadisticasMedico
+ControladorEstadisticasMedicoImpl ..|> CCI
+ControladorEstadisticasMedicoImpl --> VistaEstadisticasMedico
+ControladorEstadisticasMedicoImpl --> ClienteEstadisticasMedico
+ClienteEstadisticasMedicoHttp ..|> ClienteEstadisticasMedico
+ClienteEstadisticasMedicoHttp ..> RutasEstadisticasMedico : HTTP + JSON
+RutasEstadisticasMedico --> CS
+CS --> ServicioEstadisticasMedico
+ServicioEstadisticasMedicoImpl ..|> ServicioEstadisticasMedico
+ServicioEstadisticasMedicoImpl --> SolicitudRepositorio
+ServicioEstadisticasMedicoImpl --> CitaRepositorio
+ServicioEstadisticasMedicoImpl --> SolicitudSeguimientoRepositorio
+ServicioEstadisticasMedicoImpl --> RegistroMedicos
+ServicioEstadisticasMedicoImpl ..> EstadisticasSolicitudesMedico
+@enduml

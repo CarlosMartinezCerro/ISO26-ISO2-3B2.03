@@ -115,6 +115,10 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarPrueba;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarCambioCita;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarListaEspera;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRealizarPrueba;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasMedico;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorEstadisticasMedicoImpl;
+import es.uclm.esi.iso2.radiodiagnostico.estadisticas.ClienteEstadisticasMedicoHttp;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaEstadisticasMedico;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -205,7 +209,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CdU33 · Configurar parámetros",
                         () -> abrirConfigurarParametros(url)),
                 botonMenu("CU36 · Generar estadísticas",
-                        () -> abrirEstadisticas(url)));
+                        () -> abrirEstadisticas(url)),
+                botonMenu("CdU21 · Consultar estadísticas de mis solicitudes",
+                        () -> abrirEstadisticasMedico(url)));
 
         menu.setPadding(new Insets(16));
 
@@ -603,6 +609,19 @@ public class AplicacionCliente extends Application {
                 vista, new ClienteEstadisticasHttp(url));
         vista.alPulsarGenerar(controlador::cargarEstadisticas);
         abrir(VentanaEstadisticas.TITULO, vista);
+    }
+
+    private static void abrirEstadisticasMedico(String url) {
+        VentanaEstadisticasMedico vista = new VentanaEstadisticasMedico();
+
+        ControladorEstadisticasMedico controlador =
+                new ControladorEstadisticasMedicoImpl(
+                        vista,
+                        new ClienteEstadisticasMedicoHttp(url));
+
+        vista.alPulsarConsultar(controlador::consultar);
+
+        abrir(VentanaEstadisticasMedico.TITULO, vista);
     }
 
     private static Button botonMenu(String texto, Runnable accion) {
