@@ -24,6 +24,10 @@ import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorConsultarEstadoImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarEstado;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteAgendaMedicoHttp;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteHuecosAgendaHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarHuecos;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarHuecosImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarHuecos;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidencia;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidenciaImpl;
@@ -190,6 +194,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirCancelarCita(url)),
                 botonMenu("CdU28 · Gestionar agenda médico",
                         () -> abrirGestionarAgenda(url)),
+                botonMenu("CdU31 · Gestionar huecos de agenda",
+                        () -> abrirGestionarHuecos(url)),
                 botonMenu("CdU14 · Consultar estado y agenda",
                         () -> abrirConsultarEstado(url)),
                 botonMenu("CdU4 · Cancelar mi cita",
@@ -560,6 +566,21 @@ public class AplicacionCliente extends Application {
         vista.alPulsarConsultar(controlador::consultarIncidencias);
 
         abrir(VentanaComunicarIncidencia.TITULO, vista);
+    }
+
+    private static void abrirGestionarHuecos(String url) {
+        VentanaGestionarHuecos vista = new VentanaGestionarHuecos();
+
+        ControladorGestionarHuecos controlador =
+                new ControladorGestionarHuecosImpl(
+                        vista,
+                        new ClienteHuecosAgendaHttp(url));
+
+        vista.alPulsarConsultar(controlador::consultarHuecos);
+        vista.alPulsarBloquear(controlador::bloquearHueco);
+        vista.alPulsarDesbloquear(controlador::desbloquearHueco);
+
+        abrir(VentanaGestionarHuecos.TITULO, vista);
     }
 
     private static void abrirGestionarAgenda(String url) {

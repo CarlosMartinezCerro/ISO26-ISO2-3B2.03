@@ -29,6 +29,8 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
     private final Clock reloj;
     private final ServicioNotificacionCita notificacion;
     private final ParametrosSistema parametros;
+    /** CdU31 (D-028): huecos bloqueados a los que no se mueven citas (PX-3 del CdU28). */
+    private final BloqueoHuecoRepositorio bloqueos;
 
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas) {
         this(citas, Clock.systemDefaultZone(), null);
@@ -48,10 +50,23 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
     /** CdU33 (D-026): el horario y la duración de las citas se leen de los parámetros configurados. */
     public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj,
                                            ServicioNotificacionCita notificacion, ParametrosSistema parametros) {
+        this(citas, reloj, notificacion, parametros, new BloqueoHuecoRepositorioEnMemoria());
+    }
+
+    /** CdU31: con los huecos bloqueados del servicio de huecos, para no mover citas a ellos. */
+    public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj,
+            ServicioNotificacionCita notificacion, BloqueoHuecoRepositorio bloqueos) {
+        this(citas, reloj, notificacion, ParametrosSistema.POR_DEFECTO, bloqueos);
+    }
+
+    /** CdU33 y CdU31: con los parámetros configurados y los huecos bloqueados. */
+    public ServicioReprogramacionCitasImpl(CitaRepositorio citas, Clock reloj, ServicioNotificacionCita notificacion,
+                                           ParametrosSistema parametros, BloqueoHuecoRepositorio bloqueos) {
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
         this.notificacion = notificacion;
         this.parametros = Objects.requireNonNull(parametros, "Los parámetros son obligatorios");
+        this.bloqueos = Objects.requireNonNull(bloqueos, "El repositorio de bloqueos es obligatorio");
     }
 
     @Override
@@ -84,6 +99,10 @@ public class ServicioReprogramacionCitasImpl implements ServicioReprogramacionCi
         validarHorario(nuevaFechaHora, horario);
         if (citas.existeSolapamiento(cita.sala(), nuevaFechaHora, horario.duracion(), cita.id())) {
             throw new HuecoOcupadoException("La sala " + cita.sala() + " ya está ocupada el "
+                    + nuevaFechaHora.format(FORMATO_FECHA) + ".");
+        }
+        if (bloqueos.existeBloqueo(cita.sala(), nuevaFechaHora, horario.duracion())) {
+            throw new HuecoBloqueadoException("La sala " + cita.sala() + " tiene un hueco bloqueado el "
                     + nuevaFechaHora.format(FORMATO_FECHA) + ".");
         }
 

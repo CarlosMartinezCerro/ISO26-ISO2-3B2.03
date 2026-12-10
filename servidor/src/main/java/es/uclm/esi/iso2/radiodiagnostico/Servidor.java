@@ -4,7 +4,13 @@ package es.uclm.esi.iso2.radiodiagnostico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.cita.AgendaMedicoRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.cita.BloqueoHuecoRepositorio;
+import es.uclm.esi.iso2.radiodiagnostico.cita.BloqueoHuecoRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.cita.ServicioHuecosAgendaImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorHuecosAgenda;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasHuecosAgenda;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorioMySql;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.AuditoriaRepositorioNoDisponible;
@@ -194,6 +200,10 @@ public final class Servidor {
         // Un único repositorio de citas para todos los casos de uso de citas
         // (CdU1 consultar, CdU25 asignar, CdU2 confirmar...), para que vean las mismas citas.
         CitaRepositorio citas = repositorioCitas();
+        // CdU28 y CdU31: las mismas agendas; los huecos bloqueados (CdU31) los respetan también la
+        // asignación (CdU25) y la reprogramación (CdU26) de citas (PX-3, D-028).
+        AgendaMedicoRepositorio agendas = new AgendaMedicoRepositorioEnMemoria();
+        BloqueoHuecoRepositorio bloqueos = new BloqueoHuecoRepositorioEnMemoria();
         RolRepositorio repositorioRoles = new RolRepositorioEnMemoria();
         ServicioRoles roles = new ServicioRolesImpl(repositorioRoles);
         AuditoriaRepositorio auditoriaRepositorio = repositorioAuditoria();
@@ -205,7 +215,7 @@ public final class Servidor {
         ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
                 java.time.Clock.systemDefaultZone(), configuracion);
         ServicioPacientes servicioPacientes = new ServicioPacientesImpl(pacientes);
-        ServicioCitas servicioCitas = servicioCitas(solicitudes, citas);
+        ServicioCitas servicioCitas = servicioCitas(solicitudes, citas, bloqueos);
         ServicioEncuestas servicioEncuestas = new ServicioEncuestasImpl(
                 citas, solicitudes, repositorioEncuestas());
         SolicitudCambioCitaRepositorio cambios = repositorioCambios();
@@ -261,7 +271,7 @@ public final class Servidor {
 
                 new RutasReprogramacionCitas(new ControladorReprogramacionCitas(
                         new ServicioReprogramacionCitasImpl(citas, java.time.Clock.systemDefaultZone(),
-                                new ServicioNotificacionCitaImpl(notificaciones), configuracion))),
+                                new ServicioNotificacionCitaImpl(notificaciones), configuracion, bloqueos))),
                 // CdU27: mismas citas y solicitudes que el CdU25, para cancelar lo que se ha asignado.
                 new RutasCancelacionCitas(new ControladorCancelacionCitas(cancelacion)),
                 // CdU4: el paciente cancela una de sus citas.
@@ -276,8 +286,13 @@ public final class Servidor {
 
                 // CdU28: agendas de los médicos sobre las mismas citas, para ver y proteger las ya asignadas.
                 new RutasAgendaMedico(new ControladorAgendaMedico(
-                        new ServicioAgendaMedicoImpl(new AgendaMedicoRepositorioEnMemoria(), citas,
+                        new ServicioAgendaMedicoImpl(agendas, citas,
                                 new RegistroMedicosSimulado(), java.time.Clock.systemDefaultZone(), configuracion))),
+
+                // CdU31: huecos de las mismas agendas del CdU28.
+                new RutasHuecosAgenda(new ControladorHuecosAgenda(
+                        new ServicioHuecosAgendaImpl(agendas, citas, bloqueos,
+                                new RegistroMedicosSimulado()))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
                         new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
@@ -394,10 +409,13 @@ public final class Servidor {
     }
 
     private static ServicioCitas servicioCitas(SolicitudRepositorio solicitudes,
-                                                CitaRepositorio citas) {
+                                                CitaRepositorio citas,
+                                                BloqueoHuecoRepositorio bloqueos) {
         return new ServicioCitasImpl(
                 solicitudes,
-                citas
+                citas,
+                java.time.Clock.systemDefaultZone(),
+                bloqueos
         );
     }
 
