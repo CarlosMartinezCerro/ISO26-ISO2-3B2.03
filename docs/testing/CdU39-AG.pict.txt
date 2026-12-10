@@ -1,0 +1,13 @@
+# CdU39, unidad AG: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU39-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU39-AG.pict.txt
+# Comprobar:  pict CdU39-AG.pict.txt /e:CdU39-AG.semilla.txt
+#             La semilla son los 24 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+# destino: solo D1 a D4; D5 a D15 van solos en each use (apartado 4.2).
+
+datos: I1, I2, I3, I4, I5, I6
+destino: D1, D2, D3, D4
+estadoPrevio: E1, E2, E3

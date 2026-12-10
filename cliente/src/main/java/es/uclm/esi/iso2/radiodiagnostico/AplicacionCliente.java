@@ -13,6 +13,10 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConfigurarParametros;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridades;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarPrioridadesImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarPrioridades;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGuardarInformeLocal;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGuardarInformeLocalImpl;
+import es.uclm.esi.iso2.radiodiagnostico.informe.AlmacenInformesLocalJson;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGuardarInformeLocal;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteCambioCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteConfirmacionCitasHttp;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitasHttp;
@@ -217,7 +221,9 @@ public class AplicacionCliente extends Application {
                 botonMenu("CU36 · Generar estadísticas",
                         () -> abrirEstadisticas(url)),
                 botonMenu("CdU21 · Consultar estadísticas de mis solicitudes",
-                        () -> abrirEstadisticasMedico(url)));
+                        () -> abrirEstadisticasMedico(url)),
+                botonMenu("CdU39 · Guardar informe local",
+                        AplicacionCliente::abrirGuardarInformeLocal));
 
         menu.setPadding(new Insets(16));
 
@@ -329,6 +335,15 @@ public class AplicacionCliente extends Application {
         vista.alPulsarAlta(controlador::darDeAltaTipoPrueba);
         controlador.cargar();
         abrir(VentanaConfigurarParametros.TITULO, vista);
+    }
+
+    /** CdU39 (D-028): solo cliente, no necesita la URL del servidor. */
+    private static void abrirGuardarInformeLocal() {
+        VentanaGuardarInformeLocal vista = new VentanaGuardarInformeLocal();
+        ControladorGuardarInformeLocal controlador =
+                new ControladorGuardarInformeLocalImpl(vista, new AlmacenInformesLocalJson());
+        vista.alPulsarGuardar(controlador::guardarInforme);
+        abrir(VentanaGuardarInformeLocal.TITULO, vista);
     }
 
     private static void abrirGestionarPrioridades(String url) {
