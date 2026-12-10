@@ -1,0 +1,47 @@
+@startuml CdU37-diseno-cliente
+title CdU37 · Registrar admisión · diseño del cliente
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class AplicacionCliente {
+  -abrirRegistrarAdmision(url)
+}
+package vista {
+  interface VistaRegistrarAdmision {
+    +obtenerIdCita() : String
+    +obtenerDniPaciente() : String
+    +obtenerFecha() : LocalDate
+    +mostrarAdmisiones(fecha, lista)
+    +limpiarFormulario()
+    +mostrarExito(m) / mostrarError(m)
+  }
+  class VentanaRegistrarAdmision <<JavaFX>>
+}
+package controlador {
+  interface ControladorRegistrarAdmision {
+    +registrarAdmision()
+    +consultarAdmisiones()
+  }
+  class ControladorRegistrarAdmisionImpl
+}
+package admision {
+  interface ClienteAdmisiones {
+    +registrarAdmision(idCita, dni) : ResultadoAdmision
+    +consultarAdmisiones(fecha) : ResultadoAdmision
+  }
+  class ClienteAdmisionesHttp
+  class Admision <<record>>
+  class ResultadoAdmision <<record>>
+}
+package cita <<reutilizado>> {
+  class ErrorComunicacionException
+}
+AplicacionCliente --> VentanaRegistrarAdmision
+AplicacionCliente --> ControladorRegistrarAdmisionImpl
+VentanaRegistrarAdmision ..|> VistaRegistrarAdmision
+ControladorRegistrarAdmisionImpl ..|> ControladorRegistrarAdmision
+ControladorRegistrarAdmisionImpl --> VistaRegistrarAdmision
+ControladorRegistrarAdmisionImpl --> ClienteAdmisiones
+ClienteAdmisionesHttp ..|> ClienteAdmisiones
+ClienteAdmisionesHttp ..> ErrorComunicacionException
+ResultadoAdmision o-- Admision
+@enduml

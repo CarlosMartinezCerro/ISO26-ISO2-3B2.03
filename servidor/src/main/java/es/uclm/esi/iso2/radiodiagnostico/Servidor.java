@@ -153,6 +153,11 @@ import es.uclm.esi.iso2.radiodiagnostico.prueba.ServicioSolicitudSeguimientoImpl
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.prueba.SolicitudSeguimientoRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.sistemasexternos.HistorialClinicoSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.sistemasexternos.SistemaAdmisionSimulado;
+import es.uclm.esi.iso2.radiodiagnostico.admision.AdmisionRepositorioEnMemoria;
+import es.uclm.esi.iso2.radiodiagnostico.admision.ServicioAdmisionImpl;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAdmisiones;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAdmisiones;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioEnMemoria;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorio;
 import es.uclm.esi.iso2.radiodiagnostico.solicitud.SolicitudRepositorioMySql;
@@ -303,6 +308,11 @@ public final class Servidor {
                 new RutasHuecosAgenda(new ControladorHuecosAgenda(
                         new ServicioHuecosAgendaImpl(agendas, citas, bloqueos,
                                 new RegistroMedicosSimulado()))),
+
+                // CdU37: admisión de los pacientes que llegan a su cita (RF-27), con los mismos pacientes
+                // (CdU22) y citas (CdU25) que el resto y el sistema de admisión simulado (D-030).
+                new RutasAdmisiones(new ControladorAdmisiones(new ServicioAdmisionImpl(
+                        citas, pacientes, new AdmisionRepositorioEnMemoria(), new SistemaAdmisionSimulado()))),
 
                 new RutasSolicitudes(new ControladorSolicitudes(
                         new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),

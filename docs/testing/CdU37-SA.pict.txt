@@ -1,0 +1,9 @@
+# CdU37 · Registrar admisión · modelo pairwise de ServicioAdmisionImpl.registrarAdmision (unidad SA)
+# Códigos definidos en el apartado 4.1 de CdU37-diseno-pruebas.md.
+# C3, C4, C5, D3, D4, D5 y S4 se prueban solo en each use (datos vacíos y fallo imprevisto).
+C: C1, C2, C6, C7
+D: D1, D2, D6
+E: E1, E2, E3, E4
+F: F1, F2, F3
+A: A1, A2
+S: S1, S2, S3

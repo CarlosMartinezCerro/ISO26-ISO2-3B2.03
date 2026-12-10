@@ -28,6 +28,10 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteHuecosAgendaHttp;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarHuecos;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGestionarHuecosImpl;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGestionarHuecos;
+import es.uclm.esi.iso2.radiodiagnostico.admision.ClienteAdmisionesHttp;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRegistrarAdmision;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorRegistrarAdmisionImpl;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaRegistrarAdmision;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorCancelarCita;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidencia;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorComunicarIncidenciaImpl;
@@ -202,6 +206,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirGestionarAgenda(url)),
                 botonMenu("CdU31 · Gestionar huecos de agenda",
                         () -> abrirGestionarHuecos(url)),
+                botonMenu("CdU37 · Registrar admisión",
+                        () -> abrirRegistrarAdmision(url)),
                 botonMenu("CdU14 · Consultar estado y agenda",
                         () -> abrirConsultarEstado(url)),
                 botonMenu("CdU4 · Cancelar mi cita",
@@ -585,6 +591,20 @@ public class AplicacionCliente extends Application {
         vista.alPulsarConsultar(controlador::consultarIncidencias);
 
         abrir(VentanaComunicarIncidencia.TITULO, vista);
+    }
+
+    private static void abrirRegistrarAdmision(String url) {
+        VentanaRegistrarAdmision vista = new VentanaRegistrarAdmision();
+
+        ControladorRegistrarAdmision controlador =
+                new ControladorRegistrarAdmisionImpl(
+                        vista,
+                        new ClienteAdmisionesHttp(url));
+
+        vista.alPulsarRegistrar(controlador::registrarAdmision);
+        vista.alPulsarConsultar(controlador::consultarAdmisiones);
+
+        abrir(VentanaRegistrarAdmision.TITULO, vista);
     }
 
     private static void abrirGestionarHuecos(String url) {

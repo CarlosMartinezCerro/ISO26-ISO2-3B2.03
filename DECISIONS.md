@@ -618,3 +618,35 @@ Fecha: 08/12 · It. 6 · RF-23
 
 - Cuando esté el CdU38, solo podrá generar informes quien tenga el permiso `GENERAR_INFORMES_OPERATIVOS` (D-024).
 - Las agendas y las cancelaciones siguen en memoria, así que al reiniciar el servidor el informe empieza vacío.
+
+
+
+
+## D-030 · CdU37: registrar admisión
+
+Fecha: 10/12 · It. 7 · Issue: #207
+
+**Contexto:** el CdU37 sale del RF-27 («integrarse con otros sistemas hospitalarios: SSO, HCE, admisión, RIS/PACS»). En el acta se dejó apuntado que no estaba clara la integración con el sistema de admisión. El proyecto ya trata los sistemas externos con una interfaz y una implementación simulada: `HistorialClinico` (paquete `sistemasexternos`) y `SistemaPacs` (CdU17).
+
+**Decisión:**
+
+1. Registrar admisión es registrar que un paciente ha llegado a su cita: el personal administrativo indica el código de la cita y el DNI del paciente.
+2. Validaciones, en este orden: cita y DNI obligatorios (sin espacios; el DNI en mayúsculas), paciente dado de alta (CdU22), cita que existe y es de ese paciente (una cita de otro paciente se trata como si no existiera, como en el CdU2, CdU4 y CdU8), cita ASIGNADA o CONFIRMADA y de hoy, y sin admisión previa.
+3. La admisión se comunica al sistema de admisión del hospital con la interfaz `SistemaAdmision` (paquete `sistemasexternos`), que devuelve un número de episodio. Mientras no haya integración real se usa `SistemaAdmisionSimulado` (`EP-aaaammdd-cita`), igual que el PACS simulado. Si no responde o no da número, no se guarda nada.
+4. La admisión no cambia el estado de la cita, para no tocar el CdU20 (registrar realización), que solo acepta citas ASIGNADA o CONFIRMADA.
+5. Se pueden consultar las admisiones de un día, ordenadas por la hora de la cita.
+6. API REST: `POST /admisiones` (cuerpo `{"idCita","dniPaciente"}`) y `GET /admisiones?fecha=aaaa-mm-dd`. Responde `200`, `400` (datos), `404` (paciente o cita), `409` (cita no admisible o ya admitida), `503` (sistema de admisión no disponible) o `500`, siempre con `{"correcto","mensaje","admision","admisiones"}`.
+7. Las admisiones se guardan en memoria (`AdmisionRepositorioEnMemoria`), como las agendas del CdU28 y los bloqueos del CdU31. El guardado comprueba y guarda a la vez (`guardarSiNoExiste`), para que dos administrativos no admitan la misma cita.
+
+**Alternativas:**
+
+- Añadir un estado `ADMITIDA` a la cita: descartada, porque el CdU20 dejaría de aceptar las citas admitidas.
+- Admitir al paciente sin cita (alta en el sistema de admisión): descartada; para eso está el CdU22.
+- Dejar admitir citas de otros días: descartada; la admisión es la llegada del paciente.
+
+**Motivo:** cumplir la parte de admisión del RF-27 reutilizando pacientes, citas y el patrón de sistemas externos simulados, sin cambiar otros casos de uso.
+
+**Consecuencias:**
+
+- Pendiente del equipo: guardar las admisiones en MySQL (PX-1) y qué hacer en el sistema real si se guarda dos veces o falla el guardado después de avisar al hospital (PX-2 y PX-3).
+- Cuando esté el CdU38, solo podrá registrar admisiones el personal administrativo.
