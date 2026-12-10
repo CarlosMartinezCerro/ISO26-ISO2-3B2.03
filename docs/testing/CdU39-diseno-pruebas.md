@@ -701,12 +701,12 @@ PX-8 y PX-10 también están en `VentanaCrearInforme` (CdU16), que usa el mismo 
 | SU-7 | Cancelar | No se escribe nada y no hay mensaje | Es una decisión del médico | Acordada |
 | SU-8 | Formulario tras guardar | Se limpia si sale bien; si falla, se conserva | Como el CdU16 | Acordada |
 | SU-9 | Nombre y carpeta propuestos | `informe-local-<aaaa-mm-dd>.json` en la carpeta personal | Sin datos personales en el nombre (RGPD) | Acordada |
-| SU-10 | Formato del DNI | No se valida: solo que no esté vacío | Como el CdU16 | Propuesta |
-| SU-11 | Orden de validación | Fecha mal escrita, campos que faltan (en el orden del formulario), destino y guardado | Para que el oráculo de pairwise sea exacto | Propuesta |
-| SU-12 | Formato de la fecha | `dd/mm/aaaa` con dos cifras en el día y el mes (`1/12/2026` no vale) y sin límites de rango | Como el CdU16 | Propuesta |
-| SU-13 | Permisos del fichero | Los del temporal: en POSIX solo el usuario puede leerlo, y si se reemplaza un fichero no se conservan sus permisos | Es un informe clínico (RGPD) | Propuesta |
-| SU-14 | Saltos de línea del JSON | Los del sistema (los pone Jackson); las pruebas leen el JSON, no comparan el texto | El fichero es válido en los dos sistemas | Propuesta |
-| SU-15 | Otras extensiones | `.json` sin distinguir mayúsculas se respeta; cualquier otra se conserva y se añade `.json` (`informe.txt.json`) | No adivinar qué quería el usuario | Propuesta |
+| SU-10 | Formato del DNI | No se valida: solo que no esté vacío | Como el CdU16 | Acordada |
+| SU-11 | Orden de validación | Fecha mal escrita, campos que faltan (en el orden del formulario), destino y guardado | Para que el oráculo de pairwise sea exacto | Acordada |
+| SU-12 | Formato de la fecha | `dd/mm/aaaa` con dos cifras en el día y el mes (`1/12/2026` no vale) y sin límites de rango | Como el CdU16 | Acordada |
+| SU-13 | Permisos del fichero | Los del temporal: en POSIX solo el usuario puede leerlo, y si se reemplaza un fichero no se conservan sus permisos | Es un informe clínico (RGPD) | Acordada |
+| SU-14 | Saltos de línea del JSON | Los del sistema (los pone Jackson); las pruebas leen el JSON, no comparan el texto | El fichero es válido en los dos sistemas | Acordada |
+| SU-15 | Otras extensiones | `.json` sin distinguir mayúsculas se respeta; cualquier otra se conserva y se añade `.json` (`informe.txt.json`) | No adivinar qué quería el usuario | Acordada |
 
 ### A.3 Criterio de cobertura que se espera
 
