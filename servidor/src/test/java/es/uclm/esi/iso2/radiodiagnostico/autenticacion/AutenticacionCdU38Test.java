@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.autenticacion;
 
 import static org.junit.jupiter.api.Assertions.*;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAutenticacion;
 import es.uclm.esi.iso2.radiodiagnostico.rol.Rol;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRoles;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRolesImpl;

@@ -1,5 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.autenticacion;
 
+import es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAutenticacion;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

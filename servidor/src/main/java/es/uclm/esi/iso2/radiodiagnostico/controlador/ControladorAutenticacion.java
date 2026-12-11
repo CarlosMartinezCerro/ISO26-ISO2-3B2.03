@@ -1,6 +1,10 @@
-package es.uclm.esi.iso2.radiodiagnostico.autenticacion;
+package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.GestorSesiones;
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada;
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.PerfilSesion;
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.ServicioAutenticacion;
 import io.javalin.http.Context;
 import java.util.Objects;
 
@@ -50,7 +54,7 @@ public final class ControladorAutenticacion {
                 ("https".equalsIgnoreCase(ctx.req().getScheme()) ? "; Secure" : ""));
         ctx.status(204);
     }
-    static String token(Context ctx) {
+    public static String token(Context ctx) {
         return ctx.cookie(GestorSesiones.COOKIE);
     }
 }
