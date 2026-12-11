@@ -1,7 +1,9 @@
 package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosCancelacionCitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ResultadoCancelacion;
+import es.uclm.esi.iso2.radiodiagnostico.rol.Rol;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
@@ -40,8 +42,19 @@ public class RutasCancelacionCitasPaciente implements Rutas {
             ctx.status(HttpStatus.BAD_REQUEST).json(new ResultadoCancelacion(false, PETICION_MAL_FORMADA));
             return;
         }
+        IdentidadAutenticada identidad = ctx.attribute("identidadAutenticada");
+        String dniPaciente = datos.dniPaciente();
+        if (identidad != null && identidad.rol() == Rol.PACIENTE) {
+            if (dniPaciente != null && !dniPaciente.isBlank()
+                    && !dniPaciente.trim().equalsIgnoreCase(identidad.dniFuncional())) {
+                ctx.status(HttpStatus.FORBIDDEN).json(new ResultadoCancelacion(false,
+                        "No puede operar sobre citas de otro paciente."));
+                return;
+            }
+            dniPaciente = identidad.dniFuncional();
+        }
         ResultadoCancelacion resultado = controlador.cancelarCita(
-                ctx.pathParam("idCita"), datos.dniPaciente(), datos.motivo());
+                ctx.pathParam("idCita"), dniPaciente, datos.motivo());
         ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
     }
 }

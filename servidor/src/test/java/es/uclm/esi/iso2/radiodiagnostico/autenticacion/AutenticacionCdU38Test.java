@@ -12,6 +12,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.Test;
 
@@ -68,6 +72,17 @@ class AutenticacionCdU38Test {
         } finally { app.stop(); }
     }
 
+    @Test void sesionExpiraDespuesDeTreintaMinutos() {
+        RelojMutable reloj = new RelojMutable(Instant.parse("2026-12-11T12:00:00Z"));
+        GestorSesiones sesiones = new GestorSesiones(reloj);
+        IdentidadAutenticada identidad = new IdentidadAutenticada("u1", "dni1", Rol.PACIENTE);
+        String token = sesiones.crear(identidad);
+
+        assertEquals(identidad, sesiones.obtener(token).orElseThrow());
+        reloj.avanzar(Duration.ofMinutes(31));
+        assertTrue(sesiones.obtener(token).isEmpty());
+    }
+
     @Test void credencialesValidasInvalidasYCuentaDeshabilitada() {
         HashContrasenas hashes = new HashContrasenas(100_000);
         char[] secreto = "clave-segura".toCharArray();
@@ -89,6 +104,15 @@ class AutenticacionCdU38Test {
         assertTrue(servicio.autenticar(" ", secreto).isEmpty());
         assertTrue(servicio.autenticar("medico-1", new char[0]).isEmpty());
         assertNotEquals(new String(secreto), valida.hashContrasena());
+    }
+
+    private static final class RelojMutable extends Clock {
+        private Instant instante;
+        RelojMutable(Instant instante) { this.instante = instante; }
+        void avanzar(Duration duracion) { instante = instante.plus(duracion); }
+        @Override public ZoneOffset getZone() { return ZoneOffset.UTC; }
+        @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+        @Override public Instant instant() { return instante; }
     }
 
     @Test void sesionesSonAisladasRecuperablesEInvalidables() {

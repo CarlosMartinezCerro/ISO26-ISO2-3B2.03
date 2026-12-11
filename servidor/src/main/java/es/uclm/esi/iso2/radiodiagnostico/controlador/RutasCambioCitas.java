@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosCambioCita;
+import es.uclm.esi.iso2.radiodiagnostico.rol.Rol;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ResultadoCambioCita;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -32,8 +34,20 @@ public class RutasCambioCitas implements Rutas {
             return;
         }
 
+        IdentidadAutenticada identidad = contexto.attribute("identidadAutenticada");
+        DatosCambioCita datosEfectivos = datos;
+        if (identidad != null && identidad.rol() == Rol.PACIENTE) {
+            if (datos.dniPaciente() != null && !datos.dniPaciente().isBlank()
+                    && !datos.dniPaciente().trim().equalsIgnoreCase(identidad.dniFuncional())) {
+                contexto.status(HttpStatus.FORBIDDEN).json(new ResultadoCambioCita(false,
+                        "No puede operar sobre citas de otro paciente.", null));
+                return;
+            }
+            datosEfectivos = new DatosCambioCita(identidad.dniFuncional(),
+                    datos.fechaHoraPropuesta(), datos.motivo());
+        }
         ResultadoCambioCita resultado = controlador.solicitarCambio(
-                contexto.pathParam("idCita"), datos);
+                contexto.pathParam("idCita"), datosEfectivos);
         contexto.status(resultado.correcto() ? HttpStatus.CREATED : HttpStatus.BAD_REQUEST)
                 .json(resultado);
     }
