@@ -118,6 +118,10 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarInforme;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarSeguimientos;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaConsultarImagen;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearImagen;
+import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaGuardarImagenLocal;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGuardarImagenLocal;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorGuardarImagenLocalImpl;
+import es.uclm.esi.iso2.radiodiagnostico.informe.AlmacenImagenesLocalJson;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaCrearInforme;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaNotificar;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaReprogramarCita;
@@ -174,6 +178,8 @@ public class AplicacionCliente extends Application {
                         () -> abrirInformesOperativos(url)),
                 botonMenu("CdU17 · Crear imagen",
                         () -> abrirCrearImagen(url)),
+                botonMenu("CdU40 · Guardar imagen local",
+                        () -> abrirGuardarImagenLocal()),
                 botonMenu("CdU19 · Consultar imagen",
                         () -> abrirConsultarImagen(url, medico())),
                 botonMenu("CdU · Crear informe",
@@ -314,7 +320,8 @@ public class AplicacionCliente extends Application {
         if (texto.startsWith("CdU22") || texto.startsWith("CdU23") || texto.startsWith("CU24")
                 || texto.startsWith("CdU5") || texto.startsWith("CdU7")) return "GESTIONAR_PACIENTES";
         if (texto.startsWith("CdU34")) return "GESTIONAR_ROLES_Y_PERMISOS";
-        if (texto.startsWith("CdU17") || texto.startsWith("CdU · Crear informe")) return "CREAR_INFORMES_E_IMAGENES";
+        if (texto.startsWith("CdU17") || texto.startsWith("CdU40")
+                || texto.startsWith("CdU · Crear informe")) return "CREAR_INFORMES_E_IMAGENES";
         if (texto.startsWith("CdU19") || texto.startsWith("CU18")) return "CONSULTAR_INFORMES_E_IMAGENES";
         if (texto.startsWith("CU1")) return "CONSULTAR_CITAS";
         if (texto.startsWith("CU3") || texto.startsWith("CdU2") || texto.startsWith("CdU4")
@@ -410,6 +417,19 @@ public class AplicacionCliente extends Application {
         vista.alPulsarDarDeBaja(controlador::darDeBaja);
 
         abrir(VentanaBajaPaciente.TITULO, vista);
+    }
+
+    private static void abrirGuardarImagenLocal() {
+        VentanaGuardarImagenLocal vista = new VentanaGuardarImagenLocal();
+
+        ControladorGuardarImagenLocal controlador =
+                new ControladorGuardarImagenLocalImpl(
+                        vista,
+                        new AlmacenImagenesLocalJson());
+
+        vista.alPulsarGuardar(controlador::guardarImagen);
+
+        abrir(VentanaGuardarImagenLocal.TITULO, vista);
     }
 
     private static void abrirCrearImagen(String url) {

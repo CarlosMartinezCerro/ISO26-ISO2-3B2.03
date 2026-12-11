@@ -658,3 +658,30 @@ Fecha: 10/12 · It. 7 · Issue: #207
 
 - Pendiente del equipo: guardar las admisiones en MySQL (PX-1) y qué hacer en el sistema real si se guarda dos veces o falla el guardado después de avisar al hospital (PX-2 y PX-3).
 - Cuando esté el CdU38, solo podrá registrar admisiones el personal administrativo.
+
+
+## D-032 · CdU40: guardar imagen local
+
+Fecha: 11/12 · It. 7 · RF-11
+
+**Contexto:** el CdU17 (Crear imagen) necesita el servidor para guardar la imagen. Si no hay conexión, el médico pierde lo que ha preparado. El CdU40 es el equivalente para imágenes del CdU39 (Guardar informe local).
+
+**Decisión:**
+1. Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
+2. Ventana propia «CdU40 · Guardar imagen local», con los mismos campos que la del CdU17 (informe, DNI del paciente, médico, tipo de prueba e imagen). No se modifica la ventana del CdU17.
+3. Antes de guardar se comprueban las mismas reglas que el servidor aplica en el CdU17: campos obligatorios, DNI con letra de control, fichero no vacío y formato `.dcm`, `.png`, `.jpg` o `.jpeg`. Así el fichero se puede enviar más adelante sin que lo rechacen.
+4. La imagen se guarda como JSON en UTF-8 con la estructura de `DatosImagen` (el contenido en Base64), para poder enviarla en el futuro a `POST /imagenes`.
+5. La ruta se elige con `FileChooser`, con el nombre propuesto `imagen-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+6. Se escribe en un temporal de la misma carpeta y se mueve sobre el destino, para no dejar a medias un fichero anterior. Si falla, se conserva el formulario.
+7. En el menú, el CdU40 necesita el mismo permiso que el CdU17: `CREAR_INFORMES_E_IMAGENES` (D-024, CdU38).
+8. Clases:
+   - paquete `informe`: `AlmacenImagenesLocal`/`AlmacenImagenesLocalJson` y `ErrorGuardadoImagenLocalException`;
+   - `ControladorGuardarImagenLocal(Impl)`;
+   - `VistaGuardarImagenLocal`/`VentanaGuardarImagenLocal`.
+
+**Alternativas descartadas:**
+- Copiar solo el fichero de la imagen: se perderían el informe, el paciente y el médico.
+- Integrarlo en la ventana del CdU17: obliga a modificar otro caso de uso.
+- Reutilizar las clases del CdU39: todavía no está en `develop` y su almacén es solo para informes.
+
+**Fuera de alcance:** cargar o reenviar al servidor una imagen guardada en local.
