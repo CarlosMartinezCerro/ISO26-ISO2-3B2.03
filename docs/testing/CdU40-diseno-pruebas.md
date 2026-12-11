@@ -176,4 +176,11 @@ El caso A = V (mensaje null) no se puede dar con `ErrorGuardadoImagenLocalExcept
 
 Total: 63 casos del CdU40. Fallos encontrados: ninguno.
 
-`mvn verify` → ___
+`mvn clean verify` → BUILD SUCCESS · cobertura de líneas del cliente: 85 %.
+
+| Clase | Líneas | Ramas | Qué queda sin cubrir |
+|---|---|---|---|
+| `ControladorGuardarImagenLocalImpl` | 97 % | 97 % | El constructor con el reloj del sistema (las pruebas usan un reloj fijo) y el mensaje null del error, que no se puede dar (apartado 7) |
+| `AlmacenImagenesLocalJson` | 80 % | 77 % | Errores del disco que no se pueden provocar en una prueba: que falle la escritura a mitad, que el sistema no admita mover de golpe (`ATOMIC_MOVE`), que no se pueda borrar el temporal o convertir a JSON |
+| `VentanaGuardarImagenLocal` | 78 % | 60 % | Los diálogos de JavaFX (`FileChooser` y `Alert`), excluidos en el apartado 2 |
+| `ErrorGuardadoImagenLocalException` | 100 % | sin ramas | — |
