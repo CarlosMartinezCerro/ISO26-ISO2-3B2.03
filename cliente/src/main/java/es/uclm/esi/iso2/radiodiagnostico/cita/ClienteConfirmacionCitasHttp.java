@@ -23,7 +23,7 @@ public class ClienteConfirmacionCitasHttp implements ClienteConfirmacionCitas {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteConfirmacionCitasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteConfirmacionCitasHttp(String urlServidor, HttpClient http) {
@@ -46,7 +46,7 @@ public class ClienteConfirmacionCitasHttp implements ClienteConfirmacionCitas {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(datos)))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoConfirmacion tanto si confirma (200) como si rechaza (400).
             ResultadoConfirmacion resultado = json.readValue(respuesta.body(), ResultadoConfirmacion.class);
             if (resultado == null) {

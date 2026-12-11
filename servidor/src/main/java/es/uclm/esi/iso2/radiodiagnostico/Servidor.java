@@ -215,11 +215,19 @@ public final class Servidor {
         BloqueoHuecoRepositorio bloqueos = new BloqueoHuecoRepositorioEnMemoria();
         RolRepositorio repositorioRoles = new RolRepositorioEnMemoria();
         ServicioRoles roles = new ServicioRolesImpl(repositorioRoles);
+        es.uclm.esi.iso2.radiodiagnostico.autenticacion.GestorSesiones sesiones =
+                new es.uclm.esi.iso2.radiodiagnostico.autenticacion.GestorSesiones();
+        es.uclm.esi.iso2.radiodiagnostico.autenticacion.CuentaRepositorio cuentas =
+                System.getenv("MYSQL_URL") == null || System.getenv("MYSQL_URL").isBlank()
+                        ? new es.uclm.esi.iso2.radiodiagnostico.autenticacion.CuentaRepositorioNoDisponible()
+                        : new es.uclm.esi.iso2.radiodiagnostico.autenticacion.CuentaRepositorioMySql();
+        provisionarCuentaInicial(cuentas);
+        es.uclm.esi.iso2.radiodiagnostico.autenticacion.ProveedorIdentidadSesion proveedorSesion =
+                new es.uclm.esi.iso2.radiodiagnostico.autenticacion.ProveedorIdentidadSesion(sesiones);
         AuditoriaRepositorio auditoriaRepositorio = repositorioAuditoria();
         ServicioAuditoria auditoria = new ServicioAuditoriaImpl(auditoriaRepositorio, roles);
-        // CdU38 conectará aquí la identidad autenticada. Hasta entonces se registra como desconocida
-        // y la consulta de auditoría permanece cerrada.
-        ProveedorIdentidadAuditoria identidadAuditoria = contexto -> java.util.Optional.empty();
+        // CdU38 proporciona la identidad autenticada de la sesión a la auditoría.
+        ProveedorIdentidadAuditoria identidadAuditoria = proveedorSesion;
         SolicitudRepositorio solicitudes = repositorioSolicitudes();
         ServicioSolicitudes servicioSolicitudes = new ServicioSolicitudesImpl(solicitudes, new RegistroMedicosSimulado(),
                 java.time.Clock.systemDefaultZone(), configuracion);
@@ -242,6 +250,10 @@ public final class Servidor {
         ServicioNotificaciones notificaciones = new ServicioNotificacionesImpl(
                 pacientes, repositorioNotificaciones(), new PasarelaNotificacionesSimulada());
         crear(
+                new es.uclm.esi.iso2.radiodiagnostico.autenticacion.RutasAutenticacion(
+                        new es.uclm.esi.iso2.radiodiagnostico.autenticacion.ServicioAutenticacionImpl(
+                                cuentas, new es.uclm.esi.iso2.radiodiagnostico.autenticacion.HashContrasenas()),
+                        sesiones, roles),
                 new RutasPacientes(new ControladorPacientes(
                         servicioPacientes)),
                 // CdU8: el paciente comunica incidencias; se comprueban los mismos pacientes (CdU22)
@@ -354,6 +366,29 @@ public final class Servidor {
                         new ServicioEstadisticasMedicoImpl(solicitudes, citas, repositorioSeguimientos,
                                 new RegistroMedicosSimulado())))
         ).start(puerto());
+    }
+
+    /** Provisionamiento opt-in; jamás se crean credenciales predeterminadas. */
+    private static void provisionarCuentaInicial(
+            es.uclm.esi.iso2.radiodiagnostico.autenticacion.CuentaRepositorio cuentas) {
+        String id = System.getenv("AUTH_BOOTSTRAP_ID");
+        String clave = System.getenv("AUTH_BOOTSTRAP_PASSWORD");
+        String dni = System.getenv("AUTH_BOOTSTRAP_DNI");
+        String codigoRol = System.getenv("AUTH_BOOTSTRAP_ROLE");
+        if (id == null && clave == null && dni == null && codigoRol == null) return;
+        if (id == null || id.isBlank() || clave == null || clave.isBlank() || dni == null || dni.isBlank()
+                || codigoRol == null || codigoRol.isBlank()) {
+            throw new IllegalStateException("Defina AUTH_BOOTSTRAP_ID, AUTH_BOOTSTRAP_PASSWORD, AUTH_BOOTSTRAP_DNI y AUTH_BOOTSTRAP_ROLE.");
+        }
+        var rol = es.uclm.esi.iso2.radiodiagnostico.rol.Rol.desdeCodigo(codigoRol)
+                .orElseThrow(() -> new IllegalStateException("AUTH_BOOTSTRAP_ROLE no es válido."));
+        var hashes = new es.uclm.esi.iso2.radiodiagnostico.autenticacion.HashContrasenas();
+        char[] secreto = clave.toCharArray();
+        try {
+            String salt = hashes.nuevoSalt();
+            cuentas.guardarSiNoExiste(new es.uclm.esi.iso2.radiodiagnostico.autenticacion.Cuenta(
+                    id.trim(), hashes.calcular(secreto, salt), salt, dni.trim(), rol, true));
+        } finally { java.util.Arrays.fill(secreto, '\0'); }
     }
 
     /**

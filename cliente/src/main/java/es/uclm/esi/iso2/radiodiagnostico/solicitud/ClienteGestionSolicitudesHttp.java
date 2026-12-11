@@ -16,7 +16,7 @@ public class ClienteGestionSolicitudesHttp implements ClienteGestionSolicitudes 
     private final ObjectMapper json = new ObjectMapper();
 
     public ClienteGestionSolicitudesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteGestionSolicitudesHttp(String urlServidor, HttpClient http) {
@@ -51,7 +51,7 @@ public class ClienteGestionSolicitudesHttp implements ClienteGestionSolicitudes 
         }
         HttpResponse<String> response;
         try {
-            response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            response = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
             throw new ErrorComunicacionException("No se pudo contactar con el servidor.", e);
         } catch (InterruptedException e) {

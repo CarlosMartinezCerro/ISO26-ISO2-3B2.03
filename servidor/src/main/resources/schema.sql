@@ -6,6 +6,19 @@ CREATE TABLE IF NOT EXISTS paciente (
     telefono VARCHAR(255)
 );
 
+-- CdU38: cuentas autenticables independientes de los datos funcionales. Los valores hash/salt
+-- se generan al provisionar la cuenta; no se incluyen usuarios ni credenciales de demostración.
+CREATE TABLE IF NOT EXISTS cuenta (
+    identificador VARCHAR(100) NOT NULL PRIMARY KEY,
+    hash_contrasena VARCHAR(128) NOT NULL,
+    sal VARCHAR(64) NOT NULL,
+    dni_funcional VARCHAR(255) NOT NULL,
+    rol VARCHAR(40) NOT NULL,
+    habilitada BOOLEAN NOT NULL DEFAULT TRUE,
+    INDEX idx_cuenta_funcional (dni_funcional),
+    CONSTRAINT chk_cuenta_rol CHECK (rol IN ('PACIENTE','MEDICO','PERSONAL_ADMINISTRATIVO','ADMINISTRADOR'))
+);
+
 CREATE TABLE IF NOT EXISTS solicitud (
     id VARCHAR(255) NOT NULL PRIMARY KEY,
     dni_paciente VARCHAR(255) NOT NULL,

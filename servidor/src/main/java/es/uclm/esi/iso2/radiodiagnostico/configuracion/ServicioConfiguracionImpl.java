@@ -51,7 +51,7 @@ public class ServicioConfiguracionImpl implements ServicioConfiguracion {
             throw new DatosParametrosInvalidosException("Las horas de apertura y cierre deben caer en tramos de "
                     + duracionMinutos + " minutos.");
         }
-        // TODO(permisos): cuando exista el inicio de sesión, permitirlo solo al administrador.
+        // El endpoint aplica CONFIGURAR_PARAMETROS mediante el filtro de identidad de servidor.
         HorarioCitacion nuevo = new HorarioCitacion(apertura, cierre, duracionMinutos);
         parametros.guardarHorario(nuevo);
         return nuevo;

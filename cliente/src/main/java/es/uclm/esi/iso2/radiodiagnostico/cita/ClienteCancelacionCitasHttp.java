@@ -23,7 +23,7 @@ public class ClienteCancelacionCitasHttp implements ClienteCancelacionCitas {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteCancelacionCitasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteCancelacionCitasHttp(String urlServidor, HttpClient http) {
@@ -52,7 +52,7 @@ public class ClienteCancelacionCitasHttp implements ClienteCancelacionCitas {
                     .POST(HttpRequest.BodyPublishers.ofString(
                             json.writeValueAsString(json.createObjectNode().put("motivo", datos.motivo()))))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoCancelacion tanto si cancela (200) como si rechaza (400).
             ResultadoCancelacion resultado = json.readValue(respuesta.body(), ResultadoCancelacion.class);
             if (resultado == null) {

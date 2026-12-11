@@ -205,3 +205,7 @@ Dudas no resueltas por el contrato observado:
 5. ¿Se considera prueba “no disponible” solo una cadena fuera del catálogo actual? No se ha encontrado una regla de disponibilidad dinámica.
 6. La descripción de CU12 no define reglas de prioridad, formatos de identificador ni longitud de campos; el diseño no los inventa.
 
+
+
+## Integración CdU38
+El formulario identifica al paciente destinatario y deja de pedir el DNI del médico. En la API de producción, RutasSolicitudes toma dniMedico exclusivamente de IdentidadAutenticada, reemplaza el valor del JSON y exige el permiso SOLICITAR_PRUEBAS. El médico debe estar autenticado; el identificador funcional del paciente sigue siendo un dato de destino de la solicitud.

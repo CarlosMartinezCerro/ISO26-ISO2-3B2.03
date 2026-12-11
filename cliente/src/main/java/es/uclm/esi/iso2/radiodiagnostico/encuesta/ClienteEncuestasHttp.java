@@ -26,7 +26,7 @@ public class ClienteEncuestasHttp implements ClienteEncuestas {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     public ClienteEncuestasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteEncuestasHttp(String urlServidor, HttpClient http) {
@@ -58,7 +58,7 @@ public class ClienteEncuestasHttp implements ClienteEncuestas {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(cuerpo)))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoEncuesta tanto si la guarda (201) como si la rechaza (400).
             ResultadoEncuesta resultado = json.readValue(respuesta.body(), ResultadoEncuesta.class);
             // PF-5: "null", {} o un resultado sin mensaje no son una respuesta del servidor.

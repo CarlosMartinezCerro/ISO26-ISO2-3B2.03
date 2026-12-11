@@ -27,7 +27,7 @@ public class ClientePacientesHttp implements ClientePacientes {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClientePacientesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClientePacientesHttp(String urlServidor, HttpClient http) {
@@ -44,7 +44,7 @@ public class ClientePacientesHttp implements ClientePacientes {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(datos)))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoAlta tanto si acepta (201) como si rechaza (400).
             ResultadoAlta resultado = json.readValue(respuesta.body(), ResultadoAlta.class);
             if (resultado == null) {
@@ -71,7 +71,7 @@ public class ClientePacientesHttp implements ClientePacientes {
                     .timeout(TIEMPO_MAXIMO)
                     .DELETE()
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             ResultadoBaja resultado = json.readValue(respuesta.body(), ResultadoBaja.class);
             if (resultado == null) {
                 throw new ErrorComunicacionException("El servidor ha enviado una respuesta vacía", null);

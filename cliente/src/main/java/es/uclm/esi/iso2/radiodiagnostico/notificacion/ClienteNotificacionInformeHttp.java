@@ -25,7 +25,7 @@ public class ClienteNotificacionInformeHttp implements ClienteNotificacionInform
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteNotificacionInformeHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteNotificacionInformeHttp(String urlServidor, HttpClient http) {
@@ -46,7 +46,7 @@ public class ClienteNotificacionInformeHttp implements ClienteNotificacionInform
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(cuerpo)))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoNotificacion tanto si avisa (201) como si rechaza (400).
             ResultadoNotificacion resultado = json.readValue(respuesta.body(), ResultadoNotificacion.class);
             // PF-2: "null", {} o un resultado sin mensaje no son una respuesta del servidor.

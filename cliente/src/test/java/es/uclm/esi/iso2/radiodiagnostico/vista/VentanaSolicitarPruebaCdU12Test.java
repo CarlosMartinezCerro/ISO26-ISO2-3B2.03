@@ -51,10 +51,10 @@ class VentanaSolicitarPruebaCdU12Test {
                 ventana.mostrarPruebas(List.of("TAC"));
                 ((ComboBox<String>) ventana.lookup("#comboPrueba")).setValue("TAC");
                 ((ComboBox<String>) ventana.lookup("#comboPrioridad")).setValue("URGENTE");
-                ((TextField) ventana.lookup("#dniMedico")).setText("00000001R");
+                ((TextField) ventana.lookup("#dniPaciente")).setText("00000002W");
                 ventana.alPulsarSolicitar(() -> disparada.set(true));
                 assertEquals("TAC", ventana.obtenerTipoPrueba()); assertEquals("URGENTE", ventana.obtenerPrioridad());
-                assertEquals("00000001R", ventana.obtenerDniMedico());
+                assertEquals("00000002W", ventana.obtenerDniPaciente());
                 ((Button) ventana.lookup("#botonSolicitar")).fire(); return null;
             });
             assertTrue(disparada.get());

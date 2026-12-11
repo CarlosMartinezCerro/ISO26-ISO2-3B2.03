@@ -26,7 +26,7 @@ public class ClienteAuditoriaHttp implements ClienteAuditoria {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     public ClienteAuditoriaHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newHttpClient());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteAuditoriaHttp(String urlServidor, HttpClient http) {

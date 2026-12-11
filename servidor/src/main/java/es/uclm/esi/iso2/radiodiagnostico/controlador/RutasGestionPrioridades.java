@@ -41,7 +41,6 @@ public class RutasGestionPrioridades implements Rutas {
 
     @Override
     public void registrar(Javalin app) {
-        // TODO(permisos): cuando exista el inicio de sesión, permitir estas rutas solo al personal administrativo.
         app.get(RUTA_PRIORIDADES, this::consultarPendientes);
         app.put(RUTA_CAMBIO_PRIORIDAD, this::cambiarPrioridad);
     }

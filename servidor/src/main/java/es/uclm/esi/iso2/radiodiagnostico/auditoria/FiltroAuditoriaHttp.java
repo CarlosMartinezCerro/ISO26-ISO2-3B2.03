@@ -147,6 +147,14 @@ public class FiltroAuditoriaHttp {
         if (p.equals("/solicitudes/pendientes")) return "CONSULTAR_SOLICITUDES_PENDIENTES";
         if (p.equals("/solicitudes/resumenes")) return "CONSULTAR_LISTA_ESPERA";
         if (p.equals("/pruebas-disponibles")) return "CONSULTAR_PRUEBAS_DISPONIBLES";
+        if (p.equals("/admisiones")) return m.equals("GET") ? "CONSULTAR_ADMISIONES" : "REGISTRAR_ADMISION";
+        if (p.equals("/informes-operativos")) return "GENERAR_INFORME_OPERATIVO";
+        if (p.equals("/parametros")) return "CONSULTAR_PARAMETROS";
+        if (p.startsWith("/parametros/")) return switch (m) {
+            case "PUT", "POST" -> "MODIFICAR_PARAMETROS";
+            case "DELETE" -> "RESTABLECER_PARAMETROS";
+            default -> null;
+        };
         if (p.equals("/citas/{idcita}/encuesta")) return "RESPONDER_ENCUESTA";
         if (p.startsWith("/medicos/") && p.contains("/agenda/")) {
             return switch (m) {
@@ -198,6 +206,9 @@ public class FiltroAuditoriaHttp {
         if (ruta == null || ruta.isBlank()) return null;
         String normalizada = ruta.toLowerCase(Locale.ROOT);
         if (normalizada.startsWith("/auditoria")) return "AUDITORIA";
+        if (normalizada.equals("/admisiones")) return "ADMISION";
+        if (normalizada.equals("/informes-operativos")) return "INFORME_OPERATIVO";
+        if (normalizada.startsWith("/parametros")) return "PARAMETRO";
         if (normalizada.startsWith("/pacientes")) {
             if (normalizada.contains("/notificaciones")) return "NOTIFICACION";
             if (normalizada.contains("/incidencias")) return "INCIDENCIA";

@@ -60,4 +60,14 @@ public class ControladorConsultaEstado {
             return ResultadoConsultaAgenda.error(e.getMessage());
         }
     }
+
+    public ResultadoConsultaAgenda consultarAgenda(String dniMedico, LocalDate desde, LocalDate hasta) {
+        try {
+            List<Cita> citas = servicio.consultarAgenda(dniMedico, desde, hasta);
+            String mensaje = citas.isEmpty() ? "No hay citas entre esas fechas." : "Se han encontrado " + citas.size() + " citas.";
+            return new ResultadoConsultaAgenda(true, mensaje, citas);
+        } catch (DatosConsultaInvalidosException | UsuarioNoMedicoException e) {
+            return ResultadoConsultaAgenda.error(e.getMessage());
+        }
+    }
 }

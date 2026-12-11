@@ -25,7 +25,7 @@ public class ClienteRealizacionPruebaHttp implements ClienteRealizacionPrueba {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     public ClienteRealizacionPruebaHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteRealizacionPruebaHttp(String urlServidor, HttpClient http) {
@@ -65,7 +65,7 @@ public class ClienteRealizacionPruebaHttp implements ClienteRealizacionPrueba {
 
     private CitaPaciente enviar(HttpRequest peticion) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             int esperado = peticion.method().equals("GET") ? 200 : 201;
             if (respuesta.statusCode() != esperado) {
                 throw new ErrorComunicacionException(mensajeError(respuesta), null);
