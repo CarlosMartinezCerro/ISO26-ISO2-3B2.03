@@ -1,7 +1,9 @@
 package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosConfirmacionCita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ResultadoConfirmacion;
+import es.uclm.esi.iso2.radiodiagnostico.rol.Rol;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
@@ -41,8 +43,19 @@ public class RutasConfirmacionCitas implements Rutas {
             ctx.status(HttpStatus.BAD_REQUEST).json(new ResultadoConfirmacion(false, PETICION_MAL_FORMADA));
             return;
         }
+        IdentidadAutenticada identidad = ctx.attribute("identidadAutenticada");
+        String dniPaciente = datos.dniPaciente();
+        if (identidad != null && identidad.rol() == Rol.PACIENTE) {
+            if (dniPaciente != null && !dniPaciente.isBlank()
+                    && !dniPaciente.trim().equalsIgnoreCase(identidad.dniFuncional())) {
+                ctx.status(HttpStatus.FORBIDDEN).json(new ResultadoConfirmacion(false,
+                        "No puede operar sobre citas de otro paciente."));
+                return;
+            }
+            dniPaciente = identidad.dniFuncional();
+        }
         ResultadoConfirmacion resultado =
-                controlador.confirmarCita(ctx.pathParam("idCita"), datos.dniPaciente());
+                controlador.confirmarCita(ctx.pathParam("idCita"), dniPaciente);
         ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
     }
 }
