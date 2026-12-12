@@ -658,3 +658,17 @@ Fecha: 10/12 · It. 7 · Issue: #207
 
 - Pendiente del equipo: guardar las admisiones en MySQL (PX-1) y qué hacer en el sistema real si se guarda dos veces o falla el guardado después de avisar al hospital (PX-2 y PX-3).
 - Cuando esté el CdU38, solo podrá registrar admisiones el personal administrativo.
+
+## D-031. Provisionamiento interactivo de cuentas de demostración para CdU38
+
+Fecha: 12/12 · It. 7 · Issue:
+
+**Contexto**: Para facilitar las pruebas del inicio de sesión (CdU38) y de los distintos roles del sistema, es necesario disponer de cuentas de demostración. Se busca que cualquier miembro del equipo pueda crearlas en su propia base de datos de desarrollo sin modificar el código ni configurar manualmente credenciales de conexión.
+
+**Decisión**: Se implementará un provisionador independiente del arranque habitual del servidor que permita crear cuatro cuentas de demostración, una por cada rol del sistema: PACIENTE, MEDICO, PERSONAL_ADMINISTRATIVO y ADMINISTRADOR.
+
+El provisionador solicitará interactivamente los datos de conexión a MySQL (URL JDBC, usuario y contraseña), ocultando la contraseña durante su introducción cuando la consola lo permita. Antes de realizar cualquier operación, exigirá una confirmación explícita del entorno de desarrollo mediante la introducción de la palabra DESARROLLO.
+
+Las cuentas se crearán utilizando el mecanismo PBKDF2 existente para generar las sales y los hashes de las contraseñas. El proceso será idempotente: si una cuenta ya existe, no se sobrescribirán ni modificarán sus datos.
+
+**Justificación**: Esta solución facilita la preparación de entornos locales y las pruebas de los cuatro roles, evita introducir credenciales de demostración automáticamente en instalaciones reales y permite que los integrantes del equipo utilicen el provisionador sin modificar el código fuente ni almacenar credenciales de MySQL en el proyecto.

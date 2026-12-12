@@ -29,6 +29,42 @@ Limitaciones: no se ha probado expiración con reloj controlable ni el repositor
 ## Prueba HTTP añadida
 
 AutenticacionCdU38Test.loginMantieneCookieAutorizaYLogoutInvalida valida 401 sin sesión, login 200, cookie HttpOnly/SameSite=Lax, conservación automática de cookies en HttpClient, acceso permitido con SOLICITAR_PRUEBAS, logout 204, rechazo posterior 401 y rechazo de Origin ajeno. Las pruebas del cliente CdU19 comprueban que no se envía `X-Medico`.
+
+## Cuentas de demostración para desarrollo
+
+Las cuentas se crean únicamente al ejecutar manualmente `ProvisionadorCuentasDemo`; no se provisionan al arrancar el servidor. Ejecútelo desde una terminal interactiva y asegúrese de haber aplicado `schema.sql` en la base de datos de desarrollo:
+
+```sh
+mvn -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 \
+  -pl servidor compile exec:java \
+  -Dexec.mainClass=es.uclm.esi.iso2.radiodiagnostico.autenticacion.ProvisionadorCuentasDemo
+```
+
+El programa solicita URL JDBC (por defecto `jdbc:mysql://localhost:3306/radiodiagnostico`), usuario y contraseña; esta última se oculta cuando hay consola disponible. Antes de conectar exige escribir exactamente `DESARROLLO`. Comprueba la conexión y, si falla, no crea cuentas. Si no detecta consola interactiva, ejecútelo desde una terminal compatible. No se guardan las credenciales de conexión en archivos.
+
+Ejemplo de interacción:
+
+```text
+URL JDBC MySQL [jdbc:mysql://localhost:3306/radiodiagnostico]:
+Usuario MySQL: usuario_local
+Contraseña MySQL:
+Escriba exactamente DESARROLLO para confirmar: DESARROLLO
+Conexión a MySQL comprobada.
+Cuenta demo.paciente creada con rol PACIENTE.
+...
+```
+
+El provisionador genera los hashes con PBKDF2 y sales aleatorias mediante `HashContrasenas`, y usa `guardarSiNoExiste`. Si una cuenta ya existe, conserva todos sus datos y lo informa; no la actualiza ni la habilita. No crea pacientes ni otros datos clínicos.
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `demo.paciente` | `CdU38-Paciente!` | `PACIENTE` |
+| `demo.medico` | `CdU38-Medico!` | `MEDICO` |
+| `demo.administrativo` | `CdU38-Administrativo!` | `PERSONAL_ADMINISTRATIVO` |
+| `demo.administrador` | `CdU38-Administrador!` | `ADMINISTRADOR` |
+
+El DNI funcional del médico es `00000001R`, marcado como ficticio en `RegistroMedicosSimulado` y admitido por ese registro. Para evitar asociar las otras cuentas a DNIs reales, sus identificadores funcionales son `DEMO-PACIENTE-CDU38`, `DEMO-ADMINISTRATIVO-CDU38` y `DEMO-ADMINISTRADOR-CDU38`; son valores de asociación, no pacientes creados.
+
 ## Resultado de la verificación
 
 Ejecución final: `mvn clean verify` — BUILD SUCCESS. Surefire: servidor 4.272 pruebas (0 fallos, 0 errores, 17 omitidas); cliente 3.040 pruebas (0 fallos, 0 errores, 0 omitidas). Los umbrales globales JaCoCo se cumplen en ambos módulos. El chequeo específico legado del CdU22 mantiene un aviso de cobertura en `ControladorAltaPacienteImpl` (68 % líneas y 50 % ramas), sin hacer fallar el build.
