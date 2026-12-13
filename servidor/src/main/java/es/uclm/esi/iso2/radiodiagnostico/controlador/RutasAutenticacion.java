@@ -1,5 +1,8 @@
-package es.uclm.esi.iso2.radiodiagnostico.autenticacion;
+package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.GestorSesiones;
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.ProveedorIdentidadSesion;
+import es.uclm.esi.iso2.radiodiagnostico.autenticacion.ServicioAutenticacion;
 import es.uclm.esi.iso2.radiodiagnostico.controlador.Rutas;
 import es.uclm.esi.iso2.radiodiagnostico.rol.Permiso;
 import es.uclm.esi.iso2.radiodiagnostico.rol.ServicioRoles;

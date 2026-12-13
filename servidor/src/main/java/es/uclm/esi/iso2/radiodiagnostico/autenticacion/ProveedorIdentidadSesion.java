@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.radiodiagnostico.autenticacion;
 
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.ActorAuditoria;
 import es.uclm.esi.iso2.radiodiagnostico.auditoria.ProveedorIdentidadAuditoria;
+import es.uclm.esi.iso2.radiodiagnostico.controlador.ControladorAutenticacion;
 import io.javalin.http.Context;
 import java.util.Optional;
 
