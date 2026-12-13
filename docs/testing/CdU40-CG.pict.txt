@@ -1,0 +1,17 @@
+# CdU40, unidad CG (ControladorGuardarImagenLocalImpl.guardarImagen): modelo de entrada para PICT.
+# Codigos del apartado 3 de CdU40-diseno-pruebas.md.
+#
+# Generar:    pict CdU40-CG.pict.txt
+# Comprobar:  pict CdU40-CG.pict.txt /e:CdU40-CG.semilla.txt
+#
+# fichero: F1 correcto, F2 no se puede leer, F3 vacio, F4 formato no permitido
+# campos:  N1 completos, N2 falta uno, N3 faltan varios
+# dni:     D1 valido, D2 letra de control mal, D3 formato mal
+# destino: R1 elegido, R2 cancelado, R3 ruta no representable
+# almacen: A1 guarda, A2 error al escribir
+
+fichero: F1, F2, F3, F4
+campos: N1, N2, N3
+dni: D1, D2, D3
+destino: R1, R2, R3
+almacen: A1, A2
