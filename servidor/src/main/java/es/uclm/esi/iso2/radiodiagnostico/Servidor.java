@@ -250,7 +250,7 @@ public final class Servidor {
         ServicioNotificaciones notificaciones = new ServicioNotificacionesImpl(
                 pacientes, repositorioNotificaciones(), new PasarelaNotificacionesSimulada());
         crear(
-                new es.uclm.esi.iso2.radiodiagnostico.autenticacion.RutasAutenticacion(
+                new es.uclm.esi.iso2.radiodiagnostico.controlador.RutasAutenticacion(
                         new es.uclm.esi.iso2.radiodiagnostico.autenticacion.ServicioAutenticacionImpl(
                                 cuentas, new es.uclm.esi.iso2.radiodiagnostico.autenticacion.HashContrasenas()),
                         sesiones, roles),

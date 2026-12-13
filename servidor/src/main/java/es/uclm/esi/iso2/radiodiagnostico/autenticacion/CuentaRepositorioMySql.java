@@ -8,20 +8,41 @@ import java.util.Optional;
 public final class CuentaRepositorioMySql implements CuentaRepositorio {
     private final String url;
     private final String usuario;
-    private final String contrasena;
+    private final char[] contrasena;
 
     public CuentaRepositorioMySql() {
         this(System.getenv("MYSQL_URL"), System.getenv("MYSQL_USER"), System.getenv("MYSQL_PASSWORD"));
     }
 
     public CuentaRepositorioMySql(String url, String usuario, String contrasena) {
-        if (url == null || url.isBlank()) throw new IllegalArgumentException("MYSQL_URL es obligatoria para autenticación.");
+        validarUrl(url);
         this.url = url;
         this.usuario = usuario == null ? "" : usuario;
-        this.contrasena = contrasena == null ? "" : contrasena;
+        this.contrasena = contrasena == null ? new char[0] : contrasena.toCharArray();
     }
 
-    private Connection conectar() throws SQLException { return DriverManager.getConnection(url, usuario, contrasena); }
+    public static CuentaRepositorioMySql conCredenciales(String url, String usuario, char[] contrasena) {
+        return new CuentaRepositorioMySql(url, usuario, contrasena);
+    }
+
+    private CuentaRepositorioMySql(String url, String usuario, char[] contrasena) {
+        validarUrl(url);
+        this.url = url;
+        this.usuario = usuario == null ? "" : usuario;
+        this.contrasena = contrasena == null ? new char[0] : contrasena.clone();
+    }
+
+    private static void validarUrl(String url) {
+        if (url == null || url.isBlank()) {
+            throw new IllegalArgumentException("MYSQL_URL es obligatoria para autenticación.");
+        }
+    }
+
+    private Connection conectar() throws SQLException {
+        return DriverManager.getConnection(url, usuario, new String(contrasena));
+    }
+
+    @Override public void close() { java.util.Arrays.fill(contrasena, '\0'); }
 
     @Override public Optional<Cuenta> buscar(String identificador) {
         String sql = "SELECT identificador, hash_contrasena, sal, dni_funcional, rol, habilitada FROM cuenta WHERE identificador = ?";

@@ -310,7 +310,7 @@ public class AplicacionCliente extends Application {
         return new Scene(login, 360, 240);
     }
 
-    private static String permisoMenu(String texto) {
+    static String permisoMenu(String texto) {
         if (texto.startsWith("CdU22") || texto.startsWith("CdU23") || texto.startsWith("CU24")
                 || texto.startsWith("CdU5") || texto.startsWith("CdU7")) return "GESTIONAR_PACIENTES";
         if (texto.startsWith("CdU34")) return "GESTIONAR_ROLES_Y_PERMISOS";
@@ -328,7 +328,9 @@ public class AplicacionCliente extends Application {
         if (texto.startsWith("CdU21")) return "CONSULTAR_ESTADISTICAS";
         if (texto.startsWith("CdU8")) return "GESTIONAR_CITAS_PROPIAS";
         if (texto.startsWith("CdU33")) return "CONFIGURAR_PARAMETROS";
-        if (texto.startsWith("CU36")) return "CONSULTAR_ESTADISTICAS";
+        if (texto.startsWith("CU36") || texto.startsWith("CdU32")) return
+                texto.startsWith("CdU32") ? "GENERAR_INFORMES_OPERATIVOS" : "CONSULTAR_ESTADISTICAS";
+        if (texto.startsWith("CdU37")) return "GESTIONAR_PACIENTES";
         if (texto.startsWith("CdU35")) return "AUDITAR_ACCESOS";
         return "__NO_DISPONIBLE__";
     }
