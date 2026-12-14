@@ -1,0 +1,216 @@
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+    -fx-text-fill: #24364b;
+    -fx-background-color: #f3f6f9;
+}
+
+.label {
+    -fx-text-fill: #24364b;
+}
+
+.page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #183b56;
+}
+
+.page-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #5b6f82;
+}
+
+.section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #234d68;
+}
+
+.section-icon {
+    -fx-fill: #4a7894;
+}
+
+.menu-section {
+    -fx-padding: 18px;
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-color: #dce5ec;
+    -fx-border-radius: 8px;
+}
+
+.menu-option {
+    -fx-alignment: center-left;
+    -fx-padding: 12px 15px;
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 6px;
+    -fx-border-color: #d9e3eb;
+    -fx-border-radius: 6px;
+    -fx-text-fill: #254c67;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.menu-option:hover {
+    -fx-background-color: #eaf2f8;
+    -fx-border-color: #9eb8ca;
+}
+
+#authHeader {
+    -fx-alignment: center-right;
+    -fx-padding: 10px 14px;
+    -fx-background-color: white;
+    -fx-background-radius: 6px;
+    -fx-border-color: #dce5ec;
+    -fx-border-radius: 6px;
+}
+
+.auth-identity {
+    -fx-font-weight: bold;
+    -fx-text-fill: #42586b;
+}
+
+.button {
+    -fx-padding: 8px 14px;
+    -fx-background-color: #e6eef5;
+    -fx-background-radius: 5px;
+    -fx-border-color: #d0dde7;
+    -fx-border-radius: 5px;
+    -fx-text-fill: #244b66;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #d9e6f0;
+}
+
+.button:default {
+    -fx-background-color: #286184;
+    -fx-border-color: #286184;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button:default:hover {
+    -fx-background-color: #214f6c;
+}
+
+.button:disabled {
+    -fx-opacity: 0.6;
+}
+
+.button-secondary {
+    -fx-background-color: white;
+    -fx-border-color: #cbd8e2;
+}
+
+.button-secondary:hover {
+    -fx-background-color: #f2f6f9;
+}
+
+#loginButton {
+    -fx-background-color: #286184;
+    -fx-border-color: #286184;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+#loginButton:hover {
+    -fx-background-color: #214f6c;
+}
+
+.text-field,
+.password-field,
+.text-area,
+.combo-box-base,
+.date-picker,
+.spinner {
+    -fx-padding: 8px 10px;
+    -fx-background-color: white;
+    -fx-background-radius: 5px;
+    -fx-border-color: #cbd8e2;
+    -fx-border-radius: 5px;
+    -fx-text-fill: #24364b;
+    -fx-prompt-text-fill: #8393a1;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused,
+.combo-box-base:focused,
+.date-picker:focused,
+.spinner:focused {
+    -fx-border-color: #5a91b2;
+    -fx-border-width: 1.3px;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #d6e0e8;
+    -fx-border-radius: 5px;
+    -fx-table-cell-border-color: #e8edf1;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #eaf0f5;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #d6e0e8 transparent;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #344f65;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-text-background-color: #24364b;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f7f9fb;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #dcebf5;
+    -fx-text-background-color: #183b56;
+}
+
+.menu-scroll,
+.menu-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.login-panel {
+    -fx-spacing: 12px;
+    -fx-padding: 28px;
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-color: #dce5ec;
+    -fx-border-radius: 8px;
+}
+
+.login-screen {
+    -fx-background-color: #f3f6f9;
+    -fx-padding: 24px;
+}
+
+.login-panel .page-title {
+    -fx-font-size: 21px;
+}
+
+.status-message {
+    -fx-text-fill: #9b3b3b;
+}
+
+.chart-plot-background {
+    -fx-background-color: #fbfcfd;
+}
+
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #e5ebf0;
+}

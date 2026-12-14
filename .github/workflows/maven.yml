@@ -1,26 +1,26 @@
-# .github/workflows/maven.yml
-name: Build con Maven             # nombre en la pestaña Actions
+name: Build con Maven
 
-on:                               # EVENTO: cuándo se ejecuta
+on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
 
 jobs:
-  build:                          # JOB: es el nombre del check
-    runs-on: ubuntu-latest        # RUNNER: máquina virtual Linux
-    steps:                        # STEPS: se ejecutan en orden
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
       - name: Descargar el código
         uses: actions/checkout@v7
+
       - name: Instalar Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'      # igual que en el pom
-          cache: maven            # guarda las dependencias
-      - name: Compilar y pasar los tests
-        run: mvn -B verify        # -B: sin preguntas
+          java-version: "21"
+          cache: maven
+
       - name: Instalar pantalla virtual para JavaFX
         run: |
           sudo apt-get update
@@ -28,7 +28,3 @@ jobs:
 
       - name: Compilar y pasar los tests
         run: xvfb-run -a mvn -B verify
-
-      # Opción: empaquetar SIN pasar los tests
-      # - name: Compilar sin tests
-      #   run: mvn -B package -DskipTests

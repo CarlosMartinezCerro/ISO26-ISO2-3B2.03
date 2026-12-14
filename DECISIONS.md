@@ -1,15 +1,5 @@
 # Decisiones del proyecto
 
-## D-031 · CdU38: cuentas, credenciales y sesiones autenticadas
-
-- **Fecha:** 10/12/2026 · **Contexto:** los casos de uso requieren una identidad confiable compartida entre peticiones y hoy el servidor no dispone de altas de cuentas ni de login.
-- **Decisión:** las cuentas se almacenan en MySQL en la tabla `cuenta`, separadas de los registros funcionales y vinculadas por `dni_funcional` al `Rol` existente. Las contraseñas usan PBKDF2-HMAC-SHA256 con salt aleatorio y coste configurable, nunca texto plano. La primera cuenta solo se provisiona mediante las variables de entorno `AUTH_BOOTSTRAP_ID`, `AUTH_BOOTSTRAP_PASSWORD`, `AUTH_BOOTSTRAP_DNI` y `AUTH_BOOTSTRAP_ROLE`; no hay credenciales de demostración ni registro público.
-- Las sesiones son tokens aleatorios de 256 bits en cookie `HttpOnly`, `SameSite=Lax`, `Secure` bajo HTTPS y duración fija de 30 minutos. El servidor conserva solo el digest del token y elimina sesiones expiradas al acceder; cerrar sesión invalida el token.
-- Las peticiones modificadoras que aportan `Origin` o `Referer` deben ser del mismo origen; se rechazan con `403` si no coinciden. Los clientes nativos pueden omitir esas cabeceras.
-- La autorización se consulta en cada petición mediante la misma instancia de `ServicioRoles` de CdU34. La auditoría obtiene actor y rol de esa sesión (CdU35). Los permisos CdU34 siguen siendo en memoria según la decisión existente.
-- El cliente comparte un único `HttpClient` con `CookieManager` para toda la aplicación.
-- **Consecuencias y límites:** ejecutar `schema.sql` en instalaciones existentes para crear `cuenta`; no hay migración de cuentas anteriores porque no existían credenciales. Si falta MySQL, la autenticación falla cerrada. La sesión se guarda en memoria del proceso, por lo que reiniciar servidor cierra todas las sesiones y no se admite despliegue distribuido sin almacenamiento compartido. El mapa de permisos por rutas necesita mantenerse al incorporar endpoints.
-
 ## D-001 · Agente para implementar
 
 Fecha: 13/10 · It. 0 · Acta: 13/10
@@ -329,7 +319,6 @@ Fecha: 03/12 · It. 4 · Issue: #130 (#132, #133)
 - CdU14 muestra las solicitudes diagnósticas del médico y sus estados, además de conservar como historial las repeticiones canceladas.
 - No se modifican los POM en la rama del caso de uso; el responsable aplica D-017 manualmente al integrar CdU15.
 
-
 ## D-021 · CdU28: agenda del médico para un día
 
 Fecha: 04/12 · It. 4 · Issue: #PADRE
@@ -363,7 +352,6 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - El CdU31 (gestionar huecos de agenda) calculará los huecos como los tramos de la agenda sin cita.
 - Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
-
 
 ## D-022 · CdU6: notificación asociada a la reprogramación de una cita
 
@@ -404,7 +392,6 @@ Es necesario distinguir el resultado de la reprogramación del resultado del env
 - Se incorporarán pruebas para reprogramación correcta con notificación confirmada, notificación no confirmada o no registrada, reprogramación rechazada y errores de persistencia.
 - El historial del CdU5 seguirá mostrando las notificaciones que hayan quedado registradas.
 - No se modificará el esquema de base de datos ni se creará una tabla adicional para el CdU6, salvo que durante el diseño se detecte una necesidad que requiera una nueva decisión del equipo.
-
 
 ## D-023 · Ejecución de pruebas JavaFX en integración continua mediante Xvfb
 
@@ -502,7 +489,6 @@ Fecha: 06/12 · It. 5 · Issue: #164
 - El CdU38 asignará un rol a cada usuario al iniciar sesión y usará `tienePermiso` para dejarle entrar a cada caso de uso.
 - Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
 
-
 ## D-025 · CdU35: auditoría de actividades y accesos a datos clínicos
 
 Fecha: 07/12 · It. 7 · RF-26.
@@ -536,7 +522,6 @@ Fecha: 07/12 · It. 7 · RF-26.
 - Ante fallo al guardar el evento final, el cliente recibirá un error explícito con resultado de negocio potencialmente incierto; se debe consultar el recurso antes de repetir una operación.
 - Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
 
-
 ## D-026 · CdU33: configurar parámetros
 
 - **Fecha:** 08/12/2026 · **Responsable:** Roberto
@@ -564,6 +549,7 @@ Fecha: 07/12 · It. 7 · RF-26.
   - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
   - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
 - **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
+
 ## D-028 · CdU31: huecos de agenda y huecos bloqueados
 
 Fecha: 08/12 · It. 6 · Issue: #198
@@ -593,12 +579,12 @@ Fecha: 08/12 · It. 6 · Issue: #198
 - El CdU25 y el CdU26 tienen un constructor nuevo con el repositorio de bloqueos (cambio revisado con Ana y Roberto en la PR).
 - Pendiente del equipo: guardar agendas y bloqueos en MySQL y decidir si cerrar una agenda (CdU28) borra sus bloqueos.
 
-
 ## D-029 · CdU32: informes operativos
 
 Fecha: 08/12 · It. 6 · RF-23
 
 **Contexto:** el CdU32 (RF-23) pide informes operativos sobre ocupación de agendas, tiempos de espera y cancelaciones. Los datos ya existen:
+
 - las agendas del CdU28;
 - las citas de los CdU25, CdU26, CdU27 y CdU4 (las canceladas no se borran);
 - la fecha de las solicitudes del CdU12/CdU30;
@@ -626,9 +612,6 @@ Fecha: 08/12 · It. 6 · RF-23
 
 - Cuando esté el CdU38, solo podrá generar informes quien tenga el permiso `GENERAR_INFORMES_OPERATIVOS` (D-024).
 - Las agendas y las cancelaciones siguen en memoria, así que al reiniciar el servidor el informe empieza vacío.
-
-
-
 
 ## D-030 · CdU37: registrar admisión
 
@@ -659,7 +642,6 @@ Fecha: 10/12 · It. 7 · Issue: #207
 - Pendiente del equipo: guardar las admisiones en MySQL (PX-1) y qué hacer en el sistema real si se guarda dos veces o falla el guardado después de avisar al hospital (PX-2 y PX-3).
 - Cuando esté el CdU38, solo podrá registrar admisiones el personal administrativo.
 
-
 ## D-031. Provisionamiento interactivo de cuentas de demostración para CdU38
 
 Fecha: 12/12 · It. 7 · Issue:
@@ -673,8 +655,17 @@ El provisionador solicitará interactivamente los datos de conexión a MySQL (UR
 Las cuentas se crearán utilizando el mecanismo PBKDF2 existente para generar las sales y los hashes de las contraseñas. El proceso será idempotente: si una cuenta ya existe, no se sobrescribirán ni modificarán sus datos.
 
 **Justificación**: Esta solución facilita la preparación de entornos locales y las pruebas de los cuatro roles, evita introducir credenciales de demostración automáticamente en instalaciones reales y permite que los integrantes del equipo utilicen el provisionador sin modificar el código fuente ni almacenar credenciales de MySQL en el proyecto.
-  
-  
+
+## D-031.2 · CdU38: cuentas, credenciales y sesiones autenticadas
+
+- **Fecha:** 10/12/2026 · **Contexto:** los casos de uso requieren una identidad confiable compartida entre peticiones y hoy el servidor no dispone de altas de cuentas ni de login.
+- **Decisión:** las cuentas se almacenan en MySQL en la tabla `cuenta`, separadas de los registros funcionales y vinculadas por `dni_funcional` al `Rol` existente. Las contraseñas usan PBKDF2-HMAC-SHA256 con salt aleatorio y coste configurable, nunca texto plano. La primera cuenta solo se provisiona mediante las variables de entorno `AUTH_BOOTSTRAP_ID`, `AUTH_BOOTSTRAP_PASSWORD`, `AUTH_BOOTSTRAP_DNI` y `AUTH_BOOTSTRAP_ROLE`; no hay credenciales de demostración ni registro público.
+- Las sesiones son tokens aleatorios de 256 bits en cookie `HttpOnly`, `SameSite=Lax`, `Secure` bajo HTTPS y duración fija de 30 minutos. El servidor conserva solo el digest del token y elimina sesiones expiradas al acceder; cerrar sesión invalida el token.
+- Las peticiones modificadoras que aportan `Origin` o `Referer` deben ser del mismo origen; se rechazan con `403` si no coinciden. Los clientes nativos pueden omitir esas cabeceras.
+- La autorización se consulta en cada petición mediante la misma instancia de `ServicioRoles` de CdU34. La auditoría obtiene actor y rol de esa sesión (CdU35). Los permisos CdU34 siguen siendo en memoria según la decisión existente.
+- El cliente comparte un único `HttpClient` con `CookieManager` para toda la aplicación.
+- **Consecuencias y límites:** ejecutar `schema.sql` en instalaciones existentes para crear `cuenta`; no hay migración de cuentas anteriores porque no existían credenciales. Si falta MySQL, la autenticación falla cerrada. La sesión se guarda en memoria del proceso, por lo que reiniciar servidor cierra todas las sesiones y no se admite despliegue distribuido sin almacenamiento compartido. El mapa de permisos por rutas necesita mantenerse al incorporar endpoints.
+
 ## D-032 · CdU40: guardar imagen local
 
 Fecha: 11/12 · It. 7 · RF-11
@@ -682,6 +673,7 @@ Fecha: 11/12 · It. 7 · RF-11
 **Contexto:** el CdU17 (Crear imagen) necesita el servidor para guardar la imagen. Si no hay conexión, el médico pierde lo que ha preparado. El CdU40 es el equivalente para imágenes del CdU39 (Guardar informe local).
 
 **Decisión:**
+
 1. Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
 2. Ventana propia «CdU40 · Guardar imagen local», con los mismos campos que la del CdU17 (informe, DNI del paciente, médico, tipo de prueba e imagen). No se modifica la ventana del CdU17.
 3. Antes de guardar se comprueban las mismas reglas que el servidor aplica en el CdU17: campos obligatorios, DNI con letra de control, fichero no vacío y formato `.dcm`, `.png`, `.jpg` o `.jpeg`. Así el fichero se puede enviar más adelante sin que lo rechacen.
@@ -695,12 +687,12 @@ Fecha: 11/12 · It. 7 · RF-11
    - `VistaGuardarImagenLocal`/`VentanaGuardarImagenLocal`.
 
 **Alternativas descartadas:**
+
 - Copiar solo el fichero de la imagen: se perderían el informe, el paciente y el médico.
 - Integrarlo en la ventana del CdU17: obliga a modificar otro caso de uso.
 - Reutilizar las clases del CdU39: todavía no está en `develop` y su almacén es solo para informes.
 
 **Fuera de alcance:** cargar o reenviar al servidor una imagen guardada en local.
-
 
 ## D-033 · CdU39: guardar informe local
 

@@ -1,6 +1,7 @@
 
 package es.uclm.esi.iso2.radiodiagnostico;
 
+import java.util.List;
 import java.util.concurrent.ForkJoinPool;
 
 import es.uclm.esi.iso2.radiodiagnostico.admision.ClienteAdmisionesHttp;
@@ -144,11 +145,16 @@ import es.uclm.esi.iso2.radiodiagnostico.vista.VentanaSolicitarSeguimiento;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 
 /**
@@ -165,162 +171,262 @@ public class AplicacionCliente extends Application {
 
     public static final String URL_POR_DEFECTO = "http://localhost:7070";
     public static final String TITULO = "Radiodiagnóstico";
+    private static final String HOJA_ESTILOS = "/es/uclm/esi/iso2/radiodiagnostico/estilos-radiodiagnostico.css";
 
     @Override
     public void start(Stage ventana) {
         String url = urlServidor();
 
-        VBox menu = new VBox(10,
-                botonMenu("CdU22 · Dar de alta paciente",
-                        () -> abrirAltaPaciente(url)),
-                botonMenu("CdU23 · Modificar paciente",
-                        () -> abrirModificarPaciente(url)),
-                botonMenu("CU24 · Dar de baja paciente",
-                        () -> abrirBajaPaciente(url)),
-                botonMenu("CdU34 · Configurar roles y permisos",
-                        () -> abrirConfigurarRoles(url)),
-                botonMenu("CdU32 · Generar informes operativos",
-                        () -> abrirInformesOperativos(url)),
-                botonMenu("CdU17 · Crear imagen",
-                        () -> abrirCrearImagen(url)),
-                botonMenu("CdU40 · Guardar imagen local",
-                        () -> abrirGuardarImagenLocal()),
-                botonMenu("CdU19 · Consultar imagen",
-                        () -> abrirConsultarImagen(url, medico())),
-                botonMenu("CdU · Crear informe",
-                        () -> abrirCrearInforme(url)),
-                botonMenu("CU18 · Consultar informe",
-                        () -> abrirConsultarInforme(url)),
-                botonMenu("CU1 · Consultar citas",
-                        () -> abrirConsultarCitas(url)),
-                botonMenu("CU3 · Solicitar cambio de cita",
-                        () -> abrirSolicitarCambioCita(url)),
-                botonMenu("CdU13 · Solicitar prueba de seguimiento",
-                        () -> abrirSolicitarSeguimiento(url)),
-                botonMenu("CdU2 · Confirmar cita",
-                        () -> abrirConfirmarCita(url)),
-                botonMenu("CdU25 · Asignar cita solicitada",
-                        () -> abrirAsignarCita(url)),
-                botonMenu("CdU26 · Reprogramar cita",
-                        () -> abrirReprogramarCita(url)),
-                botonMenu("CdU20 · Registrar realización de prueba",
-                        () -> abrirRealizarPrueba(url)),
-                botonMenu("CU12 · Solicitar prueba diagnóstica",
-                        () -> abrirSolicitarPrueba(url)),
-                botonMenu("CdU11 · Consultar pruebas de seguimiento",
-                        () -> abrirConsultarSeguimientos(url)),
-                botonMenu("CdU10 · Consultar pruebas históricas",
-                        () -> abrirHistorialPruebas(url)),
-                botonMenu("CdU27 · Cancelar cita solicitada",
-                        () -> abrirCancelarCita(url)),
-                botonMenu("CdU28 · Gestionar agenda médico",
-                        () -> abrirGestionarAgenda(url)),
-                botonMenu("CdU31 · Gestionar huecos de agenda",
-                        () -> abrirGestionarHuecos(url)),
-                botonMenu("CdU37 · Registrar admisión",
-                        () -> abrirRegistrarAdmision(url)),
-                botonMenu("CdU14 · Consultar estado y agenda",
-                        () -> abrirConsultarEstado(url)),
-                botonMenu("CdU4 · Cancelar mi cita",
-                        () -> abrirCancelarCitaPaciente(url)),
-                botonMenu("CdU8 · Comunicar incidencia",
-                        () -> abrirComunicarIncidencia(url)),
-                botonMenu("CdU5 · Notificar",
-                        () -> abrirNotificar(url)),
-                botonMenu("CdU7 · Notificar informe",
-                        () -> abrirNotificarInforme(url)),
-                botonMenu("CdU9 · Responder encuesta de satisfacción",
-                        () -> abrirResponderEncuesta(url)),
-                botonMenu("CU29 · Gestionar lista de espera",
-                        () -> abrirGestionarListaEspera(url)),
-                botonMenu("CdU30 · Gestionar prioridades",
-                        () -> abrirGestionarPrioridades(url)),
-                botonMenu("CdU33 · Configurar parámetros",
-                        () -> abrirConfigurarParametros(url)),
-                botonMenu("CU36 · Generar estadísticas",
-                        () -> abrirEstadisticas(url)),
-                botonMenu("CdU21 · Consultar estadísticas de mis solicitudes",
-                        () -> abrirEstadisticasMedico(url)),
-                botonMenu("CdU39 · Guardar informe local",
-                        AplicacionCliente::abrirGuardarInformeLocal));
+                List<GrupoMenu> grupos = crearGruposMenu(url);
 
-        menu.setPadding(new Insets(16));
-        java.util.List<javafx.scene.Node> opcionesOriginales = java.util.List.copyOf(menu.getChildren());
+                VBox menu = new VBox(18);
+                menu.setId("mainMenu");
+                menu.setPadding(new Insets(28));
+                Label tituloMenu = new Label(TITULO);
+                tituloMenu.getStyleClass().add("page-title");
+                Label subtituloMenu = new Label("Gestión de pacientes, citas y diagnóstico por imagen");
+                subtituloMenu.getStyleClass().add("page-subtitle");
+                menu.getChildren().addAll(tituloMenu, subtituloMenu);
+                grupos.forEach(grupo -> menu.getChildren().add(grupo.panel));
 
-        ScrollPane desplazamiento = new ScrollPane(menu);
-        desplazamiento.setFitToWidth(true);
-        desplazamiento.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        desplazamiento.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                ScrollPane desplazamiento = new ScrollPane(menu);
+                desplazamiento.setFitToWidth(true);
+                desplazamiento.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                desplazamiento.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                desplazamiento.getStyleClass().add("menu-scroll");
 
-        ventana.setTitle(TITULO);
-        Scene escenaMenu = new Scene(desplazamiento, 420, 600);
-        var clienteAuth = new es.uclm.esi.iso2.radiodiagnostico.autenticacion.ClienteAutenticacionHttp(url);
-        javafx.scene.control.TextField identificador = new javafx.scene.control.TextField();
-        identificador.setId("loginIdentificador");
-        identificador.setPromptText("Identificador de usuario");
-        javafx.scene.control.PasswordField contrasena = new javafx.scene.control.PasswordField();
-        contrasena.setId("loginContrasena");
-        contrasena.setPromptText("Contraseña");
-        javafx.scene.control.Label error = new javafx.scene.control.Label();
-        javafx.scene.control.Button entrar = new javafx.scene.control.Button("Iniciar sesión");
-        entrar.setId("loginButton");
-        entrar.setDefaultButton(true);
-        entrar.setOnAction(evento -> {
-            entrar.setDisable(true);
-            error.setText("Conectando…");
-            char[] secreto = contrasena.getText().toCharArray();
-            contrasena.clear();
-            java.util.concurrent.CompletableFuture.supplyAsync(() -> clienteAuth.iniciar(identificador.getText(), secreto))
-                    .whenComplete((identidad, fallo) -> {
-                        java.util.Arrays.fill(secreto, '\0');
-                        javafx.application.Platform.runLater(() -> {
-                            entrar.setDisable(false);
-                            if (fallo != null) {
-                                Throwable causa = fallo.getCause() == null ? fallo : fallo.getCause();
-                                error.setText(causa.getMessage());
-                            } else {
-                                menu.getChildren().setAll(opcionesOriginales.stream()
-                                        .filter(nodo -> nodo instanceof Button boton
-                                                && identidad.permisos().contains(permisoMenu(boton.getText())))
-                                        .toList());
-                                javafx.scene.control.Button salir = new javafx.scene.control.Button("Cerrar sesión");
-                                salir.setOnAction(e -> java.util.concurrent.CompletableFuture.runAsync(() -> {
-                                    try { clienteAuth.cerrar(); }
-                                    finally { javafx.application.Platform.runLater(() -> ventana.setScene(escenaLogin(identificador, contrasena, error, entrar))); }
+                ventana.setTitle(TITULO);
+                ventana.setMinWidth(720);
+                ventana.setMinHeight(560);
+                Scene escenaMenu = new Scene(desplazamiento, 1050, 780);
+                aplicarEstilos(escenaMenu);
+                var clienteAuth = new es.uclm.esi.iso2.radiodiagnostico.autenticacion.ClienteAutenticacionHttp(url);
+                javafx.scene.control.TextField identificador = new javafx.scene.control.TextField();
+                identificador.setId("loginIdentificador");
+                identificador.setPromptText("Identificador de usuario");
+                javafx.scene.control.PasswordField contrasena = new javafx.scene.control.PasswordField();
+                contrasena.setId("loginContrasena");
+                contrasena.setPromptText("Contraseña");
+                javafx.scene.control.Label error = new javafx.scene.control.Label();
+                javafx.scene.control.Button entrar = new javafx.scene.control.Button("Iniciar sesión");
+                entrar.setId("loginButton");
+                entrar.setDefaultButton(true);
+                entrar.setOnAction(evento -> {
+                        entrar.setDisable(true);
+                        error.setText("Conectando…");
+                        char[] secreto = contrasena.getText().toCharArray();
+                        contrasena.clear();
+                        java.util.concurrent.CompletableFuture.supplyAsync(() -> clienteAuth.iniciar(identificador.getText(), secreto))
+                                        .whenComplete((identidad, fallo) -> {
+                                                java.util.Arrays.fill(secreto, '\0');
+                                                javafx.application.Platform.runLater(() -> {
+                                                        entrar.setDisable(false);
+                                                        if (fallo != null) {
+                                                                Throwable causa = fallo.getCause() == null ? fallo : fallo.getCause();
+                                                                error.setText(causa.getMessage());
+                                                        } else {
+                                                                filtrarMenu(grupos, identidad.permisos());
+                                                                menu.getChildren().removeIf(nodo -> "authHeader".equals(nodo.getId()));
+                                                                javafx.scene.control.Button salir = new javafx.scene.control.Button("Cerrar sesión");
+                                                                salir.getStyleClass().add("button-secondary");
+                                                                salir.setOnAction(e -> java.util.concurrent.CompletableFuture.runAsync(() -> {
+                                                                        try { clienteAuth.cerrar(); }
+                                                                        finally { javafx.application.Platform.runLater(() -> ventana.setScene(escenaLogin(identificador, contrasena, error, entrar))); }
+                                                                }));
+                                                                Label etiquetaIdentidad = new Label(identidad.identificador() + " · " + identidad.rol());
+                                                                etiquetaIdentidad.getStyleClass().add("auth-identity");
+                                                                HBox cabecera = new HBox(12, etiquetaIdentidad, salir);
+                                                                cabecera.setId("authHeader");
+                                                                cabecera.getStyleClass().add("auth-header");
+                                                                menu.getChildren().add(2, cabecera);
+                                                                ventana.setScene(escenaMenu);
+                                                        }
+                                                });
+                                        });
+                });
+                VBox login = pantallaLogin(identificador, contrasena, error, entrar);
+                Scene escenaLoginInicial = new Scene(login, 420, 340);
+                aplicarEstilos(escenaLoginInicial);
+                es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.alExpirar(() ->
+                                javafx.application.Platform.runLater(() -> {
+                                        if (ventana.isShowing()) {
+                                                es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.limpiarCookies();
+                                                error.setText("La sesión ha expirado. Inicia sesión de nuevo.");
+                                                ventana.setScene(escenaLogin(identificador, contrasena, error, entrar));
+                                        }
                                 }));
-                                javafx.scene.layout.HBox cabecera = new javafx.scene.layout.HBox(10,
-                                        new javafx.scene.control.Label(identidad.identificador() + " · " + identidad.rol()), salir);
-                                cabecera.setId("authHeader");
-                                menu.getChildren().add(0, cabecera);
-                                ventana.setScene(escenaMenu);
-                            }
-                        });
-                    });
-        });
-        javafx.scene.layout.VBox login = new javafx.scene.layout.VBox(12,
-                new javafx.scene.control.Label("Radiodiagnóstico · Iniciar sesión"), identificador, contrasena, entrar, error);
-        login.setPadding(new Insets(24));
-        Scene escenaLoginInicial = new Scene(login, 360, 240);
-        es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.alExpirar(() ->
-                javafx.application.Platform.runLater(() -> {
-                    if (ventana.isShowing()) {
-                        es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.limpiarCookies();
-                        error.setText("La sesión ha expirado. Inicia sesión de nuevo.");
-                        ventana.setScene(escenaLogin(identificador, contrasena, error, entrar));
-                    }
-                }));
-        ventana.setScene(escenaLoginInicial);
-        ventana.show();
+                ventana.setScene(escenaLoginInicial);
+                ventana.show();
+        }
+
+    static List<GrupoMenu> crearGruposMenu(String url) {
+        return List.of(
+                grupoMenu("Pacientes y admisión",
+                        botonMenu("CdU22 · Dar de alta paciente",
+                                () -> abrirAltaPaciente(url)),
+                        botonMenu("CdU23 · Modificar paciente",
+                                () -> abrirModificarPaciente(url)),
+                        botonMenu("CU24 · Dar de baja paciente",
+                                () -> abrirBajaPaciente(url)),
+                        botonMenu("CdU37 · Registrar admisión",
+                                () -> abrirRegistrarAdmision(url))),
+                grupoMenu("Citas y agendas",
+                        botonMenu("CU1 · Consultar citas",
+                                () -> abrirConsultarCitas(url)),
+                        botonMenu("CU3 · Solicitar cambio de cita",
+                                () -> abrirSolicitarCambioCita(url)),
+                        botonMenu("CdU2 · Confirmar cita",
+                                () -> abrirConfirmarCita(url)),
+                        botonMenu("CdU25 · Asignar cita solicitada",
+                                () -> abrirAsignarCita(url)),
+                        botonMenu("CdU26 · Reprogramar cita",
+                                () -> abrirReprogramarCita(url)),
+                        botonMenu("CdU27 · Cancelar cita solicitada",
+                                () -> abrirCancelarCita(url)),
+                        botonMenu("CdU28 · Gestionar agenda médico",
+                                () -> abrirGestionarAgenda(url)),
+                        botonMenu("CdU31 · Gestionar huecos de agenda",
+                                () -> abrirGestionarHuecos(url)),
+                        botonMenu("CdU14 · Consultar estado y agenda",
+                                () -> abrirConsultarEstado(url)),
+                        botonMenu("CdU4 · Cancelar mi cita",
+                                () -> abrirCancelarCitaPaciente(url)),
+                        botonMenu("CU29 · Gestionar lista de espera",
+                                () -> abrirGestionarListaEspera(url)),
+                        botonMenu("CdU30 · Gestionar prioridades",
+                                () -> abrirGestionarPrioridades(url))),
+                grupoMenu("Pruebas e imágenes",
+                        botonMenu("CdU17 · Crear imagen",
+                                () -> abrirCrearImagen(url)),
+                        botonMenu("CdU40 · Guardar imagen local",
+                                () -> abrirGuardarImagenLocal()),
+                        botonMenu("CdU19 · Consultar imagen",
+                                () -> abrirConsultarImagen(url, medico())),
+                        botonMenu("CdU13 · Solicitar prueba de seguimiento",
+                                () -> abrirSolicitarSeguimiento(url)),
+                        botonMenu("CdU20 · Registrar realización de prueba",
+                                () -> abrirRealizarPrueba(url)),
+                        botonMenu("CU12 · Solicitar prueba diagnóstica",
+                                () -> abrirSolicitarPrueba(url)),
+                        botonMenu("CdU11 · Consultar pruebas de seguimiento",
+                                () -> abrirConsultarSeguimientos(url)),
+                        botonMenu("CdU10 · Consultar pruebas históricas",
+                                () -> abrirHistorialPruebas(url))),
+                grupoMenu("Informes y notificaciones",
+                        botonMenu("CdU32 · Generar informes operativos",
+                                () -> abrirInformesOperativos(url)),
+                        botonMenu("CdU · Crear informe",
+                                () -> abrirCrearInforme(url)),
+                        botonMenu("CU18 · Consultar informe",
+                                () -> abrirConsultarInforme(url)),
+                        botonMenu("CdU5 · Notificar",
+                                () -> abrirNotificar(url)),
+                        botonMenu("CdU7 · Notificar informe",
+                                () -> abrirNotificarInforme(url)),
+                        botonMenu("CdU8 · Comunicar incidencia",
+                                () -> abrirComunicarIncidencia(url)),
+                        botonMenu("CdU9 · Responder encuesta de satisfacción",
+                                () -> abrirResponderEncuesta(url)),
+                        botonMenu("CdU39 · Guardar informe local",
+                                AplicacionCliente::abrirGuardarInformeLocal)),
+                grupoMenu("Administración y supervisión",
+                        botonMenu("CdU34 · Configurar roles y permisos",
+                                () -> abrirConfigurarRoles(url)),
+                        botonMenu("CdU33 · Configurar parámetros",
+                                () -> abrirConfigurarParametros(url)),
+                        botonMenu("CU36 · Generar estadísticas",
+                                () -> abrirEstadisticas(url)),
+                        botonMenu("CdU21 · Consultar estadísticas de mis solicitudes",
+                                () -> abrirEstadisticasMedico(url))));
     }
 
     private static Scene escenaLogin(javafx.scene.control.TextField identificador,
             javafx.scene.control.PasswordField contrasena, javafx.scene.control.Label error,
             javafx.scene.control.Button entrar) {
-        javafx.scene.layout.VBox login = new javafx.scene.layout.VBox(12,
-                new javafx.scene.control.Label("Radiodiagnóstico · Iniciar sesión"), identificador, contrasena, entrar, error);
-        login.setPadding(new Insets(24));
-        return new Scene(login, 360, 240);
+        Scene escena = new Scene(pantallaLogin(identificador, contrasena, error, entrar), 420, 340);
+        aplicarEstilos(escena);
+        return escena;
     }
+
+    private static VBox pantallaLogin(javafx.scene.control.TextField identificador,
+            javafx.scene.control.PasswordField contrasena, javafx.scene.control.Label error,
+            javafx.scene.control.Button entrar) {
+        VBox formulario = new VBox(12,
+                new Label("Radiodiagnóstico · Iniciar sesión"), identificador, contrasena, entrar, error);
+        formulario.setPadding(new Insets(28));
+        formulario.setMaxWidth(360);
+        formulario.getStyleClass().add("login-panel");
+        formulario.getChildren().get(0).getStyleClass().add("page-title");
+        error.getStyleClass().add("status-message");
+
+        VBox pantalla = new VBox(formulario);
+        pantalla.setAlignment(Pos.CENTER);
+        pantalla.setFillWidth(false);
+        pantalla.getStyleClass().add("login-screen");
+        return pantalla;
+    }
+
+        private static void aplicarEstilos(Scene escena) {
+                escena.getStylesheets().add(AplicacionCliente.class.getResource(HOJA_ESTILOS).toExternalForm());
+        }
+
+        private static GrupoMenu grupoMenu(String titulo, Button... opciones) {
+                SVGPath icono = new SVGPath();
+                icono.setContent(iconoMenu(titulo));
+                icono.getStyleClass().add("section-icon");
+                Label encabezado = new Label(titulo, icono);
+                encabezado.getStyleClass().add("section-title");
+                FlowPane contenedor = new FlowPane(10, 10);
+                contenedor.getStyleClass().add("menu-options");
+                for (Button opcion : opciones) {
+                        opcion.getStyleClass().add("menu-option");
+                        opcion.setPrefWidth(300);
+                        opcion.setMinHeight(62);
+                        opcion.setWrapText(true);
+                        contenedor.getChildren().add(opcion);
+                }
+                VBox panel = new VBox(12, encabezado, contenedor);
+                panel.getStyleClass().add("menu-section");
+                return new GrupoMenu(panel, contenedor, List.of(opciones));
+        }
+
+        private static String iconoMenu(String titulo) {
+                return switch (titulo) {
+                        case "Pacientes y admisión" -> "M9 0 H15 V9 H24 V15 H15 V24 H9 V15 H0 V9 H9 Z";
+                        case "Citas y agendas" -> "M3 3 H7 V6 H17 V3 H21 V22 H3 Z M5 9 H9 V12 H5 Z M11 9 H15 V12 H11 Z M17 9 H19 V12 H17 Z";
+                        case "Pruebas e imágenes" -> "M2 3 H22 V21 H2 Z M4 17 L9 12 L12 15 L16 10 L20 16 V19 H4 Z";
+                        case "Informes y notificaciones" -> "M5 2 H15 L20 7 V22 H5 Z M15 2 V7 H20 M8 11 H17 M8 15 H17 M8 19 H15";
+                        case "Administración y supervisión" -> "M10 1 H14 L15 4 L18 3 L21 6 L20 9 L23 11 V15 L20 16 L21 19 L18 22 L15 21 L14 24 H10 L9 21 L6 22 L3 19 L4 16 L1 15 V11 L4 9 L3 6 L6 3 L9 4 Z M8 13 A4 4 0 1 0 16 13 A4 4 0 1 0 8 13";
+                        default -> throw new IllegalArgumentException("Categoría de menú desconocida: " + titulo);
+                };
+        }
+
+        static void filtrarMenu(List<GrupoMenu> grupos, java.util.Set<String> permisos) {
+                for (GrupoMenu grupo : grupos) {
+                        List<Button> autorizadas = grupo.opciones.stream()
+                                        .filter(opcion -> opcionAutorizada(opcion.getText(), permisos))
+                                        .toList();
+                        grupo.contenedor.getChildren().setAll(autorizadas);
+                        grupo.panel.setVisible(!autorizadas.isEmpty());
+                        grupo.panel.setManaged(!autorizadas.isEmpty());
+                }
+        }
+
+        static boolean opcionAutorizada(String texto, java.util.Set<String> permisos) {
+                return permisos.contains(permisoMenu(texto));
+        }
+
+        static final class GrupoMenu {
+                final VBox panel;
+                final FlowPane contenedor;
+                final List<Button> opciones;
+
+                private GrupoMenu(VBox panel, FlowPane contenedor, List<Button> opciones) {
+                        this.panel = panel;
+                        this.contenedor = contenedor;
+                        this.opciones = opciones;
+                }
+        }
 
     static String permisoMenu(String texto) {
         if (texto.startsWith("CdU22") || texto.startsWith("CdU23") || texto.startsWith("CU24")
@@ -831,7 +937,9 @@ public class AplicacionCliente extends Application {
     private static void abrir(String titulo, Parent vista) {
         Stage ventana = new Stage();
         ventana.setTitle(titulo);
-        ventana.setScene(new Scene(vista));
+                Scene escena = new Scene(vista);
+                aplicarEstilos(escena);
+                ventana.setScene(escena);
         ventana.show();
     }
 
