@@ -1,6 +1,6 @@
 ﻿# CdU35 · Auditar actividades y acceso a datos: diseño de pruebas
 
-Requisito: RF-26. Actor de consulta: administrador con `AUDITAR_ACCESOS` (D-024). La identidad real dependerá del proveedor de CdU38. En esta iteración, las escrituras de auditoría tendrán actor y rol desconocidos y la consulta REST se denegará sin identidad autenticada.
+Requisito: RF-26. Actor de consulta: administrador con `AUDITAR_ACCESOS` (D-024). CdU38 conecta `ProveedorIdentidadAuditoria` con la sesión autenticada; las pruebas de CdU35 con proveedor falso siguen cubriendo denegación sin identidad y sin permiso.
 
 ## Alcance y unidades
 
@@ -16,7 +16,7 @@ Requisito: RF-26. Actor de consulta: administrador con `AUDITAR_ACCESOS` (D-024)
 | CA | controlador cliente | Validaciones de filtros, resultados y errores |
 | VA | ventana | Filtros, resultados, paginación y mensajes observables |
 
-No se prueba un inicio de sesión en CdU35. La consulta de UI queda inaccesible hasta que CdU38 integre una identidad fiable; las pruebas REST cubren `401` sin identidad y `403` con identidad sin permiso.
+El inicio y cierre de sesión pertenecen a CdU38. La consulta HTTP real utiliza la identidad de sesión y conserva las pruebas REST de denegación del servicio.
 
 ## Técnicas (T.4)
 

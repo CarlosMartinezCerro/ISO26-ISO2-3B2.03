@@ -23,7 +23,7 @@ public class ClienteEstadisticasHttp implements ClienteEstadisticas {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     public ClienteEstadisticasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteEstadisticasHttp(String urlServidor, HttpClient http) {
@@ -39,7 +39,7 @@ public class ClienteEstadisticasHttp implements ClienteEstadisticas {
                     .timeout(TIEMPO_MAXIMO)
                     .GET()
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             ResultadoEstadisticas resultado = json.readValue(respuesta.body(), ResultadoEstadisticas.class);
             if (resultado == null || resultado.mensaje() == null || resultado.mensaje().isBlank()) {
                 throw new ErrorComunicacionException(RESPUESTA_NO_VALIDA, null);

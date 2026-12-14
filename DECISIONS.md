@@ -1,5 +1,15 @@
 # Decisiones del proyecto
 
+## D-031 · CdU38: cuentas, credenciales y sesiones autenticadas
+
+- **Fecha:** 10/12/2026 · **Contexto:** los casos de uso requieren una identidad confiable compartida entre peticiones y hoy el servidor no dispone de altas de cuentas ni de login.
+- **Decisión:** las cuentas se almacenan en MySQL en la tabla `cuenta`, separadas de los registros funcionales y vinculadas por `dni_funcional` al `Rol` existente. Las contraseñas usan PBKDF2-HMAC-SHA256 con salt aleatorio y coste configurable, nunca texto plano. La primera cuenta solo se provisiona mediante las variables de entorno `AUTH_BOOTSTRAP_ID`, `AUTH_BOOTSTRAP_PASSWORD`, `AUTH_BOOTSTRAP_DNI` y `AUTH_BOOTSTRAP_ROLE`; no hay credenciales de demostración ni registro público.
+- Las sesiones son tokens aleatorios de 256 bits en cookie `HttpOnly`, `SameSite=Lax`, `Secure` bajo HTTPS y duración fija de 30 minutos. El servidor conserva solo el digest del token y elimina sesiones expiradas al acceder; cerrar sesión invalida el token.
+- Las peticiones modificadoras que aportan `Origin` o `Referer` deben ser del mismo origen; se rechazan con `403` si no coinciden. Los clientes nativos pueden omitir esas cabeceras.
+- La autorización se consulta en cada petición mediante la misma instancia de `ServicioRoles` de CdU34. La auditoría obtiene actor y rol de esa sesión (CdU35). Los permisos CdU34 siguen siendo en memoria según la decisión existente.
+- El cliente comparte un único `HttpClient` con `CookieManager` para toda la aplicación.
+- **Consecuencias y límites:** ejecutar `schema.sql` en instalaciones existentes para crear `cuenta`; no hay migración de cuentas anteriores porque no existían credenciales. Si falta MySQL, la autenticación falla cerrada. La sesión se guarda en memoria del proceso, por lo que reiniciar servidor cierra todas las sesiones y no se admite despliegue distribuido sin almacenamiento compartido. El mapa de permisos por rutas necesita mantenerse al incorporar endpoints.
+
 ## D-001 · Agente para implementar
 
 Fecha: 13/10 · It. 0 · Acta: 13/10
@@ -554,8 +564,6 @@ Fecha: 07/12 · It. 7 · RF-26.
   - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
   - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
 - **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
-
-
 ## D-028 · CdU31: huecos de agenda y huecos bloqueados
 
 Fecha: 08/12 · It. 6 · Issue: #198
@@ -586,19 +594,124 @@ Fecha: 08/12 · It. 6 · Issue: #198
 - Pendiente del equipo: guardar agendas y bloqueos en MySQL y decidir si cerrar una agenda (CdU28) borra sus bloqueos.
 
 
-## D-028 · CdU39: guardar informe local
+## D-029 · CdU32: informes operativos
 
-**Contexto:** el CdU16 (Crear informe), en su alternativa A5 (sin conexión con el servidor), deja pendiente guardar el informe en local. No hay especificación propia del CdU39; sale de ese A5 y de RF-11.
+Fecha: 08/12 · It. 6 · RF-23
+
+**Contexto:** el CdU32 (RF-23) pide informes operativos sobre ocupación de agendas, tiempos de espera y cancelaciones. Los datos ya existen:
+- las agendas del CdU28;
+- las citas de los CdU25, CdU26, CdU27 y CdU4 (las canceladas no se borran);
+- la fecha de las solicitudes del CdU12/CdU30;
+- el registro de cancelaciones del CdU27.
+
+**Decisión:**
+
+1. El informe se pide para un periodo entre dos fechas, ambas incluidas, de como mucho 366 días. Las fechas van en formato `aaaa-mm-dd`.
+2. **Ocupación:** cada agenda del periodo se divide en huecos de 30 minutos (`Cita.DURACION`), redondeando hacia abajo. Un hueco está ocupado si tiene una cita no cancelada que empieza y termina dentro de la franja, en la misma sala (`AgendaMedico.contiene`). El porcentaje nunca pasa del 100 %. Las agendas salen ordenadas por día, sala y médico.
+3. **Tiempo de espera:** son los días entre la fecha de la solicitud y el día de la cita, para las citas no canceladas del periodo. Si la solicitud no existe o no tiene fecha (solicitudes anteriores al CdU30), la cita se cuenta aparte como «sin fecha». Una espera negativa, que sería un dato erróneo, cuenta como 0.
+4. **Cancelaciones:** son las citas canceladas sobre el total de citas del periodo, de cualquier estado. Los motivos se sacan del registro de cancelaciones de las citas del periodo, agrupados por texto sin los espacios de los extremos, con «Sin motivo» si está vacío y ordenados de más a menos veces.
+5. Los porcentajes y la media llevan un decimal. Si no hay nada que contar valen 0, sin dividir por cero.
+6. **API REST:** `GET /informes-operativos?desde=...&hasta=...` responde `200`, `400` (fechas) o `500` (error interno), siempre con `{"correcto","mensaje","informe"}`, como el CdU34 (D-024).
+7. El informe solo lee datos. Para que vea lo mismo que el resto de casos de uso, `Servidor` comparte un único repositorio de agendas (CdU28) y uno de cancelaciones (CdU27/CdU4).
+8. El cliente muestra el informe como texto. `FormatoInformeOperativo` está separado de la ventana para poder probarlo sin JavaFX.
+
+**Alternativas:**
+
+- Guardar los informes generados: descartada, porque se pueden volver a generar en cualquier momento a partir de los datos.
+- Exportar a PDF o CSV: queda fuera de RF-23. El texto se puede copiar desde la ventana.
+
+**Motivo:** cumplir RF-23 reutilizando los datos que ya guardan otros casos de uso, sin tocar sus reglas.
+
+**Consecuencias:**
+
+- Cuando esté el CdU38, solo podrá generar informes quien tenga el permiso `GENERAR_INFORMES_OPERATIVOS` (D-024).
+- Las agendas y las cancelaciones siguen en memoria, así que al reiniciar el servidor el informe empieza vacío.
+
+
+
+
+## D-030 · CdU37: registrar admisión
+
+Fecha: 10/12 · It. 7 · Issue: #207
+
+**Contexto:** el CdU37 sale del RF-27 («integrarse con otros sistemas hospitalarios: SSO, HCE, admisión, RIS/PACS»). En el acta se dejó apuntado que no estaba clara la integración con el sistema de admisión. El proyecto ya trata los sistemas externos con una interfaz y una implementación simulada: `HistorialClinico` (paquete `sistemasexternos`) y `SistemaPacs` (CdU17).
+
+**Decisión:**
+
+1. Registrar admisión es registrar que un paciente ha llegado a su cita: el personal administrativo indica el código de la cita y el DNI del paciente.
+2. Validaciones, en este orden: cita y DNI obligatorios (sin espacios; el DNI en mayúsculas), paciente dado de alta (CdU22), cita que existe y es de ese paciente (una cita de otro paciente se trata como si no existiera, como en el CdU2, CdU4 y CdU8), cita ASIGNADA o CONFIRMADA y de hoy, y sin admisión previa.
+3. La admisión se comunica al sistema de admisión del hospital con la interfaz `SistemaAdmision` (paquete `sistemasexternos`), que devuelve un número de episodio. Mientras no haya integración real se usa `SistemaAdmisionSimulado` (`EP-aaaammdd-cita`), igual que el PACS simulado. Si no responde o no da número, no se guarda nada.
+4. La admisión no cambia el estado de la cita, para no tocar el CdU20 (registrar realización), que solo acepta citas ASIGNADA o CONFIRMADA.
+5. Se pueden consultar las admisiones de un día, ordenadas por la hora de la cita.
+6. API REST: `POST /admisiones` (cuerpo `{"idCita","dniPaciente"}`) y `GET /admisiones?fecha=aaaa-mm-dd`. Responde `200`, `400` (datos), `404` (paciente o cita), `409` (cita no admisible o ya admitida), `503` (sistema de admisión no disponible) o `500`, siempre con `{"correcto","mensaje","admision","admisiones"}`.
+7. Las admisiones se guardan en memoria (`AdmisionRepositorioEnMemoria`), como las agendas del CdU28 y los bloqueos del CdU31. El guardado comprueba y guarda a la vez (`guardarSiNoExiste`), para que dos administrativos no admitan la misma cita.
+
+**Alternativas:**
+
+- Añadir un estado `ADMITIDA` a la cita: descartada, porque el CdU20 dejaría de aceptar las citas admitidas.
+- Admitir al paciente sin cita (alta en el sistema de admisión): descartada; para eso está el CdU22.
+- Dejar admitir citas de otros días: descartada; la admisión es la llegada del paciente.
+
+**Motivo:** cumplir la parte de admisión del RF-27 reutilizando pacientes, citas y el patrón de sistemas externos simulados, sin cambiar otros casos de uso.
+
+**Consecuencias:**
+
+- Pendiente del equipo: guardar las admisiones en MySQL (PX-1) y qué hacer en el sistema real si se guarda dos veces o falla el guardado después de avisar al hospital (PX-2 y PX-3).
+- Cuando esté el CdU38, solo podrá registrar admisiones el personal administrativo.
+
+
+## D-031. Provisionamiento interactivo de cuentas de demostración para CdU38
+
+Fecha: 12/12 · It. 7 · Issue:
+
+**Contexto**: Para facilitar las pruebas del inicio de sesión (CdU38) y de los distintos roles del sistema, es necesario disponer de cuentas de demostración. Se busca que cualquier miembro del equipo pueda crearlas en su propia base de datos de desarrollo sin modificar el código ni configurar manualmente credenciales de conexión.
+
+**Decisión**: Se implementará un provisionador independiente del arranque habitual del servidor que permita crear cuatro cuentas de demostración, una por cada rol del sistema: PACIENTE, MEDICO, PERSONAL_ADMINISTRATIVO y ADMINISTRADOR.
+
+El provisionador solicitará interactivamente los datos de conexión a MySQL (URL JDBC, usuario y contraseña), ocultando la contraseña durante su introducción cuando la consola lo permita. Antes de realizar cualquier operación, exigirá una confirmación explícita del entorno de desarrollo mediante la introducción de la palabra DESARROLLO.
+
+Las cuentas se crearán utilizando el mecanismo PBKDF2 existente para generar las sales y los hashes de las contraseñas. El proceso será idempotente: si una cuenta ya existe, no se sobrescribirán ni modificarán sus datos.
+
+**Justificación**: Esta solución facilita la preparación de entornos locales y las pruebas de los cuatro roles, evita introducir credenciales de demostración automáticamente en instalaciones reales y permite que los integrantes del equipo utilicen el provisionador sin modificar el código fuente ni almacenar credenciales de MySQL en el proyecto.
+  
+  
+## D-032 · CdU40: guardar imagen local
+
+Fecha: 11/12 · It. 7 · RF-11
+
+**Contexto:** el CdU17 (Crear imagen) necesita el servidor para guardar la imagen. Si no hay conexión, el médico pierde lo que ha preparado. El CdU40 es el equivalente para imágenes del CdU39 (Guardar informe local).
 
 **Decisión:**
 1. Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
-2. Ventana propia «CdU39 · Guardar informe local» con los campos del CdU16; los antecedentes se escriben a mano. No se modifica la ventana del CdU16.
-3. El informe se guarda como JSON en UTF-8 con la estructura de `DatosCreacionInforme` (fechas `aaaa-mm-dd`), para poder enviarlo en el futuro a `POST /informes`.
-4. La ruta se elige con `FileChooser`; nombre propuesto `informe-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
-5. Se escribe en un temporal de la misma carpeta y se mueve sobre el destino, para no dejar a medias un fichero anterior. La sobrescritura la confirma el diálogo del sistema.
-6. La fecha se lee con `dd/MM/uuuu` estricto (`ResolverStyle.STRICT`), y una fecha mal escrita se conserva en el campo para avisar al médico.
-7. Clases: `AlmacenInformesLocal`/`AlmacenInformesLocalJson` y `ErrorGuardadoLocalException` (paquete `informe`), `ControladorGuardarInformeLocal(Impl)` y `VistaGuardarInformeLocal`/`VentanaGuardarInformeLocal`.
+2. Ventana propia «CdU40 · Guardar imagen local», con los mismos campos que la del CdU17 (informe, DNI del paciente, médico, tipo de prueba e imagen). No se modifica la ventana del CdU17.
+3. Antes de guardar se comprueban las mismas reglas que el servidor aplica en el CdU17: campos obligatorios, DNI con letra de control, fichero no vacío y formato `.dcm`, `.png`, `.jpg` o `.jpeg`. Así el fichero se puede enviar más adelante sin que lo rechacen.
+4. La imagen se guarda como JSON en UTF-8 con la estructura de `DatosImagen` (el contenido en Base64), para poder enviarla en el futuro a `POST /imagenes`.
+5. La ruta se elige con `FileChooser`, con el nombre propuesto `imagen-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+6. Se escribe en un temporal de la misma carpeta y se mueve sobre el destino, para no dejar a medias un fichero anterior. Si falla, se conserva el formulario.
+7. En el menú, el CdU40 necesita el mismo permiso que el CdU17: `CREAR_INFORMES_E_IMAGENES` (D-024, CdU38).
+8. Clases:
+   - paquete `informe`: `AlmacenImagenesLocal`/`AlmacenImagenesLocalJson` y `ErrorGuardadoImagenLocalException`;
+   - `ControladorGuardarImagenLocal(Impl)`;
+   - `VistaGuardarImagenLocal`/`VentanaGuardarImagenLocal`.
 
-**Alternativas descartadas:** texto plano (no se puede reenviar al servidor); integrarlo en la ventana del CdU16 (obliga a modificar otro caso de uso).
+**Alternativas descartadas:**
+- Copiar solo el fichero de la imagen: se perderían el informe, el paciente y el médico.
+- Integrarlo en la ventana del CdU17: obliga a modificar otro caso de uso.
+- Reutilizar las clases del CdU39: todavía no está en `develop` y su almacén es solo para informes.
 
-**Fuera de alcance:** cargar o reenviar al servidor un informe guardado en local.
+**Fuera de alcance:** cargar o reenviar al servidor una imagen guardada en local.
+
+
+## D-033 · CdU39: guardar informe local
+
+- **Fecha:** 10/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU16 (Crear informe), en su alternativa A5 (sin conexión con el servidor), deja pendiente guardar el informe en local. No hay especificación propia del CdU39; sale de ese A5 y de RF-11.
+- **Decisión:**
+  - Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
+  - Ventana propia «CdU39 · Guardar informe local» con los campos del CdU16; los antecedentes se escriben a mano. No se modifica la ventana del CdU16.
+  - El informe se guarda como JSON en UTF-8 con la estructura de `DatosCreacionInforme` (fechas `aaaa-mm-dd`), para poder enviarlo en el futuro a `POST /informes`.
+  - La ruta se elige con `FileChooser`; nombre propuesto `informe-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+  - Se escribe en un temporal de la misma carpeta y se mueve sobre el destino. La sobrescritura la confirma el diálogo del sistema.
+  - La fecha se lee con `dd/MM/uuuu` estricto (`ResolverStyle.STRICT`), y una fecha mal escrita se conserva en el campo.
+  - Quedan fuera cargar o reenviar al servidor un informe guardado en local.
+- **Consecuencias:** no hay cambios en el servidor ni en la base de datos. El CdU16 y otras ventanas con su propio `ConversorFecha` pueden tener los fallos de fecha corregidos aquí (PX-8 y PX-10).

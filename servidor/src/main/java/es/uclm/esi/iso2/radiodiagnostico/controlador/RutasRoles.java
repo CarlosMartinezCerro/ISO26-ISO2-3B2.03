@@ -8,7 +8,7 @@ import io.javalin.http.HttpStatus;
 import java.util.Objects;
 
 /**
- * API REST del CdU34 (D-009, D-022).
+ * API REST del CdU34 (D-009, D-024).
  *
  * <pre>
  * GET    /roles                  todos los roles con sus permisos y el catálogo de permisos

@@ -34,7 +34,7 @@ public class ClienteReprogramacionCitasHttp implements ClienteReprogramacionCita
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteReprogramacionCitasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteReprogramacionCitasHttp(String urlServidor, HttpClient http) {
@@ -112,7 +112,7 @@ public class ClienteReprogramacionCitasHttp implements ClienteReprogramacionCita
 
     private HttpResponse<String> enviar(HttpRequest peticion) throws IOException {
         try {
-            return http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            return es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new ErrorComunicacionException("Se interrumpió la petición al servidor", e);

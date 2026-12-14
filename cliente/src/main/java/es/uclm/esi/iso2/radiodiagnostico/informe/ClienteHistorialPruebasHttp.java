@@ -31,7 +31,7 @@ public class ClienteHistorialPruebasHttp implements ClienteHistorialPruebas {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteHistorialPruebasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteHistorialPruebasHttp(String urlServidor, HttpClient http) {
@@ -51,7 +51,7 @@ public class ClienteHistorialPruebasHttp implements ClienteHistorialPruebas {
                     .header("Accept", "application/json")
                     .GET()
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // 200: consulta hecha; 400: el servidor la rechaza con un mensaje para el usuario.
             if (respuesta.statusCode() != 200 && respuesta.statusCode() != 400) {
                 throw new ErrorComunicacionException(

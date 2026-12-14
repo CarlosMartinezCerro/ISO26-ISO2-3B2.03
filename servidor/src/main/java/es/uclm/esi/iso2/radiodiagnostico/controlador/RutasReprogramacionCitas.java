@@ -36,7 +36,6 @@ public class RutasReprogramacionCitas implements Rutas {
 
     @Override
     public void registrar(Javalin app) {
-        // TODO(permisos): cuando exista el inicio de sesión, permitir estas rutas
         // solo al personal administrativo.
         app.get(RUTA_BUSQUEDA, this::buscarCitas);
         app.post(RUTA_REPROGRAMACION, this::reprogramarCita);

@@ -23,7 +23,7 @@ public class ClienteCambioCitasHttp implements ClienteCambioCitas {
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     public ClienteCambioCitasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteCambioCitasHttp(String urlServidor, HttpClient http) {
@@ -43,7 +43,7 @@ public class ClienteCambioCitasHttp implements ClienteCambioCitas {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(datos)))
                     .build();
-            HttpResponse<String> respuesta = http.send(
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, 
                     peticion, HttpResponse.BodyHandlers.ofString());
             if (respuesta.statusCode() != 201 && respuesta.statusCode() != 400) {
                 throw new ErrorComunicacionException(

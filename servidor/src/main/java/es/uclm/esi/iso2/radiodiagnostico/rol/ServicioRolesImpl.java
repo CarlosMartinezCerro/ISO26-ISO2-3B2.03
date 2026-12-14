@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Implementación del CdU34 con las reglas de D-022. */
+/** Implementación del CdU34 con las reglas de D-024. */
 public class ServicioRolesImpl implements ServicioRoles {
 
     static final String ROL_OBLIGATORIO = "El campo rol es obligatorio.";
@@ -43,7 +43,7 @@ public class ServicioRolesImpl implements ServicioRoles {
             permisos.add(Permiso.desdeCodigo(codigo).orElseThrow(
                     () -> new DatosRolInvalidosException("No existe el permiso " + codigo.trim() + ".")));
         }
-        // Si el administrador pierde este permiso nadie podría volver a dárselo (D-022).
+        // Si el administrador pierde este permiso nadie podría volver a dárselo (D-024).
         if (rol == Rol.ADMINISTRADOR && !permisos.contains(Permiso.GESTIONAR_ROLES_Y_PERMISOS)) {
             throw new ConfiguracionRolConflictoException(ADMINISTRADOR_SIN_GESTION);
         }

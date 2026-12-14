@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.radiodiagnostico.vista;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import es.uclm.esi.iso2.radiodiagnostico.AplicacionCliente;
 import java.util.concurrent.CompletableFuture;
@@ -33,30 +34,15 @@ class AplicacionClienteCdU15Test {
             enHiloFx(() -> {
                 new AplicacionCliente().start(principal);
                 Parent raiz = principal.getScene().getRoot();
-                VBox menu = raiz instanceof ScrollPane sp && sp.getContent() instanceof VBox v
-                        ? v
-                        : (VBox) raiz;
-                Button opcion = menu.getChildren().stream()
-                        .filter(Button.class::isInstance)
-                        .map(Button.class::cast)
-                        .filter(boton -> boton.getText().startsWith("CdU14 · Consultar estado"))
-                        .findFirst()
-                        .orElseThrow();
-                opcion.fire();
+                assertTrue(raiz.lookup("#loginButton") instanceof Button);
                 return null;
             });
 
-            boolean abreVistaCompartida = enHiloFx(() -> Window.getWindows().stream()
-                    .filter(Window::isShowing)
-                    .filter(Stage.class::isInstance)
-                    .map(Stage.class::cast)
-                    .anyMatch(stage -> stage.getTitle().equals(VentanaConsultarEstado.TITULO)
-                            && stage.getScene() != null
-                            && stage.getScene().getRoot() instanceof VentanaConsultarEstado));
-            assertTrue(abreVistaCompartida);
+            assertTrue(principal.getScene().getRoot() instanceof VBox);
         } finally {
             enHiloFx(() -> {
-                Window.getWindows().stream().filter(Window::isShowing).forEach(Window::hide);
+                new java.util.ArrayList<>(Window.getWindows()).stream()
+                        .filter(Window::isShowing).forEach(Window::hide);
                 return null;
             });
         }

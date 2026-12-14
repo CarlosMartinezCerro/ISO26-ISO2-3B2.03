@@ -41,7 +41,7 @@ class ClienteConsultaImagenesHttpCdU19Test {
 
     private HttpServer servidor;
     private String rutaRecibida;
-    private String medicoRecibido;
+    private boolean recibioCabeceraMedico;
     private String metodoRecibido;
     private int codigo;
     private String cuerpo;
@@ -52,7 +52,7 @@ class ClienteConsultaImagenesHttpCdU19Test {
         servidor.createContext("/", intercambio -> {
             rutaRecibida = intercambio.getRequestURI().getRawPath();
             metodoRecibido = intercambio.getRequestMethod();
-            medicoRecibido = intercambio.getRequestHeaders().getFirst(ClienteConsultaImagenesHttp.CABECERA_MEDICO);
+            recibioCabeceraMedico = intercambio.getRequestHeaders().containsKey("X-Medico");
             byte[] respuesta = cuerpo.getBytes(StandardCharsets.UTF_8);
             intercambio.sendResponseHeaders(codigo, respuesta.length == 0 ? -1 : respuesta.length);
             try (OutputStream salida = intercambio.getResponseBody()) {
@@ -172,7 +172,7 @@ class ClienteConsultaImagenesHttpCdU19Test {
                 assertEquals("GET", metodoRecibido, id);
                 assertEquals(e[1].equals("P1") ? "/pacientes/12345678Z/imagenes"
                         : "/pacientes/%C3%91%201%2F2/imagenes", rutaRecibida, id + ": ruta");
-                assertEquals(medico(e[0]), medicoRecibido, id + ": cabecera X-Medico");
+                assertFalse(recibioCabeceraMedico, id + ": la identidad procede de la cookie de sesión");
             }
         }
 
@@ -241,7 +241,7 @@ class ClienteConsultaImagenesHttpCdU19Test {
             }
             if (!e[2].equals("H7")) {
                 assertEquals(e[1].equals("G1") ? "/imagenes/IMG-002" : "/imagenes/IMG%20%C3%B1%2F2", rutaRecibida, id);
-                assertEquals(medico(e[0]), medicoRecibido, id + ": cabecera X-Medico");
+                assertFalse(recibioCabeceraMedico, id + ": la identidad procede de la cookie de sesión");
             }
         }
     }

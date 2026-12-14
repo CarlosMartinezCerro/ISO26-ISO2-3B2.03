@@ -8,6 +8,7 @@ public interface VistaSolicitarPrueba {
     String obtenerTipoPrueba();
     String obtenerPrioridad();
     String obtenerDniMedico();
+    default String obtenerDniPaciente() { return ""; }
     void establecerEnviando(boolean enviando);
     void mostrarExito(String mensaje);
     void mostrarError(String mensaje);

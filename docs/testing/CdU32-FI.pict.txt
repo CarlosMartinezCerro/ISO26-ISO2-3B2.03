@@ -1,0 +1,15 @@
+# CdU32, unidad FI (FormatoInformeOperativo.texto): modelo de entrada para PICT.
+# Codigos del apartado 4.3 de CdU32-diseno-pruebas.md.
+#
+# Generar:    pict CdU32-FI.pict.txt
+# Comprobar:  pict CdU32-FI.pict.txt /e:CdU32-FI.semilla.txt
+#
+# agendas:  A0 ninguna, A1 una, A2 dos
+# motivos:  M0 ninguno, M1 uno, M2 dos
+# espera:   E0 sin citas con fecha, E1 con citas
+# sinFecha: F0 ninguna, F1 dos citas sin fecha de solicitud
+
+agendas: A0, A1, A2
+motivos: M0, M1, M2
+espera: E0, E1
+sinFecha: F0, F1

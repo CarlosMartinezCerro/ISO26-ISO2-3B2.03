@@ -26,7 +26,7 @@ public class ClienteImagenesHttp implements ClienteImagenes {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteImagenesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteImagenesHttp(String urlServidor, HttpClient http) {
@@ -43,7 +43,7 @@ public class ClienteImagenesHttp implements ClienteImagenes {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(datos)))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoCreacionImagen tanto si acepta (201) como si rechaza (400).
             ResultadoCreacionImagen resultado = json.readValue(respuesta.body(), ResultadoCreacionImagen.class);
             if (resultado == null) {

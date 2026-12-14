@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.radiodiagnostico.rol;
 import java.util.Map;
 import java.util.Set;
 
-/** Dónde se guardan los permisos de cada rol (CdU34, D-022). */
+/** Dónde se guardan los permisos de cada rol (CdU34, D-024). */
 public interface RolRepositorio {
 
     /** @return los permisos actuales del rol (una copia: modificarla no cambia lo guardado) */

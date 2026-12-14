@@ -79,7 +79,7 @@ public class ServicioGestionPrioridadesImpl implements ServicioGestionPrioridade
                     "La solicitud " + id + " ya tiene la prioridad " + nuevaPrioridad + ".");
         }
 
-        // TODO(permisos): cuando exista el inicio de sesión, permitirlo solo al personal administrativo.
+        // El endpoint aplica GESTIONAR_AGENDAS mediante el filtro de identidad de servidor.
         // PX-1: el repositorio comprueba y cambia en un solo paso. Si otra operación la ha citado,
         // cancelado o cambiado entretanto, no se pisa su cambio.
         if (!solicitudes.cambiarPrioridadPendiente(id, solicitud.prioridad(), nuevaPrioridad)) {

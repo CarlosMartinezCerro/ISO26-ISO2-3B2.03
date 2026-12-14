@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 /**
  * Controlador del servidor para el CdU34 · Configurar roles y permisos. Convierte las excepciones del modelo en
- * una respuesta con el código HTTP que corresponde (D-022): 200, 400, 404, 409 o 500, como el CdU28 (D-021).
+ * una respuesta con el código HTTP que corresponde (D-024): 200, 400, 404, 409 o 500, como el CdU28 (D-021).
  */
 public class ControladorRoles {
 

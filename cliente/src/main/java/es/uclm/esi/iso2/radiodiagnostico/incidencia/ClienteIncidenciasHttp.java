@@ -28,7 +28,7 @@ public class ClienteIncidenciasHttp implements ClienteIncidencias {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteIncidenciasHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteIncidenciasHttp(String urlServidor, HttpClient http) {
@@ -87,7 +87,7 @@ public class ClienteIncidenciasHttp implements ClienteIncidencias {
     /** El servidor responde con un ResultadoIncidencias con cualquier código (200, 400, 404, 500). */
     private ResultadoIncidencias enviar(HttpRequest peticion) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             ResultadoIncidencias resultado = json.readValue(respuesta.body(), ResultadoIncidencias.class);
             if (resultado == null) {
                 throw new ErrorComunicacionException("El servidor no ha devuelto ningún resultado", null);

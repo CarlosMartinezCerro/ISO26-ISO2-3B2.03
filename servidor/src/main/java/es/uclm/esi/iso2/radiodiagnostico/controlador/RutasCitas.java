@@ -46,7 +46,16 @@ public class RutasCitas implements Rutas {
 
         // CU1 · Consultar citas
         app.get(RUTA_CITAS, ctx -> {
-            String dniPaciente = ctx.queryParam("dni");
+            es.uclm.esi.iso2.radiodiagnostico.autenticacion.IdentidadAutenticada identidad =
+                    ctx.attribute("identidadAutenticada");
+            String dniPaciente = identidad == null ? ctx.queryParam("dni")
+                    : identidad.rol() == es.uclm.esi.iso2.radiodiagnostico.rol.Rol.PACIENTE
+                            ? identidad.dniFuncional() : ctx.queryParam("dni");
+            if (identidad != null && identidad.rol() != es.uclm.esi.iso2.radiodiagnostico.rol.Rol.PACIENTE
+                    && identidad.rol() != es.uclm.esi.iso2.radiodiagnostico.rol.Rol.PERSONAL_ADMINISTRATIVO) {
+                ctx.status(HttpStatus.FORBIDDEN).json(java.util.Map.of("error", "Rol no autorizado para esta consulta."));
+                return;
+            }
 
             if (dniPaciente != null && dniPaciente.isBlank()) {
                 ctx.status(HttpStatus.BAD_REQUEST)

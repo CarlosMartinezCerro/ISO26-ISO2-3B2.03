@@ -42,7 +42,6 @@ public class RutasConfiguracion implements Rutas {
 
     @Override
     public void registrar(Javalin app) {
-        // TODO(permisos): cuando exista el inicio de sesión, permitir estas rutas solo al administrador.
         app.get(RUTA_PARAMETROS, this::consultar);
         app.put(RUTA_HORARIO, ctx -> {
             DatosHorario datos = leer(ctx, DatosHorario.class);

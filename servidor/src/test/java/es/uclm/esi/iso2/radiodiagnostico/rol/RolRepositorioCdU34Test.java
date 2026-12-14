@@ -96,7 +96,7 @@ class RolRepositorioCdU34Test {
     }
 
     @Nested
-    @DisplayName("PD · Permisos por defecto (D-022)")
+    @DisplayName("PD · Permisos por defecto (D-024)")
     class PorDefecto {
 
         @ParameterizedTest(name = "{0}")

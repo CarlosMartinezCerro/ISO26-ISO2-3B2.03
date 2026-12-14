@@ -1,7 +1,7 @@
 # CdU34 · Configurar roles y permisos: diseño de las pruebas
 
 Requisito: RF-25, los administradores gestionan roles y permisos. Prioridad 4.
-Metodología: ISO II, T.4 Gestión de Testing, con `CdU23-diseno-pruebas.md` como referencia. Las reglas son las de la decisión D-022.
+Metodología: ISO II, T.4 Gestión de Testing, con `CdU23-diseno-pruebas.md` como referencia. Las reglas son las de la decisión D-024.
 
 **Cómo leer las tablas:** igual que en `CdU23-diseno-pruebas.md`. Unidades:
 - **Servicio:** `SR` `configurar`, `SO` `consultar`, `SE` `restablecer`, `ST` `tienePermiso`, `SK` constructor.
@@ -225,7 +225,7 @@ MC-01 frente a MC-02 muestra el efecto de B; MC-01 frente a MC-03, el de A.
 ---
 
 ## 11. Dudas sobre el comportamiento esperado
-- **¿Un rol puede quedarse sin permisos?** Sí (D-022). Un paciente sin permisos no podrá hacer nada cuando exista el CdU38, pero es decisión del administrador.
+- **¿Un rol puede quedarse sin permisos?** Sí (D-024). Un paciente sin permisos no podrá hacer nada cuando exista el CdU38, pero es decisión del administrador.
 - **¿Restablecer el administrador?** Sí; sus permisos por defecto incluyen la gestión de roles, así que no hay conflicto.
 
 ---
