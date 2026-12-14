@@ -700,3 +700,18 @@ Fecha: 11/12 · It. 7 · RF-11
 - Reutilizar las clases del CdU39: todavía no está en `develop` y su almacén es solo para informes.
 
 **Fuera de alcance:** cargar o reenviar al servidor una imagen guardada en local.
+
+
+## D-033 · CdU39: guardar informe local
+
+- **Fecha:** 10/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU16 (Crear informe), en su alternativa A5 (sin conexión con el servidor), deja pendiente guardar el informe en local. No hay especificación propia del CdU39; sale de ese A5 y de RF-11.
+- **Decisión:**
+  - Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
+  - Ventana propia «CdU39 · Guardar informe local» con los campos del CdU16; los antecedentes se escriben a mano. No se modifica la ventana del CdU16.
+  - El informe se guarda como JSON en UTF-8 con la estructura de `DatosCreacionInforme` (fechas `aaaa-mm-dd`), para poder enviarlo en el futuro a `POST /informes`.
+  - La ruta se elige con `FileChooser`; nombre propuesto `informe-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+  - Se escribe en un temporal de la misma carpeta y se mueve sobre el destino. La sobrescritura la confirma el diálogo del sistema.
+  - La fecha se lee con `dd/MM/uuuu` estricto (`ResolverStyle.STRICT`), y una fecha mal escrita se conserva en el campo.
+  - Quedan fuera cargar o reenviar al servidor un informe guardado en local.
+- **Consecuencias:** no hay cambios en el servidor ni en la base de datos. El CdU16 y otras ventanas con su propio `ConversorFecha` pueden tener los fallos de fecha corregidos aquí (PX-8 y PX-10).
