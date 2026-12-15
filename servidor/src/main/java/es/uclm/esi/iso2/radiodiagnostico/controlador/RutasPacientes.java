@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.radiodiagnostico.controlador;
 
 import es.uclm.esi.iso2.radiodiagnostico.paciente.DatosAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ResultadoAlta;
+import es.uclm.esi.iso2.radiodiagnostico.paciente.ResultadoBaja;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
@@ -19,6 +20,7 @@ import java.util.Objects;
 public class RutasPacientes implements Rutas {
 
     public static final String RUTA_PACIENTES = "/pacientes";
+    public static final String RUTA_PACIENTE_DNI = RUTA_PACIENTES + "/{dni}";
     static final String PETICION_MAL_FORMADA = "La petición de alta no tiene un formato válido.";
 
     private final ControladorPacientes controlador;
@@ -30,6 +32,7 @@ public class RutasPacientes implements Rutas {
     @Override
     public void registrar(Javalin app) {
         app.post(RUTA_PACIENTES, this::darDeAlta);
+        app.delete(RUTA_PACIENTE_DNI, this::darDeBaja);
     }
 
     private void darDeAlta(Context ctx) {
@@ -44,5 +47,10 @@ public class RutasPacientes implements Rutas {
         }
         ResultadoAlta resultado = controlador.darDeAlta(datos);
         ctx.status(resultado.correcto() ? HttpStatus.CREATED : HttpStatus.BAD_REQUEST).json(resultado);
+    }
+
+    private void darDeBaja(Context ctx) {
+        ResultadoBaja resultado = controlador.darDeBaja(ctx.pathParam("dni"));
+        ctx.status(resultado.correcto() ? HttpStatus.OK : HttpStatus.BAD_REQUEST).json(resultado);
     }
 }

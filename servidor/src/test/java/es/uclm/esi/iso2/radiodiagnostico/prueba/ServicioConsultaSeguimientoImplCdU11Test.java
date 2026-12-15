@@ -223,6 +223,17 @@ class ServicioConsultaSeguimientoImplCdU11Test {
         public void guardar(SolicitudSeguimiento solicitud) {
             memoria.guardar(solicitud);
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud, Integer>
+                contarPorPrioridad() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     /** Precondiciones del caso: los seguimientos que hay y cómo está el repositorio (R, C, P, U). */

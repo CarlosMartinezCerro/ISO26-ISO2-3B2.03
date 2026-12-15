@@ -1,0 +1,35 @@
+@startuml CdU37-secuencia
+title CdU37 · Registrar admisión · secuencia (escenario principal)
+skinparam shadowing false
+actor "Personal administrativo" as PA
+participant VentanaRegistrarAdmision as V
+participant ControladorRegistrarAdmisionImpl as CC
+participant ClienteAdmisionesHttp as H
+participant "RutasAdmisiones /\nControladorAdmisiones" as R
+participant ServicioAdmisionImpl as S
+participant PacienteRepositorio as P
+participant CitaRepositorio as C
+participant AdmisionRepositorio as A
+participant SistemaAdmision as SA
+PA -> V : escribe cita y DNI, pulsa «Registrar admisión»
+V -> CC : registrarAdmision()
+CC -> H : registrarAdmision(idCita, dni)
+H -> R : POST /admisiones {"idCita","dniPaciente"}
+R -> S : registrarAdmision(idCita, dni)
+S -> P : buscarPorDni(dni)
+S -> C : buscarPorId(idCita)
+note right of S : es del paciente, ASIGNADA o CONFIRMADA\ny de hoy
+S -> A : buscarPorCita(idCita)
+S -> SA : registrar(admisión)
+SA --> S : número de episodio
+S -> A : guardarSiNoExiste(admisión)
+A --> S : true
+S --> R : Admision
+R --> H : 200 {"correcto":true,"admision":...}
+H --> CC : ResultadoAdmision
+CC -> V : limpiarFormulario(); mostrarExito(mensaje)
+CC -> H : consultarAdmisiones(hoy)
+H -> R : GET /admisiones?fecha=hoy
+R --> H : 200 {"admisiones":[...]}
+CC -> V : mostrarAdmisiones(hoy, lista)
+@enduml

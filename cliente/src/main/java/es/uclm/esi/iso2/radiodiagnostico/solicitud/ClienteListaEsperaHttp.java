@@ -27,7 +27,7 @@ public class ClienteListaEsperaHttp implements ClienteListaEspera {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     public ClienteListaEsperaHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteListaEsperaHttp(String urlServidor, HttpClient http) {
@@ -61,7 +61,7 @@ public class ClienteListaEsperaHttp implements ClienteListaEspera {
 
     private <T> T enviar(HttpRequest peticion, Class<T> tipo, int... codigosAceptados) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             boolean codigoAceptado = false;
             for (int codigo : codigosAceptados) {
                 if (respuesta.statusCode() == codigo) {

@@ -87,6 +87,18 @@ public class ServicioConsultaEstadoImpl implements ServicioConsultaEstado {
                 .toList();
     }
 
+    @Override
+    public List<Cita> consultarAgenda(String dniMedico, LocalDate desde, LocalDate hasta) {
+        if (dniMedico == null || dniMedico.isBlank() || !medicos.esMedico(dniMedico)) {
+            throw new UsuarioNoMedicoException("Solo un médico autenticado puede consultar su agenda.");
+        }
+        String dni = dniMedico.trim().toUpperCase(Locale.ROOT);
+        Set<String> propias = new java.util.HashSet<>();
+        diagnosticas.buscarPorMedico(dni).forEach(s -> propias.add(s.id()));
+        seguimientos.buscarPorMedico(dni).forEach(s -> propias.add(s.id()));
+        return consultarAgenda(desde, hasta).stream().filter(cita -> propias.contains(cita.idSolicitud())).toList();
+    }
+
     private static SolicitudMedico resumir(SolicitudSeguimiento solicitud, RepeticionSeguimiento repeticion) {
         return new SolicitudMedico(repeticion.id(), SolicitudMedico.SEGUIMIENTO, solicitud.dniPaciente(),
                 solicitud.tipoPrueba(), solicitud.prioridad(), repeticion.fechaPrevista(), solicitud.id(),

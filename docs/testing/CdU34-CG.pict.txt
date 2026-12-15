@@ -1,0 +1,13 @@
+# CdU34, unidades CG y CE (ControladorConfigurarRolesImpl.guardar y restablecer): modelo de entrada para PICT.
+# Codigos del apartado 4.4 de CdU34-diseno-pruebas.md.
+#
+# Generar:    pict CdU34-CG.pict.txt
+# Comprobar:  pict CdU34-CG.pict.txt /e:CdU34-CG.semilla.txt
+#
+# respuesta: K1 correcta, K2 rechazada por el servidor, K3 null, K4 sin conexion
+# rol:       S1 MEDICO (cargado), S2 ninguno, S3 JEFE (no cargado)
+# carga:     C1 roles cargados, C2 sin cargar
+
+respuesta: K1, K2, K3, K4
+rol: S1, S2, S3
+carga: C1, C2

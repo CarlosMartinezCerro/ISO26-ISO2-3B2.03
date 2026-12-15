@@ -319,7 +319,6 @@ Fecha: 03/12 · It. 4 · Issue: #130 (#132, #133)
 - CdU14 muestra las solicitudes diagnósticas del médico y sus estados, además de conservar como historial las repeticiones canceladas.
 - No se modifican los POM en la rama del caso de uso; el responsable aplica D-017 manualmente al integrar CdU15.
 
-
 ## D-021 · CdU28: agenda del médico para un día
 
 Fecha: 04/12 · It. 4 · Issue: #PADRE
@@ -353,3 +352,358 @@ Fecha: 04/12 · It. 4 · Issue: #PADRE
 - El CdU31 (gestionar huecos de agenda) calculará los huecos como los tramos de la agenda sin cita.
 - Pendiente de decisión del equipo: guardar las agendas en MySQL y que el CdU25 y el CdU26 comprueben que la sala tiene agenda a esa hora.
 - `Servidor.main` usa para el CdU28 el mismo repositorio de citas que el resto de casos de uso.
+
+## D-022 · CdU6: notificación asociada a la reprogramación de una cita
+
+Fecha: 06/12 · It. 5 · Acta: 8 · Issue: #158 (#159, #160)
+
+**Contexto:** el CdU6 (RF-2) permite notificar al paciente cuando se modifica la fecha de una cita. El proyecto ya dispone del servicio genérico de notificaciones del CdU5, que admite los canales SMS y APLICACION y el tipo `CITA`. Además, el CdU26 contiene el punto de integración para notificar al paciente después de reprogramar una cita.
+
+Es necesario distinguir el resultado de la reprogramación del resultado del envío de la notificación. Una cita puede haberse reprogramado correctamente aunque posteriormente no se pueda confirmar o registrar la notificación.
+
+**Decisión:**
+
+1. El CdU6 se integrará en el flujo de reprogramación del CdU26. La notificación se intentará únicamente después de que la cita se haya actualizado correctamente.
+2. Se reutilizará el servicio genérico del CdU5 (`ServicioNotificaciones`), utilizando `TipoNotificacion.CITA`, los canales ya existentes y el repositorio compartido. No se creará un sistema de notificaciones paralelo.
+3. La respuesta del servidor se ampliará para incluir un resultado explícito de la notificación, independiente del resultado de la reprogramación. El cliente no deberá deducir el estado de la notificación interpretando únicamente el texto del mensaje.
+4. Si la cita queda reprogramada correctamente, el servidor responderá `200 OK`, tanto si la notificación se confirma y registra como si no se puede confirmar o registrar.
+5. Se reservará `400 Bad Request` para los casos en los que la reprogramación de la cita sea rechazada.
+6. Cuando no se pueda confirmar o registrar la notificación, la cita permanecerá reprogramada. El sistema informará de esta circunstancia sin afirmar que la notificación no se ha entregado, ya que el resultado del envío puede ser incierto.
+7. El cliente mostrará de forma diferenciada el resultado de la reprogramación y el resultado de la notificación, evitando comunicar un fallo global cuando la cita sí haya sido reprogramada.
+8. La interfaz del CdU26 se ampliará para permitir seleccionar el canal de notificación (SMS o APLICACION) y mostrar el resultado de ambas operaciones. Se reutilizará la pantalla de reprogramación existente, evitando duplicar el flujo funcional.
+9. Las notificaciones confirmadas y registradas aparecerán en el historial del paciente del CdU5.
+10. Se mantendrá la compatibilidad con los casos de uso CdU5, CdU7 y CdU26.
+
+**Alternativas:**
+
+- Considerar fallida toda la operación cuando falle la notificación: descartada, porque podría dejar al usuario creyendo que la cita no se ha reprogramado cuando sí se ha actualizado.
+- Revertir la reprogramación si falla el envío: descartada, porque la notificación es una operación posterior y no debe deshacer una modificación de cita ya realizada.
+- Mantener únicamente un mensaje textual sin un campo específico para la notificación: descartada, porque el cliente tendría que inferir el resultado a partir del contenido del mensaje.
+- Responder con `400 Bad Request` cuando falle la notificación: descartada, porque ese código se reserva para una reprogramación rechazada.
+
+**Motivo:** separar correctamente las dos operaciones y sus resultados, mantener la consistencia de las citas y evitar comunicar al usuario un estado de entrega que el sistema no puede garantizar.
+
+**Consecuencias:**
+
+- Se ampliará el resultado de reprogramación para transportar explícitamente el estado de la notificación.
+- Se adaptarán los contratos compartidos entre cliente y servidor del CdU26.
+- El servicio de reprogramación coordinará la actualización de la cita y el intento de notificación.
+- La interfaz permitirá seleccionar el canal y distinguir el resultado de la cita del resultado del aviso.
+- Se incorporarán pruebas para reprogramación correcta con notificación confirmada, notificación no confirmada o no registrada, reprogramación rechazada y errores de persistencia.
+- El historial del CdU5 seguirá mostrando las notificaciones que hayan quedado registradas.
+- No se modificará el esquema de base de datos ni se creará una tabla adicional para el CdU6, salvo que durante el diseño se detecte una necesidad que requiera una nueva decisión del equipo.
+
+## D-023 · Ejecución de pruebas JavaFX en integración continua mediante Xvfb
+
+Fecha: 06/12 · It. 5 · Acta: 8 · Issue: pendiente de seguimiento.
+
+**Contexto:** el proyecto utiliza JavaFX para las interfaces gráficas y dispone de pruebas automatizadas de las ventanas y componentes visuales. Sin embargo, el workflow de GitHub Actions ejecuta Maven en un entorno Ubuntu sin pantalla gráfica.
+
+La clase `JavaFxEnTests` intenta iniciar JavaFX y, cuando no dispone de un entorno gráfico, utiliza las asunciones de JUnit 5 para omitir las pruebas de las vistas. Esto provoca que parte de los tests del cliente no se ejecuten en GitHub Actions y que los resultados de cobertura de la integración continua no reflejen toda la cobertura que se puede obtener ejecutando las pruebas en un entorno gráfico.
+
+**Decisión:**
+
+1. Se utilizará Xvfb (X Virtual Framebuffer) para proporcionar una pantalla virtual al entorno Ubuntu de GitHub Actions.
+2. El workflow `.github/workflows/maven.yml` instalará Xvfb antes de ejecutar las pruebas.
+3. La ejecución de Maven se realizará dentro de la pantalla virtual mediante `xvfb-run -a mvn -B verify`.
+4. Se mantendrá la ejecución completa de `mvn verify`, sin desactivar ni omitir globalmente las pruebas JavaFX.
+5. Se conservará el mecanismo de seguridad de `JavaFxEnTests` para los entornos en los que JavaFX no esté disponible. La utilización de Xvfb en CI deberá evitar que las pruebas se omitan simplemente por la ausencia de una pantalla gráfica.
+6. Se revisarán los resultados de GitHub Actions para comprobar que las pruebas de las vistas JavaFX se ejecutan y que los informes de JaCoCo reflejan su cobertura.
+7. No se considerará que una prueba ha sido ejecutada correctamente por el simple hecho de que no haya provocado un fallo: se comprobarán los recuentos de pruebas ejecutadas, omitidas y fallidas.
+
+**Alternativas:**
+
+- Mantener la ejecución de Maven sin pantalla gráfica: descartada, porque provoca que las pruebas JavaFX se omitan en el entorno de integración continua.
+- Desactivar las asunciones de los tests para forzar su ejecución: descartada, porque JavaFX seguiría sin disponer de un entorno gráfico y las pruebas podrían bloquearse o fallar.
+- Ejecutar únicamente las pruebas no gráficas en GitHub Actions: descartada, porque dejaría sin verificar automáticamente las vistas JavaFX.
+
+**Motivo:** conseguir que la integración continua ejecute también las pruebas de interfaz gráfica, proporcionando resultados de pruebas y cobertura más representativos del estado real del proyecto.
+
+**Consecuencias:**
+
+- Se modificará `.github/workflows/maven.yml` para instalar y utilizar Xvfb.
+- Las pruebas JavaFX podrán ejecutarse en el entorno Ubuntu de GitHub Actions sin necesitar una pantalla física.
+- Los informes de pruebas y cobertura de JaCoCo podrán incluir el código de las vistas que actualmente se omite por falta de entorno gráfico.
+- Se mantendrá la compatibilidad con la ejecución local de los tests, tanto en entornos con pantalla gráfica como en entornos sin ella.
+- La configuración será transversal a los módulos y casos de uso, no exclusiva del CdU6.
+- Se comprobará el comportamiento del workflow después de integrar la modificación.
+
+## D-023.2 · CdU8: incidencias comunicadas por el paciente
+
+Fecha: 06/12 · It. 5 · Issue: #169
+
+**Contexto:** el CdU8 (RF-05) pide que los pacientes puedan comunicar incidencias. Hasta ahora el sistema no guarda ninguna incidencia, y el paciente no tiene inicio de sesión: en los demás casos de uso del paciente (CdU1, CdU2, CdU4) se identifica con su DNI.
+
+**Decisión:**
+
+1. Una incidencia tiene un código (`INC-1`, `INC-2`...), el DNI del paciente, un tipo, una descripción, opcionalmente el código de la cita a la que se refiere, la fecha y hora en que se comunica y un estado. Toda incidencia nueva queda `ABIERTA`.
+2. Los tipos son `CITA`, `PRUEBA`, `ATENCION` y `OTRA` (sin distinguir mayúsculas). Para el tipo `CITA` el código de la cita es obligatorio; para los demás es opcional.
+3. La descripción es obligatoria y tiene como mucho 500 caracteres (se quitan los espacios de los extremos).
+4. El paciente tiene que estar dado de alta (`PacienteRepositorio`, CdU22; `PacienteNoEncontradoException`, CdU23). El DNI se compara sin espacios y en mayúsculas.
+5. Si se indica una cita, tiene que existir y ser del paciente. Una cita de otro paciente se trata igual que una que no existe (`CitaNoEncontradaException`), como en el CdU2 y el CdU4.
+6. Primero se comprueban todos los datos y después el paciente y la cita, para no revelar si un DNI está registrado a quien manda datos incompletos.
+7. El paciente puede consultar sus incidencias, de la más reciente a la más antigua.
+8. API REST: `POST /pacientes/{dniPaciente}/incidencias` con `{"tipo","descripcion","idCita"}` (idCita opcional) y `GET /pacientes/{dniPaciente}/incidencias`. Responde `200`, `400` (datos), `404` (paciente o cita no encontrados) o `500` (error interno), siempre con `{"correcto","mensaje","incidencias"}`, como el CdU15 (D-020) y el CdU28 (D-021).
+9. Las incidencias se guardan en memoria (`IncidenciaRepositorioEnMemoria`), como las cancelaciones del CdU27 y las agendas del CdU28. No se cambia `schema.sql`.
+
+**Alternativas:**
+
+- Texto libre sin tipo: descartada, porque el tipo permite clasificar las incidencias y exigir la cita cuando hace falta.
+- Que el personal revise y cierre las incidencias en este mismo caso de uso: descartada, porque RF-05 solo habla de que el paciente las comunique; queda para otro caso de uso.
+
+**Motivo:** cumplir RF-05 reutilizando los pacientes y las citas que ya existen, con las mismas reglas de privacidad que el CdU2 y el CdU4.
+
+**Consecuencias:**
+
+- Pendiente de decisión del equipo: guardar las incidencias en MySQL y que el personal pueda revisarlas y cerrarlas.
+- `Servidor.main` usa para el CdU8 los mismos repositorios de pacientes y citas que el resto de casos de uso.
+
+## D-024 · CdU34: roles y permisos
+
+Fecha: 06/12 · It. 5 · Issue: #164
+
+**Contexto:** el CdU34 (RF-25) pide que los administradores gestionen roles y permisos. Hasta ahora el sistema no tiene usuarios con rol: cada caso de uso comprueba lo suyo (por ejemplo, `RegistroMedicos` en el CdU13, CdU14, CdU15 y CdU28). El inicio de sesión es el CdU38 (It. 7).
+
+**Decisión:**
+
+1. Los roles son los actores del diagrama de casos de uso: `PACIENTE`, `MEDICO`, `PERSONAL_ADMINISTRATIVO` y `ADMINISTRADOR`. Son fijos: no se crean ni se borran roles.
+2. Un permiso agrupa los casos de uso de un bloque funcional, por ejemplo `GESTIONAR_PACIENTES` (CdU22, CdU23 y baja), `GESTIONAR_CITAS` (CdU25, CdU26 y CdU27) o `GESTIONAR_ROLES_Y_PERMISOS` (CdU34). Hay 17 permisos.
+3. Cada rol arranca con los permisos de sus casos de uso (`PermisosPorDefecto`). El médico tiene también los del paciente, porque en el diagrama hereda de él.
+4. El administrador puede **consultar** todos los roles, **sustituir** los permisos de un rol y **restablecer** un rol a sus permisos por defecto.
+5. El rol y los permisos se indican por su código, sin distinguir mayúsculas y sin los espacios de los extremos. Los permisos repetidos cuentan una vez. Un rol puede quedarse sin permisos.
+6. El administrador no puede perder el permiso `GESTIONAR_ROLES_Y_PERMISOS`, porque nadie podría volver a dárselo.
+7. API REST: `GET /roles`, `PUT /roles/{rol}/permisos` (cuerpo `{"permisos": [...]}`) y `DELETE /roles/{rol}/permisos`. Responde `200`, `400` (datos o formato), `404` (el rol no existe), `409` (el administrador perdería la gestión de roles) o `500` (error interno), siempre con `{"correcto","mensaje","roles","permisos"}`, como el CdU28 (D-021).
+8. Los permisos se guardan en memoria (`RolRepositorioEnMemoria`), como las agendas del CdU28. No se cambia `schema.sql`.
+9. `ServicioRoles.tienePermiso(rol, permiso)` queda disponible para que el CdU38 compruebe los permisos al iniciar sesión.
+
+**Alternativas:**
+
+- Roles que el administrador pueda crear y borrar: descartada; los roles salen de los actores y el resto de casos de uso cuentan con ellos.
+- Un permiso por cada caso de uso (unos 40): descartada; la ventana quedaría demasiado larga y los casos de uso de un mismo bloque siempre van juntos.
+- Guardar los permisos en MySQL: pendiente de decisión del equipo, igual que las agendas del CdU28.
+
+**Motivo:** cumplir RF-25 sin tocar los casos de uso anteriores y dejar preparado el CdU38.
+
+**Consecuencias:**
+
+- El CdU38 asignará un rol a cada usuario al iniciar sesión y usará `tienePermiso` para dejarle entrar a cada caso de uso.
+- Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
+
+## D-025 · CdU35: auditoría de actividades y accesos a datos clínicos
+
+Fecha: 07/12 · It. 7 · RF-26.
+
+**Contexto:** el CdU35 requiere registrar accesos y operaciones funcionales relevantes sobre información clínica y permitir su consulta a administradores autorizados. CdU34 define `AUDITAR_ACCESOS`, pero el inicio de sesión de CdU38 todavía no está implementado en esta iteración. Las operaciones de negocio usan repositorios MySQL independientes y no comparten una transacción con la auditoría.
+
+**Decisión:**
+
+1. Los eventos se guardarán de forma persistente en MySQL, en una tabla propia, con identificador, instante UTC, actor y rol cuando una fuente de identidad de confianza los proporcione, acción, recurso, identificador del recurso cuando corresponda, resultado y detalle técnico breve no clínico. Las consultas se ordenan de forma determinista y usan paginación acotada.
+2. Los eventos serán de solo inserción desde la aplicación. La API no expondrá edición ni borrado. No se guardarán cuerpos de peticiones, diagnósticos, informes, imágenes, credenciales, cookies ni tokens.
+3. La identidad solo podrá proceder de un proveedor de identidad del servidor. Mientras CdU38 no lo integre, se guardará como desconocida; no se inferirá a partir del DNI, rol o cualquier otro campo enviado por el cliente.
+4. La consulta de auditoría exigirá una identidad autenticada y que `ServicioRoles.tienePermiso(rol, AUDITAR_ACCESOS)` sea verdadero. Hasta que CdU38 proporcione esa identidad, la ruta responderá `401` y la consulta desde la interfaz quedará pendiente; no se crea un mecanismo de autenticación alternativo.
+5. Se guardará un evento de inicio antes de ejecutar una operación auditada y un evento final inmutable con resultado `EXITOSA`, `RECHAZADA` o `ERROR` cuando termine. Si no se puede guardar el inicio, la operación no se ejecuta y se responde `503`. Si falla el evento final, se responde `503` indicando que el resultado de negocio puede haberse aplicado y debe comprobarse antes de repetirlo. La auditoría y la operación de negocio no son atómicas; no se afirmará que un cambio se revirtió.
+6. El acceso a los datos de auditoría y los filtros se validan en el servidor. Los filtros de fecha se interpretan como instantes ISO-8601; página desde cero y tamaño limitado entre 1 y 100. No se incorporan valores de filtros al SQL salvo mediante parámetros.
+7. El permiso `AUDITAR_ACCESOS` ya existente en D-024 se reutiliza sin modificar los roles por defecto.
+
+**Alternativas:**
+
+- Tratar un DNI o rol del JSON como identidad: descartada, porque el cliente podría atribuir acciones a otra persona o elevar permisos.
+- Permitir la consulta antes de CdU38: descartada, porque hoy no se puede distinguir a un administrador autenticado.
+- Ignorar fallos de persistencia de auditoría: descartada, porque expondría datos o aceptaría operaciones sin la traza exigida.
+- Actualizar o borrar el evento inicial para fijar su resultado final: descartada, porque los eventos deben ser inmutables; se añade un evento final vinculado a la misma operación.
+- Afirmar atomicidad entre el evento y el cambio clínico: descartada, porque los repositorios actuales abren sus propias conexiones.
+
+**Motivo:** dejar constancia útil sin atribuciones falsas, proteger la lectura de la auditoría y explicitar los límites de consistencia del diseño existente.
+
+**Consecuencias:**
+
+- Se añade una tabla de auditoría y una migración `CREATE TABLE IF NOT EXISTS` para bases existentes.
+- CdU38 deberá adaptar su identidad autenticada al proveedor del servidor y a la visibilidad de la opción en el cliente antes de habilitar la consulta.
+- Ante fallo al guardar el evento final, el cliente recibirá un error explícito con resultado de negocio potencialmente incierto; se debe consultar el recurso antes de repetir una operación.
+- Las pruebas comprobarán persistencia, filtros, orden, paginación, denegación sin identidad y por falta de permiso, y los fallos de persistencia antes y después de la operación.
+
+## D-026 · CdU33: configurar parámetros
+
+- **Fecha:** 08/12/2026 · **Responsable:** Roberto
+- **Contexto:** RF-24 habla de tipos de prueba, protocolos, horarios, políticas de citación y prioridades. Hoy el horario son constantes de `Cita` (con un `TODO(CdU33)`) y los tipos de prueba están duplicados en dos catálogos (`CatalogoPruebas` del CdU12 y `CatalogoTiposPruebaSimulado` del CdU13). Los protocolos y las políticas de citación no existen.
+- **Decisión:**
+  - Son configurables el **horario de citación** (apertura, cierre y duración: 10, 15, 20, 30 o 60 min) y el **catálogo de tipos de prueba** (alta, disponible o no, admite seguimiento).
+  - Hay un único catálogo para el CdU12 y el CdU13.
+  - Los demás casos de uso leen los valores a través de `ParametrosSistema`, cuyos valores por defecto son los actuales (08:00-20:00, 30 min y los 5 tipos).
+  - Los cambios no son retroactivos.
+  - No se puede dejar el catálogo sin ningún tipo disponible.
+  - Quedan fuera las prioridades (el enum se guarda en la base de datos), los protocolos, las políticas de citación y las longitudes máximas (dependen del tamaño de las columnas).
+  - Rutas: `/parametros`, `/parametros/horario` y `/parametros/tipos-prueba`.
+- **Consecuencias:** nuevas tablas `parametro_horario` y `tipo_prueba` en `schema.sql`. El CdU25 sigue sin comprobar el horario (pendiente).
+
+## D-027 · CdU30: gestionar prioridades
+
+- **Fecha:** 05/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU29 ya lista las solicitudes pendientes y cambia su prioridad, pero sin motivo, sin comprobar el estado y sin registro. Las solicitudes no guardaban ninguna fecha.
+- **Decisión:**
+  - El CdU30 (RF-21) solo gestiona solicitudes diagnósticas PENDIENTES; los seguimientos siguen en el CdU29.
+  - Motivo obligatorio (máximo 200 caracteres). Se rechaza si la solicitud no está PENDIENTE o si la prioridad es la misma.
+  - Cada cambio se registra en `cambio_prioridad` (memoria y MySQL), en una operación de todo o nada.
+  - Se añade `fechaSolicitud` a `SolicitudPrueba` (`fecha_solicitud` NULL) para ordenar por antigüedad.
+  - El cambio es atómico (`SolicitudRepositorio.cambiarPrioridadPendiente`).
+  - Se corrige `SolicitudPrueba.conPrioridad`, que perdía el `dniMedico`.
+  - Rutas: `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`.
+- **Consecuencias:** las instalaciones MySQL existentes deben ejecutar el `ALTER TABLE` y crear `cambio_prioridad`.
+
+## D-028 · CdU31: huecos de agenda y huecos bloqueados
+
+Fecha: 08/12 · It. 6 · Issue: #198
+
+**Contexto:** el CdU31 (RF-22) pide que el personal administrativo gestione los huecos de agenda. El CdU28 (D-021) ya guarda la agenda de cada médico para un día (franja y sala), y en sus consecuencias dejó dos cosas para el CdU31: calcular los huecos y que el CdU25 y el CdU26 comprueben la agenda (PX-3).
+
+**Decisión:**
+
+1. Un hueco es un tramo de la agenda de la duración de una cita (`Cita.DURACION`, 30 min), empezando en la hora de inicio de la agenda.
+2. Cada hueco está LIBRE, OCUPADO (se solapa con una cita no cancelada de la agenda, aunque no empiece a su hora) o BLOQUEADO (el administrativo lo ha bloqueado con un motivo).
+3. El administrativo puede consultar los huecos de una agenda, bloquear un hueco libre y desbloquear uno bloqueado. No se puede bloquear un hueco con cita ni uno ya bloqueado.
+4. Las validaciones son las del CdU28: médico con `RegistroMedicos`, DNI sin espacios y en mayúsculas, no se bloquea ni desbloquea en días pasados (sí se consulta). La hora tiene que ser el inicio de un hueco de la agenda. El motivo es obligatorio y tiene como mucho 200 caracteres.
+5. PX-3 del CdU28: el CdU25 (asignar cita) y el CdU26 (reprogramar) rechazan una cita que se solape con un hueco bloqueado de su sala. La excepción `HuecoBloqueadoException` hereda de `HuecoOcupadoException`, así que sus controladores responden igual que con un hueco ocupado sin cambiarlos. Sus constructores anteriores siguen funcionando, sin bloqueos.
+6. API REST: `GET /medicos/{dniMedico}/agenda/{fecha}/huecos`, y `POST` y `DELETE /medicos/{dniMedico}/agenda/{fecha}/huecos/{hora}/bloqueo` (cuerpo del `POST` `{"motivo"}`, hora `HH:mm`). Responde `200`, `400`, `403`, `404` (sin agenda), `409` (hueco ocupado, ya bloqueado o no bloqueado) o `500`, siempre con `{"correcto","mensaje","agenda","huecos"}`, como el CdU28.
+7. Los bloqueos se guardan en memoria (`BloqueoHuecoRepositorioEnMemoria`), como las agendas del CdU28. `Servidor.main` comparte el mismo repositorio de agendas entre el CdU28 y el CdU31, y el mismo de bloqueos entre el CdU31, el CdU25 y el CdU26.
+
+**Alternativas:**
+
+- Exigir que haya agenda para asignar o reprogramar una cita: descartada de momento porque cambia el comportamiento del CdU25 y del CdU26 y sus pruebas; queda para el equipo.
+- Guardar los huecos libres en vez de calcularlos: descartada, porque se desincronizarían al asignar, cancelar o reprogramar citas.
+- Una excepción nueva para el hueco bloqueado en el CdU25 y el CdU26: descartada, porque obligaría a tocar sus controladores.
+
+**Motivo:** cumplir RF-22 reutilizando la agenda del CdU28 y cerrar el PX-3 tocando lo mínimo el código de otros casos de uso.
+
+**Consecuencias:**
+
+- El CdU25 y el CdU26 tienen un constructor nuevo con el repositorio de bloqueos (cambio revisado con Ana y Roberto en la PR).
+- Pendiente del equipo: guardar agendas y bloqueos en MySQL y decidir si cerrar una agenda (CdU28) borra sus bloqueos.
+
+## D-029 · CdU32: informes operativos
+
+Fecha: 08/12 · It. 6 · RF-23
+
+**Contexto:** el CdU32 (RF-23) pide informes operativos sobre ocupación de agendas, tiempos de espera y cancelaciones. Los datos ya existen:
+
+- las agendas del CdU28;
+- las citas de los CdU25, CdU26, CdU27 y CdU4 (las canceladas no se borran);
+- la fecha de las solicitudes del CdU12/CdU30;
+- el registro de cancelaciones del CdU27.
+
+**Decisión:**
+
+1. El informe se pide para un periodo entre dos fechas, ambas incluidas, de como mucho 366 días. Las fechas van en formato `aaaa-mm-dd`.
+2. **Ocupación:** cada agenda del periodo se divide en huecos de 30 minutos (`Cita.DURACION`), redondeando hacia abajo. Un hueco está ocupado si tiene una cita no cancelada que empieza y termina dentro de la franja, en la misma sala (`AgendaMedico.contiene`). El porcentaje nunca pasa del 100 %. Las agendas salen ordenadas por día, sala y médico.
+3. **Tiempo de espera:** son los días entre la fecha de la solicitud y el día de la cita, para las citas no canceladas del periodo. Si la solicitud no existe o no tiene fecha (solicitudes anteriores al CdU30), la cita se cuenta aparte como «sin fecha». Una espera negativa, que sería un dato erróneo, cuenta como 0.
+4. **Cancelaciones:** son las citas canceladas sobre el total de citas del periodo, de cualquier estado. Los motivos se sacan del registro de cancelaciones de las citas del periodo, agrupados por texto sin los espacios de los extremos, con «Sin motivo» si está vacío y ordenados de más a menos veces.
+5. Los porcentajes y la media llevan un decimal. Si no hay nada que contar valen 0, sin dividir por cero.
+6. **API REST:** `GET /informes-operativos?desde=...&hasta=...` responde `200`, `400` (fechas) o `500` (error interno), siempre con `{"correcto","mensaje","informe"}`, como el CdU34 (D-024).
+7. El informe solo lee datos. Para que vea lo mismo que el resto de casos de uso, `Servidor` comparte un único repositorio de agendas (CdU28) y uno de cancelaciones (CdU27/CdU4).
+8. El cliente muestra el informe como texto. `FormatoInformeOperativo` está separado de la ventana para poder probarlo sin JavaFX.
+
+**Alternativas:**
+
+- Guardar los informes generados: descartada, porque se pueden volver a generar en cualquier momento a partir de los datos.
+- Exportar a PDF o CSV: queda fuera de RF-23. El texto se puede copiar desde la ventana.
+
+**Motivo:** cumplir RF-23 reutilizando los datos que ya guardan otros casos de uso, sin tocar sus reglas.
+
+**Consecuencias:**
+
+- Cuando esté el CdU38, solo podrá generar informes quien tenga el permiso `GENERAR_INFORMES_OPERATIVOS` (D-024).
+- Las agendas y las cancelaciones siguen en memoria, así que al reiniciar el servidor el informe empieza vacío.
+
+## D-030 · CdU37: registrar admisión
+
+Fecha: 10/12 · It. 7 · Issue: #207
+
+**Contexto:** el CdU37 sale del RF-27 («integrarse con otros sistemas hospitalarios: SSO, HCE, admisión, RIS/PACS»). En el acta se dejó apuntado que no estaba clara la integración con el sistema de admisión. El proyecto ya trata los sistemas externos con una interfaz y una implementación simulada: `HistorialClinico` (paquete `sistemasexternos`) y `SistemaPacs` (CdU17).
+
+**Decisión:**
+
+1. Registrar admisión es registrar que un paciente ha llegado a su cita: el personal administrativo indica el código de la cita y el DNI del paciente.
+2. Validaciones, en este orden: cita y DNI obligatorios (sin espacios; el DNI en mayúsculas), paciente dado de alta (CdU22), cita que existe y es de ese paciente (una cita de otro paciente se trata como si no existiera, como en el CdU2, CdU4 y CdU8), cita ASIGNADA o CONFIRMADA y de hoy, y sin admisión previa.
+3. La admisión se comunica al sistema de admisión del hospital con la interfaz `SistemaAdmision` (paquete `sistemasexternos`), que devuelve un número de episodio. Mientras no haya integración real se usa `SistemaAdmisionSimulado` (`EP-aaaammdd-cita`), igual que el PACS simulado. Si no responde o no da número, no se guarda nada.
+4. La admisión no cambia el estado de la cita, para no tocar el CdU20 (registrar realización), que solo acepta citas ASIGNADA o CONFIRMADA.
+5. Se pueden consultar las admisiones de un día, ordenadas por la hora de la cita.
+6. API REST: `POST /admisiones` (cuerpo `{"idCita","dniPaciente"}`) y `GET /admisiones?fecha=aaaa-mm-dd`. Responde `200`, `400` (datos), `404` (paciente o cita), `409` (cita no admisible o ya admitida), `503` (sistema de admisión no disponible) o `500`, siempre con `{"correcto","mensaje","admision","admisiones"}`.
+7. Las admisiones se guardan en memoria (`AdmisionRepositorioEnMemoria`), como las agendas del CdU28 y los bloqueos del CdU31. El guardado comprueba y guarda a la vez (`guardarSiNoExiste`), para que dos administrativos no admitan la misma cita.
+
+**Alternativas:**
+
+- Añadir un estado `ADMITIDA` a la cita: descartada, porque el CdU20 dejaría de aceptar las citas admitidas.
+- Admitir al paciente sin cita (alta en el sistema de admisión): descartada; para eso está el CdU22.
+- Dejar admitir citas de otros días: descartada; la admisión es la llegada del paciente.
+
+**Motivo:** cumplir la parte de admisión del RF-27 reutilizando pacientes, citas y el patrón de sistemas externos simulados, sin cambiar otros casos de uso.
+
+**Consecuencias:**
+
+- Pendiente del equipo: guardar las admisiones en MySQL (PX-1) y qué hacer en el sistema real si se guarda dos veces o falla el guardado después de avisar al hospital (PX-2 y PX-3).
+- Cuando esté el CdU38, solo podrá registrar admisiones el personal administrativo.
+
+## D-031. Provisionamiento interactivo de cuentas de demostración para CdU38
+
+Fecha: 12/12 · It. 7 · Issue:
+
+**Contexto**: Para facilitar las pruebas del inicio de sesión (CdU38) y de los distintos roles del sistema, es necesario disponer de cuentas de demostración. Se busca que cualquier miembro del equipo pueda crearlas en su propia base de datos de desarrollo sin modificar el código ni configurar manualmente credenciales de conexión.
+
+**Decisión**: Se implementará un provisionador independiente del arranque habitual del servidor que permita crear cuatro cuentas de demostración, una por cada rol del sistema: PACIENTE, MEDICO, PERSONAL_ADMINISTRATIVO y ADMINISTRADOR.
+
+El provisionador solicitará interactivamente los datos de conexión a MySQL (URL JDBC, usuario y contraseña), ocultando la contraseña durante su introducción cuando la consola lo permita. Antes de realizar cualquier operación, exigirá una confirmación explícita del entorno de desarrollo mediante la introducción de la palabra DESARROLLO.
+
+Las cuentas se crearán utilizando el mecanismo PBKDF2 existente para generar las sales y los hashes de las contraseñas. El proceso será idempotente: si una cuenta ya existe, no se sobrescribirán ni modificarán sus datos.
+
+**Justificación**: Esta solución facilita la preparación de entornos locales y las pruebas de los cuatro roles, evita introducir credenciales de demostración automáticamente en instalaciones reales y permite que los integrantes del equipo utilicen el provisionador sin modificar el código fuente ni almacenar credenciales de MySQL en el proyecto.
+
+## D-031.2 · CdU38: cuentas, credenciales y sesiones autenticadas
+
+- **Fecha:** 10/12/2026 · **Contexto:** los casos de uso requieren una identidad confiable compartida entre peticiones y hoy el servidor no dispone de altas de cuentas ni de login.
+- **Decisión:** las cuentas se almacenan en MySQL en la tabla `cuenta`, separadas de los registros funcionales y vinculadas por `dni_funcional` al `Rol` existente. Las contraseñas usan PBKDF2-HMAC-SHA256 con salt aleatorio y coste configurable, nunca texto plano. La primera cuenta solo se provisiona mediante las variables de entorno `AUTH_BOOTSTRAP_ID`, `AUTH_BOOTSTRAP_PASSWORD`, `AUTH_BOOTSTRAP_DNI` y `AUTH_BOOTSTRAP_ROLE`; no hay credenciales de demostración ni registro público.
+- Las sesiones son tokens aleatorios de 256 bits en cookie `HttpOnly`, `SameSite=Lax`, `Secure` bajo HTTPS y duración fija de 30 minutos. El servidor conserva solo el digest del token y elimina sesiones expiradas al acceder; cerrar sesión invalida el token.
+- Las peticiones modificadoras que aportan `Origin` o `Referer` deben ser del mismo origen; se rechazan con `403` si no coinciden. Los clientes nativos pueden omitir esas cabeceras.
+- La autorización se consulta en cada petición mediante la misma instancia de `ServicioRoles` de CdU34. La auditoría obtiene actor y rol de esa sesión (CdU35). Los permisos CdU34 siguen siendo en memoria según la decisión existente.
+- El cliente comparte un único `HttpClient` con `CookieManager` para toda la aplicación.
+- **Consecuencias y límites:** ejecutar `schema.sql` en instalaciones existentes para crear `cuenta`; no hay migración de cuentas anteriores porque no existían credenciales. Si falta MySQL, la autenticación falla cerrada. La sesión se guarda en memoria del proceso, por lo que reiniciar servidor cierra todas las sesiones y no se admite despliegue distribuido sin almacenamiento compartido. El mapa de permisos por rutas necesita mantenerse al incorporar endpoints.
+
+## D-032 · CdU40: guardar imagen local
+
+Fecha: 11/12 · It. 7 · RF-11
+
+**Contexto:** el CdU17 (Crear imagen) necesita el servidor para guardar la imagen. Si no hay conexión, el médico pierde lo que ha preparado. El CdU40 es el equivalente para imágenes del CdU39 (Guardar informe local).
+
+**Decisión:**
+
+1. Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
+2. Ventana propia «CdU40 · Guardar imagen local», con los mismos campos que la del CdU17 (informe, DNI del paciente, médico, tipo de prueba e imagen). No se modifica la ventana del CdU17.
+3. Antes de guardar se comprueban las mismas reglas que el servidor aplica en el CdU17: campos obligatorios, DNI con letra de control, fichero no vacío y formato `.dcm`, `.png`, `.jpg` o `.jpeg`. Así el fichero se puede enviar más adelante sin que lo rechacen.
+4. La imagen se guarda como JSON en UTF-8 con la estructura de `DatosImagen` (el contenido en Base64), para poder enviarla en el futuro a `POST /imagenes`.
+5. La ruta se elige con `FileChooser`, con el nombre propuesto `imagen-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+6. Se escribe en un temporal de la misma carpeta y se mueve sobre el destino, para no dejar a medias un fichero anterior. Si falla, se conserva el formulario.
+7. En el menú, el CdU40 necesita el mismo permiso que el CdU17: `CREAR_INFORMES_E_IMAGENES` (D-024, CdU38).
+8. Clases:
+   - paquete `informe`: `AlmacenImagenesLocal`/`AlmacenImagenesLocalJson` y `ErrorGuardadoImagenLocalException`;
+   - `ControladorGuardarImagenLocal(Impl)`;
+   - `VistaGuardarImagenLocal`/`VentanaGuardarImagenLocal`.
+
+**Alternativas descartadas:**
+
+- Copiar solo el fichero de la imagen: se perderían el informe, el paciente y el médico.
+- Integrarlo en la ventana del CdU17: obliga a modificar otro caso de uso.
+- Reutilizar las clases del CdU39: todavía no está en `develop` y su almacén es solo para informes.
+
+**Fuera de alcance:** cargar o reenviar al servidor una imagen guardada en local.
+
+## D-033 · CdU39: guardar informe local
+
+- **Fecha:** 10/12/2026 · **Responsable:** Roberto
+- **Contexto:** el CdU16 (Crear informe), en su alternativa A5 (sin conexión con el servidor), deja pendiente guardar el informe en local. No hay especificación propia del CdU39; sale de ese A5 y de RF-11.
+- **Decisión:**
+  - Caso de uso solo de cliente: no hay rutas REST ni cambios en el servidor ni en `schema.sql`.
+  - Ventana propia «CdU39 · Guardar informe local» con los campos del CdU16; los antecedentes se escriben a mano. No se modifica la ventana del CdU16.
+  - El informe se guarda como JSON en UTF-8 con la estructura de `DatosCreacionInforme` (fechas `aaaa-mm-dd`), para poder enviarlo en el futuro a `POST /informes`.
+  - La ruta se elige con `FileChooser`; nombre propuesto `informe-local-<fecha>.json`, sin datos personales (RGPD). Si falta, se añade la extensión `.json`.
+  - Se escribe en un temporal de la misma carpeta y se mueve sobre el destino. La sobrescritura la confirma el diálogo del sistema.
+  - La fecha se lee con `dd/MM/uuuu` estricto (`ResolverStyle.STRICT`), y una fecha mal escrita se conserva en el campo.
+  - Quedan fuera cargar o reenviar al servidor un informe guardado en local.
+- **Consecuencias:** no hay cambios en el servidor ni en la base de datos. El CdU16 y otras ventanas con su propio `ConversorFecha` pueden tener los fallos de fecha corregidos aquí (PX-8 y PX-10).

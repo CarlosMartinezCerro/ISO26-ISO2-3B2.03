@@ -30,7 +30,7 @@ public class ClienteNotificacionesHttp implements ClienteNotificaciones {
 
     /** @param urlServidor dirección base del servidor, por ejemplo {@code http://localhost:7070} */
     public ClienteNotificacionesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteNotificacionesHttp(String urlServidor, HttpClient http) {
@@ -80,7 +80,7 @@ public class ClienteNotificacionesHttp implements ClienteNotificaciones {
 
     private <T> T enviar(HttpRequest peticion, Class<T> tipo) {
         try {
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             T valor = json.readValue(respuesta.body(), tipo);
             // PF-5: el cuerpo "null" no es una respuesta.
             if (valor == null) {

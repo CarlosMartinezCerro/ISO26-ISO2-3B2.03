@@ -1,0 +1,19 @@
+# CdU39, unidad CG: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU39-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU39-CG.pict.txt
+# Comprobar:  pict CdU39-CG.pict.txt /e:CdU39-CG.semilla.txt
+#             La semilla son los 49 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+fecha: F1, F2, F3, F4, F5, F6
+dniMedico: M1, M2, M3, M4, M5, M6
+dniPaciente: P1, P2, P3, P4, P5
+especialidad: E1, E2, E3, E4, E5
+consultaActual: A1, A2, A3, A4, A5
+diagnostico: G1, G2, G3, G4, G5
+opcionales: O1, O2, O3, O4
+alta: L1, L2, L3
+destino: D1, D2, D3
+almacen: R1, R2, R3, R4, R5

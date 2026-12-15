@@ -1,0 +1,6 @@
+# CdU36: presencia/null de las cinco dependencias del constructor del servicio.
+pacientes: PRESENTE, NULL
+diagnosticas: PRESENTE, NULL
+seguimiento: PRESENTE, NULL
+citas: PRESENTE, NULL
+encuestas: PRESENTE, NULL

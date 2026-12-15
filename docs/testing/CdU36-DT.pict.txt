@@ -1,0 +1,4 @@
+# CdU36: los tres componentes de coleccion con copia defensiva en Estadisticas.
+prioridades: PRESENTE, NULL
+puntuaciones: PRESENTE, NULL
+avisos: PRESENTE, NULL

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface CitaRepositorio {
@@ -48,4 +49,8 @@ public interface CitaRepositorio {
      * No garantiza ningún orden.
      */
     List<Cita> buscarEntreFechas(LocalDate desde, LocalDate hasta);
+
+    int contar();
+
+    Map<EstadoCita, Integer> contarPorEstado();
 }

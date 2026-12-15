@@ -1,0 +1,13 @@
+# CdU34, unidad SR (ServicioRolesImpl.configurar): modelo de entrada para PICT.
+# Codigos del apartado 4.1 de CdU34-diseno-pruebas.md. Solo valores validos: los invalidos van en each use.
+#
+# Generar:    pict CdU34-SR.pict.txt
+# Comprobar:  pict CdU34-SR.pict.txt /e:CdU34-SR.semilla.txt
+#
+# permisos: P1 vacia, P2 uno, P3 con repetido, P9 en minusculas y con espacios, P4 los 16 sin la gestion
+# rol:      R1 MEDICO, R2 " medico ", R3 ADMINISTRADOR, R7 PACIENTE
+# gestion:  G1 se anade GESTIONAR_ROLES_Y_PERMISOS, G2 no
+
+permisos: P1, P2, P3, P9, P4
+rol: R1, R2, R3, R7
+gestion: G1, G2

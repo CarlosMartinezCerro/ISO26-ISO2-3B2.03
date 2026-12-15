@@ -1,0 +1,5 @@
+id|correcto|estadisticas|mensaje|salida
+CC-PW-01|SI|PRESENTES|TEXTO|estadisticas
+CC-PW-02|SI|NULL|BLANCO|error:No se ha podido conectar con el servidor. Inténtelo de nuevo más tarde.
+CC-PW-03|NO|PRESENTES|BLANCO|error:No se ha podido conectar con el servidor. Inténtelo de nuevo más tarde.
+CC-PW-04|NO|NULL|TEXTO|error:mensaje informado

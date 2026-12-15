@@ -1,0 +1,93 @@
+@startuml CdU9-diseno
+' Modelo de diseño del CdU9 · Responder encuesta de satisfacción
+title CdU9 · Responder encuesta de satisfacción — Modelo de diseño
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "cliente" {
+  package "vista" as cv {
+    interface VistaResponderEncuesta {
+      +obtenerIdCita() : String
+      +obtenerDniPaciente() : String
+      +obtenerAtencion() : Integer
+      +obtenerPuntualidad() : Integer
+      +obtenerInstalaciones() : Integer
+      +obtenerInformacion() : Integer
+      +obtenerComentario() : String
+      +mostrarExito(String)
+      +mostrarError(String)
+      +limpiar()
+    }
+    class VentanaResponderEncuesta {
+      +alPulsarEnviar(Runnable)
+    }
+  }
+  package "controlador" as cc {
+    interface ControladorResponderEncuesta {
+      +enviar()
+    }
+    class ControladorResponderEncuestaImpl
+  }
+  package "encuesta" as ce {
+    interface ClienteEncuestas {
+      +responder(DatosEncuesta) : ResultadoEncuesta
+    }
+    class ClienteEncuestasHttp
+  }
+}
+
+package "servidor" {
+  package "controlador" as sc {
+    class RutasEncuestas {
+      +registrar(Javalin)
+    }
+    class ControladorEncuestas {
+      +responder(String, DatosEncuesta) : ResultadoEncuesta
+    }
+  }
+  package "encuesta" as se {
+    interface ServicioEncuestas {
+      +responder(String, DatosEncuesta) : Encuesta
+    }
+    class ServicioEncuestasImpl
+    class Encuesta <<record>> {
+      id, idCita, dniPaciente
+      atencion, puntualidad, instalaciones, informacion : int
+      comentario : String
+      fechaRespuesta : LocalDateTime
+      +media() : double
+    }
+    interface EncuestaRepositorio {
+      +guardar(Encuesta)
+      +buscarPorCita(String) : Optional<Encuesta>
+      +buscarTodas() : List<Encuesta>
+      +contar() : int
+    }
+    class EncuestaRepositorioEnMemoria
+    class EncuestaRepositorioMySql
+  }
+  package "cita" as sci {
+    interface CitaRepositorio {
+      +buscarPorId(String) : Optional<Cita>
+    }
+  }
+}
+
+VentanaResponderEncuesta ..|> VistaResponderEncuesta
+ControladorResponderEncuestaImpl ..|> ControladorResponderEncuesta
+ControladorResponderEncuestaImpl --> VistaResponderEncuesta
+ControladorResponderEncuestaImpl --> ClienteEncuestas
+ClienteEncuestasHttp ..|> ClienteEncuestas
+ClienteEncuestasHttp ..> RutasEncuestas : HTTP + JSON
+RutasEncuestas --> ControladorEncuestas
+ControladorEncuestas --> ServicioEncuestas
+ServicioEncuestasImpl ..|> ServicioEncuestas
+ServicioEncuestasImpl --> CitaRepositorio
+ServicioEncuestasImpl --> EncuestaRepositorio
+ServicioEncuestasImpl ..> Encuesta
+EncuestaRepositorioEnMemoria ..|> EncuestaRepositorio
+EncuestaRepositorioMySql ..|> EncuestaRepositorio
+@enduml

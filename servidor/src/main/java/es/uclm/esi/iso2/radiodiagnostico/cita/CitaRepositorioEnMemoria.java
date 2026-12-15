@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -118,4 +119,18 @@ public class CitaRepositorioEnMemoria implements CitaRepositorio {
                 .toList();
     }
 
+    @Override
+    public int contar() {
+        return citas.size();
+    }
+
+    @Override
+    public Map<EstadoCita, Integer> contarPorEstado() {
+        Map<EstadoCita, Integer> resultado = new EnumMap<>(EstadoCita.class);
+        for (EstadoCita estado : EstadoCita.values()) {
+            resultado.put(estado, 0);
+        }
+        citas.forEach(cita -> resultado.merge(cita.estado(), 1, Integer::sum));
+        return resultado;
+    }
 }

@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.radiodiagnostico.vista;
 
 import es.uclm.esi.iso2.radiodiagnostico.cita.CitaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosReprogramacionCita;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.chrono.IsoEra;
@@ -18,6 +19,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -52,6 +54,7 @@ public class VentanaReprogramarCita extends BorderPane implements VistaReprogram
     private final DatePicker campoFecha = new DatePicker();
     private final TextField campoHora = new TextField();
     private final TextField campoMotivo = new TextField();
+    private final ComboBox<CanalNotificacion> campoCanal = new ComboBox<>();
     private final Button botonReprogramar = new Button("Reprogramar");
 
     public VentanaReprogramarCita() {
@@ -63,6 +66,7 @@ public class VentanaReprogramarCita extends BorderPane implements VistaReprogram
         campoFecha.setId("campoFecha");
         campoHora.setId("campoHora");
         campoMotivo.setId("campoMotivo");
+        campoCanal.setId("campoCanal");
         botonReprogramar.setId("botonReprogramar");
 
         tablaCitas.getColumns().add(columna("Cita", CitaPaciente::id));
@@ -83,11 +87,28 @@ public class VentanaReprogramarCita extends BorderPane implements VistaReprogram
         campoHora.setPrefColumnCount(5);
         campoMotivo.setPromptText("Motivo del cambio");
         campoMotivo.setPrefColumnCount(20);
+        campoCanal.getItems().setAll(CanalNotificacion.values());
+        campoCanal.setPromptText("Seleccione el canal");
+        campoCanal.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(CanalNotificacion canal) {
+                return canal == CanalNotificacion.APLICACION ? "Aplicación" : canal == null ? "" : "SMS";
+            }
+
+            @Override
+            public CanalNotificacion fromString(String texto) {
+                if (texto == null) {
+                    return null;
+                }
+                return texto.equalsIgnoreCase("SMS") ? CanalNotificacion.SMS
+                        : texto.equalsIgnoreCase("Aplicación") ? CanalNotificacion.APLICACION : null;
+            }
+        });
 
         HBox busqueda = new HBox(10, new Label("Código de cita o DNI:"), campoBusqueda, botonBuscar);
         busqueda.setPadding(new Insets(0, 0, 10, 0));
         HBox datos = new HBox(10, new Label("Nueva fecha:"), campoFecha, new Label("Hora:"), campoHora,
-                new Label("Motivo:"), campoMotivo, botonReprogramar);
+                new Label("Motivo:"), campoMotivo, new Label("Canal:"), campoCanal, botonReprogramar);
         datos.setPadding(new Insets(10, 0, 0, 0));
         for (HBox fila : List.of(busqueda, datos)) {
             fila.setAlignment(Pos.CENTER_LEFT);
@@ -125,12 +146,13 @@ public class VentanaReprogramarCita extends BorderPane implements VistaReprogram
         CitaPaciente cita = tablaCitas.getSelectionModel().getSelectedItem();
         LocalDate fecha = fechaEscrita();
         String motivo = campoMotivo.getText().trim();
-        if (cita == null || fecha == null || motivo.isEmpty()) {
+        CanalNotificacion canal = campoCanal.getValue();
+        if (cita == null || fecha == null || motivo.isEmpty() || canal == null) {
             return null;
         }
         try {
             LocalTime hora = LocalTime.parse(campoHora.getText().trim(), FORMATO_HORA);
-            return new DatosReprogramacionCita(cita.id(), fecha.atTime(hora), motivo);
+            return new DatosReprogramacionCita(cita.id(), fecha.atTime(hora), motivo, canal);
         } catch (DateTimeParseException e) {
             return null;
         }
@@ -151,6 +173,11 @@ public class VentanaReprogramarCita extends BorderPane implements VistaReprogram
     @Override
     public void mostrarExito(String mensaje) {
         mostrarDialogo(Alert.AlertType.INFORMATION, "Cita reprogramada", mensaje);
+    }
+
+    @Override
+    public void mostrarAviso(String mensaje) {
+        mostrarDialogo(Alert.AlertType.WARNING, "Cita reprogramada", mensaje);
     }
 
     @Override

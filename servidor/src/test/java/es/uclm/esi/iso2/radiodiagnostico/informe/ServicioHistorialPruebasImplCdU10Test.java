@@ -262,5 +262,16 @@ class ServicioHistorialPruebasImplCdU10Test {
         public void guardar(SolicitudPrueba solicitud) {
             memoria.guardar(solicitud);
         }
+
+        @Override
+        public int contar() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<es.uclm.esi.iso2.radiodiagnostico.solicitud.PrioridadSolicitud, Integer>
+                contarPorPrioridad() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

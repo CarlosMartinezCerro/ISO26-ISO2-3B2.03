@@ -17,5 +17,8 @@ public interface VistaReprogramarCita {
 
     void mostrarExito(String mensaje);
 
+    /** Muestra una reprogramación completada cuyo aviso tuvo un resultado parcial. */
+    void mostrarAviso(String mensaje);
+
     void mostrarError(String mensaje);
 }

@@ -98,5 +98,9 @@ class ServicioSolicitudesImplCdU12Test {
         public List<SolicitudPrueba> buscarPorEstado(EstadoSolicitud estado) { return List.of(); }
         public List<SolicitudPrueba> buscarPorPaciente(String dni) { return List.copyOf(guardadas); }
         public void guardar(SolicitudPrueba s) { if (fallar) throw new IllegalStateException("fallo persistencia"); guardadas.add(s); }
+        public int contar() { throw new UnsupportedOperationException(); }
+        public java.util.Map<PrioridadSolicitud, Integer> contarPorPrioridad() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

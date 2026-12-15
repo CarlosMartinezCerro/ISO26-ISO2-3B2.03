@@ -1,0 +1,5 @@
+id,codigoDni,status,correcto
+CH-PW-01,SIMPLE,200,true
+CH-PW-02,SIMPLE,400,false
+CH-PW-03,CODIFICADO,200,false
+CH-PW-04,CODIFICADO,400,true

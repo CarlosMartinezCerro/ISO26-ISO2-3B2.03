@@ -1,0 +1,3 @@
+id,dni,existe,status,eliminado
+RP-EU-01,12345678Z,true,200,true
+RP-EU-02,00000000T,false,400,false

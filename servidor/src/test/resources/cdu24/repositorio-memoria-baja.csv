@@ -1,0 +1,4 @@
+id,codigoDni,existe,esperado
+ME-EU-01,PRESENTE,true,true
+ME-EU-02,AUSENTE,false,false
+ME-EU-03,NULL,true,NPE

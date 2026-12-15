@@ -14,7 +14,7 @@ public class VentanaSolicitarPrueba extends GridPane implements VistaSolicitarPr
     public static final String TITULO = "Radiodiagnóstico - CU12: Solicitar prueba";
     private final ComboBox<String> comboPrueba = new ComboBox<>();
     private final ComboBox<String> comboPrioridad = new ComboBox<>();
-    private final TextField dniMedico = new TextField();
+    private final TextField dniPaciente = new TextField();
     private final Button botonSolicitar = new Button("Solicitar prueba");
 
     public VentanaSolicitarPrueba() {
@@ -23,11 +23,11 @@ public class VentanaSolicitarPrueba extends GridPane implements VistaSolicitarPr
         setVgap(10);
         comboPrueba.setId("comboPrueba");
         comboPrioridad.setId("comboPrioridad");
-        dniMedico.setId("dniMedico");
-        dniMedico.setPromptText("DNI del médico responsable");
+        dniPaciente.setId("dniPaciente");
+        dniPaciente.setPromptText("DNI del paciente");
         botonSolicitar.setId("botonSolicitar");
         comboPrioridad.getItems().addAll("URGENTE", "PREFERENTE", "ORDINARIO");
-        addRow(0, new Label("DNI del médico responsable (obligatorio):"), dniMedico);
+        addRow(0, new Label("DNI del paciente (obligatorio):"), dniPaciente);
         addRow(1, new Label("Tipo de prueba (obligatorio):"), comboPrueba);
         addRow(2, new Label("Prioridad (obligatorio):"), comboPrioridad);
         add(botonSolicitar, 1, 3);
@@ -46,7 +46,8 @@ public class VentanaSolicitarPrueba extends GridPane implements VistaSolicitarPr
 
     @Override public String obtenerTipoPrueba() { return comboPrueba.getValue(); }
     @Override public String obtenerPrioridad() { return comboPrioridad.getValue(); }
-    @Override public String obtenerDniMedico() { return dniMedico.getText(); }
+    @Override public String obtenerDniMedico() { return ""; }
+    @Override public String obtenerDniPaciente() { return dniPaciente.getText(); }
     @Override public void establecerEnviando(boolean enviando) { botonSolicitar.setDisable(enviando); }
 
     @Override

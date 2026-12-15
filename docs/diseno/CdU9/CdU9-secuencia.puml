@@ -1,0 +1,46 @@
+@startuml CdU9-secuencia
+' Diagrama de secuencia del flujo principal del CdU9 · Responder encuesta de satisfacción
+title CdU9 · Responder encuesta de satisfacción — Flujo principal
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Paciente" as U
+participant "VentanaResponderEncuesta" as V
+participant "ControladorResponderEncuestaImpl" as CC
+participant "ClienteEncuestasHttp" as H
+participant "RutasEncuestas" as R
+participant "ControladorEncuestas" as CS
+participant "ServicioEncuestasImpl" as S
+participant "CitaRepositorio" as CR
+participant "EncuestaRepositorio" as ER
+
+U -> V : cita, DNI, 4 valoraciones y comentario;\npulsa «Enviar encuesta»
+V -> CC : enviar()
+CC -> V : obtener datos del formulario
+alt falta la cita, el DNI o alguna valoración,\no el comentario pasa de 500 caracteres
+  CC -> V : mostrarError(motivo)
+else datos completos
+  CC -> H : responder(datos)
+  H -> R : POST /citas/{idCita}/encuesta {...}
+  R -> CS : responder(idCita, datos)
+  CS -> S : responder(idCita, datos)
+  S -> S : comprobar datos (1..5, comentario)
+  S -> CR : buscarPorId(idCita)
+  CR --> S : cita del paciente, REALIZADA
+  S -> ER : buscarPorCita(idCita)
+  ER --> S : vacío (no respondida)
+  S -> ER : guardar(ENC-nnn)
+  S --> CS : Encuesta
+  CS --> R : ResultadoEncuesta(true, "Gracias...")
+  R --> H : 201 Created
+  H --> CC : ResultadoEncuesta
+  CC -> V : mostrarExito(mensaje)
+  CC -> V : limpiar()
+end
+note over S, ER
+  Errores: cita inexistente o de otro paciente,
+  prueba no realizada, encuesta ya respondida
+  o fallo de BD → 400 con el motivo
+end note
+@enduml

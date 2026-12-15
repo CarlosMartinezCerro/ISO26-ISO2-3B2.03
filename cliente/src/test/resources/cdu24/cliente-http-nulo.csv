@@ -1,0 +1,3 @@
+id,cuerpo,error
+CH-DC-01,null,true
+CH-DC-02,"{""correcto"":true,""mensaje"":""ok""}",false

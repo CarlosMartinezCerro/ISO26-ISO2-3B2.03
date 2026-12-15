@@ -24,4 +24,9 @@ public interface ServicioConsultaEstado {
      * @throws DatosConsultaInvalidosException si falta alguna fecha o {@code hasta} es anterior a {@code desde}
      */
     List<Cita> consultarAgenda(LocalDate desde, LocalDate hasta);
+
+    /** Agenda del médico autenticado. Implementaciones deben filtrar por solicitudes de su propiedad. */
+    default List<Cita> consultarAgenda(String dniMedico, LocalDate desde, LocalDate hasta) {
+        throw new UnsupportedOperationException("La agenda debe filtrarse por el médico autenticado.");
+    }
 }

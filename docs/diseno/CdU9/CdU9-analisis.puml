@@ -1,0 +1,23 @@
+@startuml CdU9-analisis
+' Modelo de análisis del CdU9 · Responder encuesta de satisfacción (clases de interfaz, control y entidad)
+title CdU9 · Responder encuesta de satisfacción — Modelo de análisis
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Paciente" as Paciente
+
+boundary "VentanaResponderEncuesta" as Ventana
+control "ControladorResponderEncuesta" as CtrlCliente
+control "ControladorEncuestas" as CtrlServidor
+control "ServicioEncuestas" as Servicio
+entity "Cita\n(CdU20: REALIZADA)" as Cita
+entity "Encuesta" as Encuesta
+
+Paciente -- Ventana : cita, DNI,\n4 valoraciones y comentario
+Ventana -- CtrlCliente
+CtrlCliente -- CtrlServidor : POST /citas/{id}/encuesta
+CtrlServidor -- Servicio
+Servicio -- Cita : comprueba que es suya\ny está realizada
+Servicio -- Encuesta : una por cita;\nla guarda
+@enduml

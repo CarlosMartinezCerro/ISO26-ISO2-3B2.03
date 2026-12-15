@@ -22,7 +22,7 @@ public class ClienteCancelacionCitasPacienteHttp implements ClienteCancelacionCi
     private final ObjectMapper json = new ObjectMapper();
 
     public ClienteCancelacionCitasPacienteHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_CONEXION).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteCancelacionCitasPacienteHttp(String urlServidor, HttpClient http) {
@@ -52,7 +52,7 @@ public class ClienteCancelacionCitasPacienteHttp implements ClienteCancelacionCi
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(cuerpo))
                     .build();
-            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoCancelacion tanto si cancela (200) como si rechaza (400).
             ResultadoCancelacion resultado = json.readValue(respuesta.body(), ResultadoCancelacion.class);
             if (resultado == null) {

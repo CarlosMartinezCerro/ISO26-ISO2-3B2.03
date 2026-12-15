@@ -10,12 +10,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Map;
 
 public class ServicioCitasImpl implements ServicioCitas {
 
     private final SolicitudRepositorio solicitudes;
     private final CitaRepositorio citas;
     private final Clock reloj;
+    /** CdU31 (D-028): huecos bloqueados en los que no se asignan citas (PX-3 del CdU28). */
+    private final BloqueoHuecoRepositorio bloqueos;
 
     public ServicioCitasImpl(SolicitudRepositorio solicitudes, CitaRepositorio citas) {
         this(solicitudes, citas, Clock.systemDefaultZone());
@@ -23,9 +26,16 @@ public class ServicioCitasImpl implements ServicioCitas {
 
     /** El reloj se inyecta para poder probar la regla de "fecha futura". */
     public ServicioCitasImpl(SolicitudRepositorio solicitudes, CitaRepositorio citas, Clock reloj) {
+        this(solicitudes, citas, reloj, new BloqueoHuecoRepositorioEnMemoria());
+    }
+
+    /** CdU31: con los huecos bloqueados del servicio de huecos, para no asignar citas en ellos. */
+    public ServicioCitasImpl(SolicitudRepositorio solicitudes, CitaRepositorio citas, Clock reloj,
+                             BloqueoHuecoRepositorio bloqueos) {
         this.solicitudes = Objects.requireNonNull(solicitudes, "El repositorio de solicitudes es obligatorio");
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
+        this.bloqueos = Objects.requireNonNull(bloqueos, "El repositorio de bloqueos es obligatorio");
     }
 
     @Override
@@ -53,6 +63,10 @@ public class ServicioCitasImpl implements ServicioCitas {
             throw new HuecoOcupadoException("La sala " + sala
                     + " ya está ocupada el " + datos.fechaHora() + ".");
         }
+        if (bloqueos.existeBloqueo(sala, datos.fechaHora(), Cita.DURACION)) {
+            throw new HuecoBloqueadoException("La sala " + sala
+                    + " tiene un hueco bloqueado el " + datos.fechaHora() + ".");
+        }
 
         Cita cita = new Cita("CITA-" + solicitud.id(), solicitud.id(), solicitud.dniPaciente(),
                 solicitud.tipoPrueba(), datos.fechaHora(), sala, EstadoCita.ASIGNADA);
@@ -76,6 +90,16 @@ public class ServicioCitasImpl implements ServicioCitas {
     @Override
     public List<Cita> buscarCitasPorPaciente(String dniPaciente) {
         return citas.buscarPorDniPaciente(dniPaciente);
+    }
+
+    @Override
+    public int getNumCitas() {
+        return citas.contar();
+    }
+
+    @Override
+    public Map<EstadoCita, Integer> getEstadosCitas() {
+        return citas.contarPorEstado();
     }
 
     private void validar(DatosAsignacionCita datos) {

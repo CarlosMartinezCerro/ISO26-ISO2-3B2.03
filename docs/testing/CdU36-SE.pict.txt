@@ -1,0 +1,7 @@
+# CdU36: estados resumidos de los cinco servicios consultados.
+# Los escenarios null, mapas incompletos y errores por método se cubren en each use.
+pacientes: OK, FALLO
+diagnosticas: OK, FALLO
+seguimiento: OK, FALLO
+citas: OK, FALLO
+encuestas: OK, FALLO

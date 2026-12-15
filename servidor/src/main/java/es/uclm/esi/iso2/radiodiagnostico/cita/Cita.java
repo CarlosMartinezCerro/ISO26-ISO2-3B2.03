@@ -14,7 +14,8 @@ public record Cita(String id, String idSolicitud, String dniPaciente, String tip
                    LocalDateTime fechaHora, String sala, EstadoCita estado,
                    String motivoCambio, int numReprogramaciones) {
 
-    // TODO(CdU33): leer la duración y el horario de los parámetros configurados.
+    // Valores por defecto del horario de citación. Desde el CdU33 (D-026) se pueden configurar:
+    // los servicios leen el valor configurado de configuracion.ParametrosSistema.
     /** Lo que dura cualquier cita. */
     public static final Duration DURACION = Duration.ofMinutes(30);
     /** Hora a partir de la cual puede empezar una cita. */

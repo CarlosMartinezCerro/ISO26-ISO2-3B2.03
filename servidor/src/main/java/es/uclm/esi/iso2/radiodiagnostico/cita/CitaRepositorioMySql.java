@@ -11,7 +11,9 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.sql.DataSource;
@@ -87,6 +89,10 @@ public class CitaRepositorioMySql implements CitaRepositorio {
             SELECT id_cita, incidencias
             FROM realizacion_prueba
             WHERE id_cita = ?
+            """;
+    private static final String CONTAR_CITAS = "SELECT COUNT(*) FROM cita";
+    private static final String CONTAR_POR_ESTADO = """
+            SELECT estado, COUNT(*) AS cantidad FROM cita GROUP BY estado
             """;
 
     private static final String EXISTE_CITA = """
@@ -234,6 +240,36 @@ public class CitaRepositorioMySql implements CitaRepositorio {
 
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo buscar la cita.", e);
+        }
+    }
+
+    @Override
+    public int contar() {
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CONTAR_CITAS);
+             ResultSet resultado = statement.executeQuery()) {
+            resultado.next();
+            return resultado.getInt(1);
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron contar las citas.", e);
+        }
+    }
+
+    @Override
+    public Map<EstadoCita, Integer> contarPorEstado() {
+        Map<EstadoCita, Integer> resultado = new EnumMap<>(EstadoCita.class);
+        for (EstadoCita estado : EstadoCita.values()) {
+            resultado.put(estado, 0);
+        }
+        try (var connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(CONTAR_POR_ESTADO);
+             ResultSet filas = statement.executeQuery()) {
+            while (filas.next()) {
+                resultado.put(EstadoCita.valueOf(filas.getString("estado")), filas.getInt("cantidad"));
+            }
+            return resultado;
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron contar las citas por estado.", e);
         }
     }
 

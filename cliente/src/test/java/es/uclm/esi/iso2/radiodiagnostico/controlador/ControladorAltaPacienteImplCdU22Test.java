@@ -11,6 +11,7 @@ import es.uclm.esi.iso2.radiodiagnostico.paciente.ClientePacientes;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.DatosAltaPaciente;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ErrorComunicacionException;
 import es.uclm.esi.iso2.radiodiagnostico.paciente.ResultadoAlta;
+import es.uclm.esi.iso2.radiodiagnostico.paciente.ResultadoBaja;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VistaAltaPaciente;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -158,6 +159,11 @@ class ControladorAltaPacienteImplCdU22Test {
                 case "C5" -> throw new IllegalArgumentException("fallo no previsto");
                 default -> throw new IllegalStateException(codigo);
             };
+        }
+
+        @Override
+        public ResultadoBaja darDeBaja(String dni) {
+            throw new UnsupportedOperationException();
         }
     }
 }

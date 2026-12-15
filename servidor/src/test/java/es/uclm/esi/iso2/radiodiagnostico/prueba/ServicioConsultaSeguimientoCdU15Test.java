@@ -30,6 +30,10 @@ class ServicioConsultaSeguimientoCdU15Test {
             public List<SolicitudSeguimiento> buscarPorPaciente(String dni) { return List.of(solicitud); }
             public List<SolicitudSeguimiento> listarSolicitudesPendientes() { return List.of(); }
             public SolicitudSeguimiento setPrioridad(String idSolicitud, PrioridadSolicitud nuevaPrioridad) { throw new UnsupportedOperationException(); }
+            public int getNumSolicitudes() { throw new UnsupportedOperationException(); }
+            public java.util.Map<PrioridadSolicitud, Integer> getPrioridadSolicitudes() {
+                throw new UnsupportedOperationException();
+            }
         };
 
         SeguimientoPeriodico resultado = new ServicioConsultaSeguimientoImpl(fuente,

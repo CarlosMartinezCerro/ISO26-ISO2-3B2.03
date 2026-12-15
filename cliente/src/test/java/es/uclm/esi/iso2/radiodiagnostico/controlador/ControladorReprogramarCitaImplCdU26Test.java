@@ -10,6 +10,8 @@ import es.uclm.esi.iso2.radiodiagnostico.cita.ClienteReprogramacionCitas;
 import es.uclm.esi.iso2.radiodiagnostico.cita.DatosReprogramacionCita;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ErrorComunicacionException;
 import es.uclm.esi.iso2.radiodiagnostico.cita.ResultadoReprogramacion;
+import es.uclm.esi.iso2.radiodiagnostico.cita.EstadoNotificacionReprogramacion;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 import es.uclm.esi.iso2.radiodiagnostico.vista.VistaReprogramarCita;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -29,7 +31,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class ControladorReprogramarCitaImplCdU26Test {
 
     private static final DatosReprogramacionCita DATOS = new DatosReprogramacionCita("CITA-SOL-001",
-            LocalDateTime.of(2026, 11, 20, 12, 0), "Avería del equipo");
+            LocalDateTime.of(2026, 11, 20, 12, 0), "Avería del equipo", CanalNotificacion.SMS);
     private static final String EXITO = "Cita CITA-SOL-001 reprogramada para el 20/11/2026 12:00 en SALA-RX-1."
             + " El paciente debe confirmar la nueva fecha.";
     private static final String RECHAZO = "La sala SALA-RX-1 ya está ocupada el 20/11/2026 12:00.";
@@ -47,7 +49,7 @@ class ControladorReprogramarCitaImplCdU26Test {
         @DisplayName("CA-EU-02 y CA-EU-06")
         @CsvSource(delimiter = '|', value = {
                 "CA-EU-02 | V1 C1 R2 | EXITO+SIN_CONEXION",
-                "CA-EU-06 = CA-PW-09 | V1 C5 R1 | IAE"})
+                "CA-EU-06 = CA-PW-09 | V1 C7 R1 | IAE"})
         void reprogramarEachUse(String id, String entradas, String esperado) {
             comprobarReprogramacion(id, entradas, esperado);
         }
@@ -115,6 +117,49 @@ class ControladorReprogramarCitaImplCdU26Test {
         @DisplayName("CC-PW-04: ambos son obligatorios")
         void ambosNulos() {
             assertThrows(NullPointerException.class, () -> new ControladorReprogramarCitaImpl(null, null));
+        }
+
+        @Test
+        @DisplayName("CdU6-CC-01: el canal ausente no llega al cliente HTTP")
+        void canalAusente() {
+            VistaFalsa vista = new VistaFalsa();
+            vista.datos = new DatosReprogramacionCita("CITA-SOL-001", DATOS.nuevaFechaHora(), "Avería");
+            ClienteFalso cliente = new ClienteFalso();
+
+            new ControladorReprogramarCitaImpl(vista, cliente).reprogramarCita();
+
+            assertEquals(List.of(ControladorReprogramarCitaImpl.MENSAJE_DATOS_INCOMPLETOS), vista.errores);
+            assertEquals(0, cliente.reprogramaciones.size());
+        }
+
+        @Test
+        @DisplayName("CdU6-CC-02: una cita reprogramada con aviso no enviado se muestra como aviso")
+        void resultadoParcialNoEnviado() {
+            VistaFalsa vista = new VistaFalsa();
+            vista.datos = DATOS;
+            ClienteFalso cliente = new ClienteFalso();
+            cliente.reprogramacion = "C5";
+
+            new ControladorReprogramarCitaImpl(vista, cliente).reprogramarCita();
+
+            assertEquals("Cita reprogramada, pero sin aviso", vista.aviso);
+            assertNull(vista.exito);
+            assertEquals(List.of(), vista.errores);
+        }
+
+        @Test
+        @DisplayName("CdU6-CC-03: un fallo al confirmar el aviso no se presenta como no entregado")
+        void resultadoParcialNoConfirmado() {
+            VistaFalsa vista = new VistaFalsa();
+            vista.datos = DATOS;
+            ClienteFalso cliente = new ClienteFalso();
+            cliente.reprogramacion = "C6";
+
+            new ControladorReprogramarCitaImpl(vista, cliente).reprogramarCita();
+
+            assertEquals("Cita reprogramada, entrega no confirmada", vista.aviso);
+            assertNull(vista.exito);
+            assertEquals(List.of(), vista.errores);
         }
     }
 
@@ -198,11 +243,13 @@ class ControladorReprogramarCitaImplCdU26Test {
         DatosReprogramacionCita datos;
         List<CitaPaciente> citasMostradas;
         String exito;
+        String aviso;
         List<String> errores = new ArrayList<>();
 
         void reiniciar() {
             citasMostradas = null;
             exito = null;
+            aviso = null;
             errores = new ArrayList<>();
         }
 
@@ -224,6 +271,11 @@ class ControladorReprogramarCitaImplCdU26Test {
         @Override
         public void mostrarExito(String mensaje) {
             exito = mensaje;
+        }
+
+        @Override
+        public void mostrarAviso(String mensaje) {
+            aviso = mensaje;
         }
 
         @Override
@@ -254,10 +306,14 @@ class ControladorReprogramarCitaImplCdU26Test {
         public ResultadoReprogramacion reprogramarCita(DatosReprogramacionCita datos) {
             reprogramaciones.add(datos);
             return switch (reprogramacion) {
-                case "C1" -> new ResultadoReprogramacion(true, EXITO);
+                case "C1" -> new ResultadoReprogramacion(true, EXITO, EstadoNotificacionReprogramacion.ENVIADA);
                 case "C2" -> new ResultadoReprogramacion(false, RECHAZO);
                 case "C3" -> throw new ErrorComunicacionException("Servidor no disponible", null);
                 case "C4" -> null;
+                case "C5" -> new ResultadoReprogramacion(true, "Cita reprogramada, pero sin aviso",
+                        EstadoNotificacionReprogramacion.NO_ENVIADA);
+                case "C6" -> new ResultadoReprogramacion(true, "Cita reprogramada, entrega no confirmada",
+                        EstadoNotificacionReprogramacion.NO_CONFIRMADA);
                 default -> throw new IllegalArgumentException("fallo no previsto");
             };
         }

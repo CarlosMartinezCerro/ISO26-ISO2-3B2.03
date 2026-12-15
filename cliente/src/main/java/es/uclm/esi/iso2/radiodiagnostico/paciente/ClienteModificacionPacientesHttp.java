@@ -25,7 +25,7 @@ public class ClienteModificacionPacientesHttp implements ClienteModificacionPaci
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     public ClienteModificacionPacientesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteModificacionPacientesHttp(String urlServidor, HttpClient http) {
@@ -66,7 +66,7 @@ public class ClienteModificacionPacientesHttp implements ClienteModificacionPaci
             HttpRequest completa = peticion.uri(URI.create(urlServidor + ruta(dni)))
                     .timeout(TIEMPO_MAXIMO)
                     .build();
-            HttpResponse<String> respuesta = http.send(completa, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, completa, HttpResponse.BodyHandlers.ofString());
             // El servidor responde con un ResultadoPaciente en 200, 400 y 404.
             ResultadoPaciente resultado = json.readValue(respuesta.body(), ResultadoPaciente.class);
             if (resultado == null) {

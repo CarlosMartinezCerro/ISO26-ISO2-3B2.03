@@ -29,7 +29,7 @@ public class ClienteInformesHttp implements ClienteInformes {
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     public ClienteInformesHttp(String urlServidor) {
-        this(urlServidor, HttpClient.newBuilder().connectTimeout(TIEMPO_MAXIMO).build());
+        this(urlServidor, es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.instancia());
     }
 
     public ClienteInformesHttp(String urlServidor, HttpClient http) {
@@ -47,7 +47,7 @@ public class ClienteInformesHttp implements ClienteInformes {
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(datos)))
                     .build();
             HttpResponse<String> respuesta =
-                    http.send(peticion, HttpResponse.BodyHandlers.ofString());
+                    es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             return json.readValue(respuesta.body(), ResultadoCreacionInforme.class);
         } catch (IOException excepcion) {
             throw new ErrorComunicacionException(
@@ -76,7 +76,7 @@ public class ClienteInformesHttp implements ClienteInformes {
                     .GET()
                     .build();
             HttpResponse<String> respuesta =
-                    http.send(peticion, HttpResponse.BodyHandlers.ofString());
+                    es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             return json.readValue(respuesta.body(), ResultadoAntecedentes.class);
         } catch (IOException excepcion) {
             throw new ErrorComunicacionException(
@@ -101,7 +101,7 @@ public class ClienteInformesHttp implements ClienteInformes {
                     .GET()
                     .build();
             HttpResponse<String> respuesta =
-                    http.send(peticion, HttpResponse.BodyHandlers.ofString());
+                    es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             if (respuesta.statusCode() != 200) {
                 throw new ErrorComunicacionException(
                         "El servidor devolvió el código " + respuesta.statusCode(), null);
@@ -131,7 +131,7 @@ public class ClienteInformesHttp implements ClienteInformes {
                     .GET()
                     .build();
             HttpResponse<String> respuesta =
-                    http.send(peticion, HttpResponse.BodyHandlers.ofString());
+                    es.uclm.esi.iso2.radiodiagnostico.ClienteHttpCompartido.enviar(http, peticion, HttpResponse.BodyHandlers.ofString());
             if (respuesta.statusCode() == 404) {
                 return null;
             }

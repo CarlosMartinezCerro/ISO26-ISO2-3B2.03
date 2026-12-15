@@ -107,3 +107,7 @@ La implementación de SolicitudSeguimientoRepositorio disponible es en memoria; 
 repositorio MySQL para seguimientos que CdU15 pueda ampliar sin anticipar otra parte del modelo.
 Las pruebas verifican el almacenamiento con el repositorio existente y errores al guardar. La
 persistencia MySQL comprobada aquí es la de solicitudes diagnósticas.
+
+
+## Integración CdU38
+Las rutas de gestión bajo /medicos/{dniMedico}/... rechazan con 403 cualquier DNI distinto al de la sesión y consultan GESTIONAR_SOLICITUDES en el servidor. Las pruebas del servicio de propiedad no sustituyen una prueba HTTP con sesión autenticada.

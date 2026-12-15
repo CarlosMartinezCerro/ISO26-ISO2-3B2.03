@@ -1,0 +1,12 @@
+# CdU33, unidad VH: modelo de entrada para PICT.
+# Los codigos son los del apartado 4 de CdU33-diseno-pruebas.md. No se usa el prefijo ~ de
+# PICT: en este diseno tambien cuentan los pares de dos valores invalidos.
+#
+# Generar:    pict CdU33-VH.pict.txt
+# Comprobar:  pict CdU33-VH.pict.txt /e:CdU33-VH.semilla.txt
+#             La semilla son los 28 casos del apartado 7. Si cubren todos los pares,
+#             PICT no tiene que anadir ningun caso.
+
+apertura: A1, A2, A3, A4, A5, A6, A7
+cierre: C1, C2, C3, C4
+duracion: D1, D2

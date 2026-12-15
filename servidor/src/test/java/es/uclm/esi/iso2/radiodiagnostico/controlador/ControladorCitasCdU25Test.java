@@ -162,5 +162,15 @@ class ControladorCitasCdU25Test {
         public List<Cita> buscarCitasPorPaciente(String dniPaciente) {
             return List.of();
         }
+
+        @Override
+        public int getNumCitas() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Map<EstadoCita, Integer> getEstadosCitas() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

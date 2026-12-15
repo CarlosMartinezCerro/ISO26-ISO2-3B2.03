@@ -1,0 +1,6 @@
+id,dni,resultado,correcto,mensaje
+CS-EU-01,12345678Z,OK,true,"Paciente Ana Pérez Ruiz (DNI 12345678Z) dado de baja."
+CS-EU-02,12345678Z,DATOS_INVALIDOS,false,"El campo dni es obligatorio."
+CS-EU-03,00000000T,NO_ENCONTRADO,false,"No existe ningún paciente con el DNI 00000000T."
+CS-EU-04,12345678Z,ASOCIADOS,false,datos asociados
+CS-EU-05,12345678Z,PERSISTENCIA,false,"No se ha podido dar de baja al paciente. Inténtelo de nuevo más tarde."

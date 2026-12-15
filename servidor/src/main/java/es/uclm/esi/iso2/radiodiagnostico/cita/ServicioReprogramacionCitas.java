@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.radiodiagnostico.cita;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import es.uclm.esi.iso2.radiodiagnostico.notificacion.CanalNotificacion;
 
 /** Contrato del servidor para el CdU26 · Reprogramar cita (lo usa el personal administrativo). */
 public interface ServicioReprogramacionCitas {
@@ -25,4 +26,8 @@ public interface ServicioReprogramacionCitas {
      * @throws HuecoOcupadoException si otra cita ocupa la sala en ese intervalo
      */
     Cita reprogramar(String idCita, LocalDateTime nuevaFechaHora, String motivo);
+
+    /** CdU6: reprograma primero y, solo si se guarda la cita, intenta notificar al paciente. */
+    ResultadoReprogramacionConNotificacion reprogramarYNotificar(
+            String idCita, LocalDateTime nuevaFechaHora, String motivo, CanalNotificacion canal);
 }
